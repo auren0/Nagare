@@ -1,0 +1,122 @@
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+
+import '../../core/models/download.dart';
+import '../../core/models/media.dart';
+import '../download_engine.dart';
+import '../platform_actions.dart';
+import '../ytdlp/args.dart';
+import '../ytdlp/probe_parser.dart';
+import '../ytdlp/progress_parser.dart';
+import 'engine.g.dart';
+
+/// youtubedl-android behind a pigeon bridge.
+class AndroidDownloadEngine
+    implements DownloadEngine, PlatformActions, EngineEvents {
+  AndroidDownloadEngine({EngineHostApi? host})
+    : _host = host ?? EngineHostApi() {
+    EngineEvents.setUp(this);
+  }
+
+  final EngineHostApi _host;
+  final _tasks =
+      <
+        String,
+        ({StreamController<DownloadEvent> out, ProgressParser parser})
+      >{};
+
+  @override
+  Future<void> init() => _call(_host.init);
+
+  @override
+  Future<String> version() => _call(_host.version);
+
+  @override
+  Future<void> update() => _call(_host.update);
+
+  @override
+  Future<ProbeResult> probe(String url) async {
+    final output = await _call(() => _host.probe(probeArgs, url));
+    return parseProbe(url, output);
+  }
+
+  @override
+  Stream<DownloadEvent> download(DownloadRequest request) {
+    final id = request.id;
+    late final StreamController<DownloadEvent> controller;
+    controller = StreamController<DownloadEvent>(
+      onListen: () async {
+        try {
+          await _host.start(
+            id,
+            downloadArgs(request),
+            request.url,
+            request.kind == MediaKind.audio,
+          );
+        } on PlatformException catch (e) {
+          onFailed(id, e.message ?? e.code);
+        }
+      },
+    );
+    _tasks[id] = (out: controller, parser: ProgressParser(id));
+    return controller.stream;
+  }
+
+  @override
+  Future<void> cancel(String taskId) async {
+    final task = _tasks.remove(taskId);
+    // Closing a single-subscription stream completes only after it is consumed.
+    unawaited(task?.out.close());
+    await _call(() => _host.cancel(taskId));
+  }
+
+  /// Sent when the task gets a slot; until then it stays queued.
+  @override
+  void onStarted(String taskId) =>
+      _tasks[taskId]?.out.add(StageChanged(taskId, DownloadStage.preparing));
+
+  @override
+  void onOutput(String taskId, String line) {
+    final task = _tasks[taskId];
+    if (task == null) return;
+    task.parser.parse(line).forEach(task.out.add);
+  }
+
+  @override
+  void onDone(String taskId, String uri, int sizeBytes) => _finish(
+    taskId,
+    DownloadCompleted(taskId, path: uri, sizeBytes: sizeBytes),
+  );
+
+  @override
+  void onFailed(String taskId, String message) =>
+      _finish(taskId, DownloadFailed(taskId, message));
+
+  void _finish(String taskId, DownloadEvent event) {
+    final task = _tasks.remove(taskId);
+    if (task == null) return;
+    task.out.add(event);
+    unawaited(task.out.close());
+  }
+
+  @override
+  Future<bool> importCookies() => _call(_host.importCookies);
+
+  @override
+  Future<bool> hasCookies() => _call(_host.hasCookies);
+
+  @override
+  Future<void> deleteCookies() => _call(_host.deleteCookies);
+
+  @override
+  Future<void> openFile(String path) => _call(() => _host.openFile(path));
+
+  Future<T> _call<T>(Future<T> Function() run) async {
+    try {
+      return await run();
+    } on PlatformException catch (e) {
+      throw EngineException(e.message ?? e.code);
+    }
+  }
+}

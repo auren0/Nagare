@@ -36,6 +36,13 @@
   "language": "Язык",
   "languageSystem": "Системный",
   "engineVersion": "Версия движка",
+  "debug": "Отладка",
+  "updateEngine": "Обновить yt-dlp",
+  "cookies": "Cookies",
+  "cookiesImported": "cookies.txt импортирован",
+  "cookiesMissing": "Нет cookies",
+  "cookiesImport": "Импортировать cookies.txt",
+  "openFile": "Открыть",
   "sizeMb": "{value} МБ",
   "sizeGb": "{value} ГБ"
 }

@@ -1,0 +1,81 @@
+package app.nagare.downloader.engine
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import app.nagare.downloader.storage.CookieStore
+import io.flutter.plugin.common.BinaryMessenger
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/** What the bridge needs from the activity. */
+interface EngineHost {
+    val appContext: Context
+    suspend fun pickDocument(): Uri?
+    fun ensureStoragePermission()
+    fun view(intent: Intent)
+}
+
+class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : EngineHostApi {
+    private val context = host.appContext
+    private val downloads = Downloads(context, EngineEvents(messenger))
+    private val cookies = CookieStore(context)
+
+    override suspend fun init() = blocking { YtDlp.ensureReady(context) }
+
+    override suspend fun version(): String = blocking {
+        YtDlp.ensureReady(context)
+        YtDlp.version(context)
+    }
+
+    override suspend fun update() = blocking {
+        YtDlp.ensureReady(context)
+        YtDlp.update(context)
+    }
+
+    override suspend fun probe(args: List<String>, url: String): String = blocking {
+        YtDlp.ensureReady(context)
+        YtDlp.run(context, args, url)
+    }
+
+    override fun start(taskId: String, args: List<String>, url: String, audio: Boolean) {
+        host.ensureStoragePermission()
+        downloads.start(taskId, args, url, audio)
+    }
+
+    override fun cancel(taskId: String) = downloads.cancel(taskId)
+
+    override suspend fun importCookies(): Boolean {
+        val uri = host.pickDocument() ?: return false
+        blocking { cookies.import(uri) }
+        return true
+    }
+
+    override fun hasCookies() = cookies.exists()
+
+    override fun deleteCookies() = cookies.delete()
+
+    override fun openFile(uri: String) {
+        val parsed = Uri.parse(uri)
+        val intent = Intent(Intent.ACTION_VIEW)
+            .setDataAndType(parsed, context.contentResolver.getType(parsed))
+            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        try {
+            host.view(intent)
+        } catch (e: ActivityNotFoundException) {
+            throw FlutterError("open", "No app can open this file", null)
+        }
+    }
+
+    fun dispose() = downloads.dispose()
+
+    /** Runs [block] on a background thread and turns failures into Dart errors. */
+    private suspend fun <T> blocking(block: () -> T): T = withContext(Dispatchers.IO) {
+        try {
+            block()
+        } catch (e: Exception) {
+            throw FlutterError("engine", YtDlp.errorLine(e), null)
+        }
+    }
+}

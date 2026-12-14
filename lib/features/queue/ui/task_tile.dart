@@ -16,6 +16,8 @@ class TaskTile extends ConsumerWidget {
     final queue = ref.read(queueProvider.notifier);
     final status = switch (task.status) {
       TaskStatus.queued => l10n.statusQueued,
+      // Reading the link takes seconds before the first byte arrives.
+      TaskStatus.running when task.progress == 0 => l10n.preparing,
       TaskStatus.running => l10n.statusRunning,
       TaskStatus.processing => l10n.statusProcessing,
       TaskStatus.paused => l10n.statusPaused,
@@ -34,6 +36,13 @@ class TaskTile extends ConsumerWidget {
           Text('$status · ${(task.progress * 100).round()}%'),
           const SizedBox(height: 4),
           LinearProgressIndicator(value: task.progress),
+          if (task.error case final error?)
+            Text(
+              error,
+              maxLines: 3,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: Theme.of(context).colorScheme.error),
+            ),
         ],
       ),
       trailing: Row(

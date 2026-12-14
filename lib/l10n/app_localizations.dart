@@ -313,6 +313,48 @@ abstract class AppLocalizations {
   /// **'Engine version'**
   String get engineVersion;
 
+  /// No description provided for @debug.
+  ///
+  /// In en, this message translates to:
+  /// **'Debug'**
+  String get debug;
+
+  /// No description provided for @updateEngine.
+  ///
+  /// In en, this message translates to:
+  /// **'Update yt-dlp'**
+  String get updateEngine;
+
+  /// No description provided for @cookies.
+  ///
+  /// In en, this message translates to:
+  /// **'Cookies'**
+  String get cookies;
+
+  /// No description provided for @cookiesImported.
+  ///
+  /// In en, this message translates to:
+  /// **'cookies.txt imported'**
+  String get cookiesImported;
+
+  /// No description provided for @cookiesMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No cookies'**
+  String get cookiesMissing;
+
+  /// No description provided for @cookiesImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import cookies.txt'**
+  String get cookiesImport;
+
+  /// No description provided for @openFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Open'**
+  String get openFile;
+
   /// No description provided for @sizeMb.
   ///
   /// In en, this message translates to:

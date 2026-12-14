@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../features/debug/ui/debug_screen.dart';
 import '../features/library/ui/library_screen.dart';
 import '../features/player/ui/player_screen.dart';
 import '../features/queue/ui/queue_screen.dart';
@@ -23,6 +24,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
         ],
       ),
+      GoRoute(path: '/debug', builder: (_, _) => const DebugScreen()),
       GoRoute(
         path: '/player/:id',
         builder: (_, state) =>

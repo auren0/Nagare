@@ -7,8 +7,8 @@ License GPL-3.0 (required by youtubedl-android). Distribution: GitHub Releases. 
 
 - [x] 0. Plan
 - [x] 1. Skeleton (analyze + 6 widget tests pass; Windows and Android debug builds; rechecked incl. APK build 2026-12-12; not yet run on a phone)
-- [ ] 2. Android engine (next)
-- [ ] 3. Queue, library, persistence, share, notifications
+- [x] 2. Android engine (2026-12-14: YouTube, TikTok, Instagram download and play on the test phone)
+- [ ] 3. Queue, library, persistence, share, notifications (next)
 - [ ] 4. Player
 - [ ] 5. Desktop engine and layout
 - [ ] 6. Settings, l10n, errors, release
@@ -18,6 +18,8 @@ License GPL-3.0 (required by youtubedl-android). Distribution: GitHub Releases. 
 Flutter 3.50.3 stable, `flutter doctor` clean, Windows 11. Git repo initialised, no commits yet.
 Material comes from `package:material_ui` (not `flutter/material.dart`), including `GlobalMaterialLocalizations`.
 The first Android build prints Kotlin daemon cache errors (Flutter gradle plugin) but succeeds.
+adb is not in PATH: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`.
+Test phone: Nothing Phone (2a) A142, Android 17 (SDK 37), arm64-v8a, 4 KB pages.
 Linux builds need WSL or GitHub Actions.
 
 ## Features (spec)
@@ -40,11 +42,12 @@ dark and light themes; adaptive desktop layout (navigation rail, grid, docked mi
 lib/
   app/        entry, router, theme, shell
   core/       models, errors, utils
-  engine/     download_engine.dart (interface), android/, desktop/, fake/
+  engine/     download_engine.dart (interface), ytdlp/ (args, parsers, shared), android/, desktop/, fake/
   data/       drift db, repositories
-  features/   add_link/ library/ queue/ player/ settings/   (each: ui + providers)
+  features/   add_link/ library/ queue/ player/ settings/ debug/   (each: ui + providers)
   l10n/       arb files
 android/app/src/main/kotlin/.../  engine/ (youtubedl-android), service/, storage/, share, pip
+pigeons/     channel API; regenerate with: dart run pigeon --input pigeons/engine.dart
 ```
 
 Rules: features depend on `engine/` interface and `data/` repositories, never on a concrete engine.
@@ -92,24 +95,36 @@ with `Process.start` (never a shell); `--` before the URL.
 
 Verify exact asset names at stage 5.
 
-## Android engine facts (checked 2026-12-12)
+## Android engine facts (verified on the test phone 2026-12-14)
 
-- `io.github.junkfood02.youtubedl-android:{library,ffmpeg}:0.18.1` (Nov 2025, latest). Bundles Python 3.12,
-  QuickJS (2025-04-26) and FFmpeg; the wrapper passes `--js-runtimes quickjs:<path>` itself.
-- Manifest needs `android:extractNativeLibs="true"`; set ABI filters.
-- Bundled yt-dlp is old: call `updateYoutubeDL` on first run. The official `yt-dlp` zipapp should carry
-  yt-dlp-ejs; **not yet verified on Android**.
-- yt-dlp 2026.12.06 needs Python >= 3.11.
+- youtubedl-android `{library,ffmpeg}:0.18.1`: Python 3.12, QuickJS 2025-04-26, FFmpeg. No fork needed.
+- yt-dlp is updated on first run (2026.12.12); the zipapp carries yt-dlp-ejs 0.9.0. YouTube JS challenges
+  are solved by QuickJS; the first request takes about 10 s ("Preparing").
+- Native libs must be extracted: `jniLibs.useLegacyPackaging = true`.
+- Kotlin adds paths, cookies and `-- url`; Dart builds the options (`engine/ytdlp/args.dart`).
+- `--print` silences progress on stdout, so `--no-quiet` is needed.
+- The wrapper's cancel misses child processes; `YtDlp.kill` also kills by work dir.
+- Format sort: `lang,res[:N],fps,vcodec:h264,acodec:aac`; "res" is the smaller side. VP9+AAC ends up in mkv
+  (Instagram), which plays.
+- No curl_cffi: TikTok warns about impersonation but downloads.
+- Instagram and YouTube worked without cookies. YouTube returned one transient HTTP 403 (audio stream, 1 of
+  about 6 runs); Retry finished it.
+
+## Open for stage 3
+
+- Automatic retry once on a transient 403.
+- Downloads are tied to the activity, no foreground service: they die with the app.
+- Queue and library are in memory; `YtDlp.ensureReady` deletes all partial files at process start,
+  change that when the queue is persisted. Removing a task leaves its partial files until then.
+- Subtitles are not offered on Android yet (`parseProbe` returns none).
+- Release build (R8) not checked on a device.
 
 ## Risks
 
-1. YouTube (EJS + QuickJS) on device: unverified. First task of stage 2.
-2. TikTok may require browser impersonation (curl_cffi), which 0.18.1 lacks (upstream issue #326). Test in stage 2.
-3. Instagram often requires cookies, so minimal cookies import is part of stage 2.
-4. youtubedl-android is slowly maintained. If 1 or 2 fail: fork and update the native runtime
-   (upstream PR #361 is a starting point). That is a large task; decide with the user first.
-5. 16 KB page-size devices: upstream issue #334 still open. Check the test phone.
-6. QuickJS start takes a few seconds per request (upstream #371): show a "preparing" state.
+1. TikTok may start to require browser impersonation (curl_cffi), which 0.18.1 lacks (upstream issue #326).
+2. youtubedl-android is slowly maintained. If a site breaks on the runtime: fork (upstream PR #361 is a
+   starting point). Large task; decide with the user first.
+3. 16 KB page-size devices: upstream issue #334 still open (the test phone uses 4 KB).
 
 ## Stages
 
@@ -140,4 +155,4 @@ Windows zip, Linux archive, GitHub Actions release workflow, README with license
 ## Open questions
 
 - Android applicationId: `app.nagare.downloader` (decided).
-- Test phone model and Android version (needed for stage 2).
+- None.

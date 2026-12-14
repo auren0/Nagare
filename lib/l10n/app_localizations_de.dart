@@ -127,6 +127,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get engineVersion => 'Engine-Version';
 
   @override
+  String get debug => 'Debug';
+
+  @override
+  String get updateEngine => 'yt-dlp aktualisieren';
+
+  @override
+  String get cookies => 'Cookies';
+
+  @override
+  String get cookiesImported => 'cookies.txt importiert';
+
+  @override
+  String get cookiesMissing => 'Keine Cookies';
+
+  @override
+  String get cookiesImport => 'cookies.txt importieren';
+
+  @override
+  String get openFile => 'Öffnen';
+
+  @override
   String sizeMb(String value) {
     return '$value MB';
   }

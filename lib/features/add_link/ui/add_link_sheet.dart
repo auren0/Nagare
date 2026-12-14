@@ -2,6 +2,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../engine/download_engine.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'download_options.dart';
@@ -74,7 +75,10 @@ class _AddLinkSheetState extends ConsumerState<AddLinkSheet> {
             const LinearProgressIndicator()
           else if (probe.hasError)
             Text(
-              l10n.probeFailed,
+              [
+                l10n.probeFailed,
+                if (probe.error case EngineException(:final message)) message,
+              ].join('\n'),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             )
           else if (probe.value case final result?)

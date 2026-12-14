@@ -128,6 +128,27 @@ class AppLocalizationsRu extends AppLocalizations {
   String get engineVersion => 'Версия движка';
 
   @override
+  String get debug => 'Отладка';
+
+  @override
+  String get updateEngine => 'Обновить yt-dlp';
+
+  @override
+  String get cookies => 'Cookies';
+
+  @override
+  String get cookiesImported => 'cookies.txt импортирован';
+
+  @override
+  String get cookiesMissing => 'Нет cookies';
+
+  @override
+  String get cookiesImport => 'Импортировать cookies.txt';
+
+  @override
+  String get openFile => 'Открыть';
+
+  @override
   String sizeMb(String value) {
     return '$value МБ';
   }

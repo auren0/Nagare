@@ -1,0 +1,17 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+/// Device features next to the download engine: cookies and opening files.
+abstract interface class PlatformActions {
+  /// Lets the user pick a Netscape cookies.txt. False if cancelled.
+  Future<bool> importCookies();
+
+  Future<bool> hasCookies();
+
+  Future<void> deleteCookies();
+
+  /// Opens a downloaded file in another app.
+  Future<void> openFile(String path);
+}
+
+/// Null where the platform does not support them yet.
+final platformActionsProvider = Provider<PlatformActions?>((ref) => null);

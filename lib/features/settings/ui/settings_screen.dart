@@ -1,4 +1,6 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -52,6 +54,12 @@ class SettingsScreen extends ConsumerWidget {
             title: Text(l10n.engineVersion),
             trailing: Text(ref.watch(engineVersionProvider).value ?? '…'),
           ),
+          if (kDebugMode)
+            ListTile(
+              title: Text(l10n.debug),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push('/debug'),
+            ),
         ],
       ),
     );

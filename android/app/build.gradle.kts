@@ -28,6 +28,15 @@ android {
         versionName = flutter.versionName
     }
 
+    // youtubedl-android runs its binaries from nativeLibraryDir, so they must be extracted.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+        // Zip archives named *.so; strip cannot read them.
+        jniLibs.keepDebugSymbols += "**/*.zip.so"
+        // Flutter has no 32-bit x86 build.
+        jniLibs.excludes += "lib/x86/**"
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.
@@ -45,4 +54,11 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+dependencies {
+    val youtubedl = "0.18.1"
+    implementation("io.github.junkfood02.youtubedl-android:library:$youtubedl")
+    implementation("io.github.junkfood02.youtubedl-android:ffmpeg:$youtubedl")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.11.0")
 }

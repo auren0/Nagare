@@ -36,6 +36,13 @@
   "language": "Sprache",
   "languageSystem": "System",
   "engineVersion": "Engine-Version",
+  "debug": "Debug",
+  "updateEngine": "yt-dlp aktualisieren",
+  "cookies": "Cookies",
+  "cookiesImported": "cookies.txt importiert",
+  "cookiesMissing": "Keine Cookies",
+  "cookiesImport": "cookies.txt importieren",
+  "openFile": "Öffnen",
   "sizeMb": "{value} MB",
   "sizeGb": "{value} GB"
 }

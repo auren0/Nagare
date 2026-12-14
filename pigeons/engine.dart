@@ -40,6 +40,9 @@ abstract class EngineHostApi {
   void deleteCookies();
 
   void openFile(String uri);
+
+  /// Material You colors as ARGB by role name, see SystemColors.kt.
+  Map<String, int> systemColors(bool dark);
 }
 
 @FlutterApi()

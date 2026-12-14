@@ -1,0 +1,113 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/widgets/section_label.dart';
+import '../../../core/models/media.dart';
+import '../../../engine/download_engine.dart';
+import '../../../l10n/app_localizations.dart';
+import '../../settings/providers.dart';
+import 'sheet_actions.dart';
+
+/// Choices made before the link is read.
+class ConfigureStep extends StatelessWidget {
+  const ConfigureStep({
+    super.key,
+    required this.kind,
+    required this.custom,
+    required this.height,
+    required this.probe,
+    required this.onKind,
+    required this.onCustom,
+    required this.onHeight,
+    required this.onStart,
+  });
+
+  final MediaKind kind;
+  final bool custom;
+  final int? height;
+  final AsyncValue<ProbeResult?> probe;
+  final ValueChanged<MediaKind> onKind;
+  final ValueChanged<bool> onCustom;
+  final ValueChanged<int?> onHeight;
+  final VoidCallback onStart;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    Widget choice(String label, bool selected, VoidCallback onTap) =>
+        FilterChip(
+          label: Text(label),
+          shape: const StadiumBorder(),
+          selected: selected,
+          onSelected: (_) => onTap(),
+        );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Icon(FluentIcons.checkmark_circle_24_regular),
+        const SizedBox(height: 16),
+        Text(
+          l10n.preDownloadTitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.headlineSmall,
+        ),
+        const SizedBox(height: 16),
+        Text(
+          l10n.preDownloadSubtitle,
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodyMedium,
+        ),
+        SectionLabel(l10n.downloadType),
+        SegmentedButton<MediaKind>(
+          segments: [
+            ButtonSegment(value: MediaKind.audio, label: Text(l10n.audio)),
+            ButtonSegment(value: MediaKind.video, label: Text(l10n.video)),
+          ],
+          selected: {kind},
+          selectedIcon: const Icon(FluentIcons.checkmark_20_regular),
+          onSelectionChanged: (s) => onKind(s.first),
+        ),
+        SectionLabel(l10n.formatSelection),
+        Wrap(
+          spacing: 8,
+          children: [
+            choice(l10n.formatAuto, !custom, () => onCustom(false)),
+            choice(l10n.formatCustom, custom, () => onCustom(true)),
+          ],
+        ),
+        if (!custom && kind == MediaKind.video) ...[
+          SectionLabel(l10n.preferredQuality),
+          Wrap(
+            spacing: 8,
+            children: [
+              choice(l10n.bestQuality, height == null, () => onHeight(null)),
+              for (final h in qualityHeights)
+                choice('${h}p', height == h, () => onHeight(h)),
+            ],
+          ),
+        ],
+        if (probe.isLoading) ...[
+          const SizedBox(height: 16),
+          const LinearProgressIndicator(),
+          const SizedBox(height: 8),
+          Text(l10n.preparing, textAlign: TextAlign.center),
+        ] else if (probe.hasError) ...[
+          const SizedBox(height: 16),
+          Text(
+            [
+              l10n.probeFailed,
+              if (probe.error case EngineException(:final message)) message,
+            ].join('\n'),
+            style: TextStyle(color: theme.colorScheme.error),
+          ),
+        ],
+        SheetActions(
+          confirmLabel: l10n.startDownload,
+          onConfirm: probe.isLoading ? null : onStart,
+        ),
+      ],
+    );
+  }
+}

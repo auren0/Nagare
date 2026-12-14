@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../features/settings/providers.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
+import 'system_colors.dart';
 import 'theme.dart';
 
 class NagareApp extends ConsumerWidget {
@@ -11,11 +12,18 @@ class NagareApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final dynamicColor = ref.watch(dynamicColorProvider);
+    ThemeData theme(Brightness brightness) => buildTheme(
+      brightness,
+      dynamicColor
+          ? ref.watch(systemColorsProvider(brightness)).value ?? const {}
+          : const {},
+    );
     return MaterialApp.router(
       title: 'Nagare',
       routerConfig: ref.watch(routerProvider),
-      theme: buildTheme(Brightness.light),
-      darkTheme: buildTheme(Brightness.dark),
+      theme: theme(Brightness.light),
+      darkTheme: theme(Brightness.dark),
       themeMode: ref.watch(themeModeProvider),
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,

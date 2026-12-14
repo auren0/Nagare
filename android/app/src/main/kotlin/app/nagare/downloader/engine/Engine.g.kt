@@ -82,6 +82,8 @@ interface EngineHostApi {
   fun hasCookies(): Boolean
   fun deleteCookies()
   fun openFile(uri: String)
+  /** Material You colors as ARGB by role name, see SystemColors.kt. */
+  fun systemColors(dark: Boolean): Map<String, Long>
 
   companion object {
     /** The codec used by EngineHostApi. */
@@ -261,6 +263,23 @@ interface EngineHostApi {
             val wrapped: List<Any?> = try {
               api.openFile(uriArg)
               listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.systemColors$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val darkArg = args[0] as Boolean
+            val wrapped: List<Any?> = try {
+              listOf(api.systemColors(darkArg))
             } catch (exception: Throwable) {
               EnginePigeonUtils.wrapError(exception)
             }

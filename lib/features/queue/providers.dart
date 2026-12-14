@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/download.dart';
 import '../../core/models/library_item.dart';
+import '../../core/utils/source_name.dart';
 import '../../data/library_repository.dart';
 import '../../engine/engine_provider.dart';
 
@@ -92,6 +93,10 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
             addedAt: DateTime.now(),
             sizeBytes: sizeBytes,
             path: path,
+            uploader: request.uploader,
+            duration: request.duration,
+            thumbnailUrl: request.thumbnailUrl,
+            source: sourceName(request.url),
           ),
         );
   }

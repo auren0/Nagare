@@ -10,6 +10,8 @@ class LibraryItem {
     this.duration,
     this.sizeBytes,
     this.path,
+    this.thumbnailUrl,
+    this.source,
   });
 
   final String id;
@@ -20,4 +22,8 @@ class LibraryItem {
   final Duration? duration;
   final int? sizeBytes;
   final String? path;
+  final String? thumbnailUrl;
+
+  /// Site name used by the filter chips.
+  final String? source;
 }

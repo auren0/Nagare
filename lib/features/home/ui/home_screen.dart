@@ -1,0 +1,120 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../l10n/app_localizations.dart';
+import '../../add_link/providers.dart';
+import '../../add_link/ui/download_sheet.dart';
+import '../../queue/providers.dart';
+import '../../queue/ui/task_card.dart';
+
+/// Widest the content gets on large screens.
+const _maxWidth = 720.0;
+
+class HomeScreen extends ConsumerStatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  final _controller = TextEditingController();
+  bool _invalid = false;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _paste() async {
+    final data = await Clipboard.getData(Clipboard.kTextPlain);
+    if (!mounted || data?.text == null) return;
+    _controller.text = data!.text!.trim();
+    setState(() => _invalid = false);
+  }
+
+  Future<void> _open() async {
+    final url = _controller.text.trim();
+    setState(() => _invalid = !isWebLink(url));
+    if (_invalid) return;
+    FocusScope.of(context).unfocus();
+    final added = await showDownloadSheet(context, url);
+    if (added && mounted) _controller.clear();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final tasks = ref.watch(queueProvider).reversed.toList();
+    return Scaffold(
+      appBar: AppBar(
+        leadingWidth: 64,
+        leading: IconButton(
+          tooltip: l10n.settings,
+          icon: const Icon(FluentIcons.settings_24_regular),
+          onPressed: () => context.push('/settings'),
+        ),
+        actions: [
+          IconButton(
+            tooltip: l10n.downloads,
+            icon: const Icon(FluentIcons.video_clip_multiple_24_regular),
+            onPressed: () => context.push('/downloads'),
+          ),
+          const SizedBox(width: 12),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _maxWidth),
+          child: ListView(
+            // The bottom space keeps the last card clear of the buttons.
+            padding: const EdgeInsets.fromLTRB(24, 36, 24, 176),
+            children: [
+              Text('Nagare', style: Theme.of(context).textTheme.displaySmall),
+              const SizedBox(height: 48),
+              TextField(
+                controller: _controller,
+                keyboardType: TextInputType.url,
+                autocorrect: false,
+                onSubmitted: (_) => _open(),
+                decoration: InputDecoration(
+                  labelText: l10n.videoLink,
+                  errorText: _invalid ? l10n.invalidLink : null,
+                  errorMaxLines: 2,
+                ),
+              ),
+              const SizedBox(height: 16),
+              for (final task in tasks)
+                TaskCard(key: ValueKey(task.id), task: task),
+            ],
+          ),
+        ),
+      ),
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(right: 8, bottom: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FloatingActionButton(
+              heroTag: 'paste',
+              tooltip: l10n.paste,
+              onPressed: _paste,
+              child: const Icon(FluentIcons.clipboard_paste_24_regular),
+            ),
+            const SizedBox(height: 24),
+            FloatingActionButton(
+              heroTag: 'download',
+              tooltip: l10n.download,
+              onPressed: _open,
+              child: const Icon(FluentIcons.arrow_download_24_regular),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

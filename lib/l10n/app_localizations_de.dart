@@ -10,22 +10,7 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
-  String get navLibrary => 'Mediathek';
-
-  @override
-  String get navQueue => 'Warteschlange';
-
-  @override
-  String get navSettings => 'Einstellungen';
-
-  @override
-  String get addLinkHint => 'Link einfügen';
-
-  @override
   String get paste => 'Einfügen';
-
-  @override
-  String get find => 'Suchen';
 
   @override
   String get preparing => 'Wird vorbereitet…';
@@ -50,9 +35,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get probeFailed => 'Dieser Link konnte nicht gelesen werden';
 
   @override
-  String get addedToQueue => 'Zur Warteschlange hinzugefügt';
-
-  @override
   String playlistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -65,9 +47,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get libraryEmpty => 'Noch nichts hier';
-
-  @override
-  String get queueEmpty => 'Keine Downloads';
 
   @override
   String get statusQueued => 'Wartet';
@@ -127,9 +106,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get engineVersion => 'Engine-Version';
 
   @override
-  String get debug => 'Debug';
-
-  @override
   String get updateEngine => 'yt-dlp aktualisieren';
 
   @override
@@ -156,4 +132,95 @@ class AppLocalizationsDe extends AppLocalizations {
   String sizeGb(String value) {
     return '$value GB';
   }
+
+  @override
+  String get videoLink => 'Videolink';
+
+  @override
+  String get downloads => 'Downloads';
+
+  @override
+  String get settings => 'Einstellungen';
+
+  @override
+  String get preDownloadTitle => 'Vor dem Download';
+
+  @override
+  String get preDownloadSubtitle => 'Diesen Download einrichten';
+
+  @override
+  String get downloadType => 'Art des Downloads';
+
+  @override
+  String get formatSelection => 'Formatwahl';
+
+  @override
+  String get formatAuto => 'Automatisch';
+
+  @override
+  String get formatCustom => 'Benutzerdefiniert';
+
+  @override
+  String get preferredQuality => 'Bevorzugte Qualität';
+
+  @override
+  String get bestQuality => 'Beste';
+
+  @override
+  String get cancel => 'Abbrechen';
+
+  @override
+  String get startDownload => 'Download starten';
+
+  @override
+  String get general => 'Allgemein';
+
+  @override
+  String get generalDesc => 'yt-dlp-Version und Aktualisierung';
+
+  @override
+  String get format => 'Format';
+
+  @override
+  String get formatDesc => 'Standard-Videoqualität';
+
+  @override
+  String get network => 'Netzwerk';
+
+  @override
+  String get networkDesc => 'Cookies';
+
+  @override
+  String get appearance => 'Darstellung';
+
+  @override
+  String get appearanceDesc => 'Dunkles Design, dynamische Farben, Sprache';
+
+  @override
+  String get about => 'Über die App';
+
+  @override
+  String get aboutDesc => 'Lizenz und Danksagung';
+
+  @override
+  String get dynamicColor => 'Dynamische Farben';
+
+  @override
+  String get dynamicColorDesc => 'Farben aus dem Hintergrundbild übernehmen';
+
+  @override
+  String get more => 'Mehr';
+
+  @override
+  String get license => 'Lizenz: GPL-3.0';
+
+  @override
+  String get sealCredit =>
+      'Die Oberfläche folgt Seal von JunkFood02 (GPL-3.0).';
+
+  @override
+  String get licenses => 'Open-Source-Lizenzen';
+
+  @override
+  String get filterEmpty => 'Nichts passt zu den Filtern';
 }

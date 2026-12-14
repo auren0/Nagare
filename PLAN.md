@@ -1,7 +1,7 @@
 # Nagare: plan
 
 Flutter video downloader with a built-in player. Android and Windows. No web, iOS or macOS
-(the `linux/` folder from the skeleton stays, but Linux is not a target). App name is "Nagare" everywhere;
+(Linux is not a target). App name is "Nagare" everywhere;
 applicationId `app.nagare.downloader`. License GPL-3.0 (required by youtubedl-android). Distribution: GitHub Releases.
 UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, font and icons.
 
@@ -11,8 +11,9 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] 1. Skeleton
 - [x] 2. Android engine (2026-12-14: YouTube, TikTok, Instagram download and play on the test phone)
 - [x] A. Cleanup and look (2026-12-14: Manrope, FluentIcons, app icons; new look not yet checked on the phone)
-- [ ] B. UI like Seal (next)
-- [ ] C. Background downloads and notifications
+- [x] B. UI like Seal (2026-12-14: home, sheet, settings checked on the phone; a real download and the
+  downloads list with files not yet checked there)
+- [ ] C. Background downloads and notifications (next)
 - [ ] D. Windows and installer
 - [ ] E. Player
 - [ ] F. Playlists, subtitles, library tools
@@ -25,7 +26,6 @@ Material comes from `package:material_ui` (not `flutter/material.dart`), includi
 The first Android build prints Kotlin daemon cache errors (Flutter gradle plugin) but succeeds.
 adb is not in PATH: `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`.
 Test phone: Nothing Phone (2a) A142, Android 17 (SDK 37), arm64-v8a, 4 KB pages.
-Linux builds need WSL or GitHub Actions.
 
 ## Features (spec)
 
@@ -39,16 +39,23 @@ Linux builds need WSL or GitHub Actions.
 
 Seal's UI rebuilt in Flutter (part B replaces the library-first skeleton): same spacing, shapes and color theme.
 Font: Manrope (static 400-800 in `assets/fonts`, OFL). Icons: `fluentui_system_icons` only.
-Icon sources: `branding/`.
+Icon sources: `branding/`. Screenshots of Seal for reference: `design_ref/` (not committed).
+
+Colors: a fixed warm palette sampled from those screenshots (`app/theme.dart`). Wallpaper colors are a switch,
+off by default (the test phone's system palette is grey).
+
+Left out of the Seal layout until the feature exists: custom commands, search and overflow menu in downloads,
+playlist/subtitle toggles in the sheet, download directory and battery card in settings.
+Settings are in memory until stage C.
 ## Architecture
 
 ```
 lib/
-  app/        entry, router, theme, shell
+  app/        entry, router, theme, shared widgets
   core/       models, errors, utils
   engine/     download_engine.dart (interface), ytdlp/ (args, parsers, shared), android/, desktop/, fake/
   data/       drift db, repositories
-  features/   add_link/ library/ queue/ player/ settings/ debug/   (each: ui + providers)
+  features/   home/ add_link/ library/ queue/ player/ settings/   (each: ui + providers)
   l10n/       arb files
 android/app/src/main/kotlin/.../  engine/ (youtubedl-android), service/, storage/, share, pip
 pigeons/     channel API; regenerate with: dart run pigeon --input pigeons/engine.dart

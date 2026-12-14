@@ -276,6 +276,27 @@ class EngineHostApi {
       isNullValid: true,
     );
   }
+
+  /// Material You colors as ARGB by role name, see SystemColors.kt.
+  Future<Map<String, int>> systemColors(bool dark) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.systemColors$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[dark],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as Map<Object?, Object?>).cast<String, int>();
+  }
 }
 
 abstract class EngineEvents {

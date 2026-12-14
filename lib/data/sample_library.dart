@@ -5,6 +5,7 @@ import '../core/models/media.dart';
 final sampleLibrary = [
   LibraryItem(
     id: 'sample-1',
+    source: 'YouTube',
     title: 'Mountain river at dawn',
     uploader: 'Field Notes',
     kind: MediaKind.video,
@@ -14,6 +15,7 @@ final sampleLibrary = [
   ),
   LibraryItem(
     id: 'sample-2',
+    source: 'SoundCloud',
     title: 'Rain on a tin roof',
     uploader: 'Quiet Hours',
     kind: MediaKind.audio,
@@ -23,6 +25,7 @@ final sampleLibrary = [
   ),
   LibraryItem(
     id: 'sample-3',
+    source: 'YouTube',
     title: 'How paper lanterns are made',
     uploader: 'Workshop',
     kind: MediaKind.video,

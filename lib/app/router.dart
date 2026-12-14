@@ -1,34 +1,47 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/debug/ui/debug_screen.dart';
-import '../features/library/ui/library_screen.dart';
+import '../features/home/ui/home_screen.dart';
+import '../features/library/ui/downloads_screen.dart';
 import '../features/player/ui/player_screen.dart';
-import '../features/queue/ui/queue_screen.dart';
+import '../features/settings/ui/about_page.dart';
+import '../features/settings/ui/appearance_page.dart';
+import '../features/settings/ui/format_page.dart';
+import '../features/settings/ui/general_page.dart';
+import '../features/settings/ui/network_page.dart';
 import '../features/settings/ui/settings_screen.dart';
-import 'shell.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
     routes: [
-      StatefulShellRoute.indexedStack(
-        builder: (context, state, shell) => AppShell(shell: shell),
-        branches: [
-          for (final (path, screen) in const [
-            ('/', LibraryScreen()),
-            ('/queue', QueueScreen()),
-            ('/settings', SettingsScreen()),
-          ])
-            StatefulShellBranch(
-              routes: [GoRoute(path: path, builder: (_, _) => screen)],
-            ),
-        ],
-      ),
-      GoRoute(path: '/debug', builder: (_, _) => const DebugScreen()),
       GoRoute(
-        path: '/player/:id',
-        builder: (_, state) =>
-            PlayerScreen(itemId: state.pathParameters['id']!),
+        path: '/',
+        builder: (_, _) => const HomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'downloads',
+            builder: (_, _) => const DownloadsScreen(),
+          ),
+          GoRoute(
+            path: 'settings',
+            builder: (_, _) => const SettingsScreen(),
+            routes: [
+              for (final (path, page) in const [
+                ('general', GeneralPage()),
+                ('format', FormatPage()),
+                ('network', NetworkPage()),
+                ('appearance', AppearancePage()),
+                ('about', AboutPage()),
+              ])
+                GoRoute(path: path, builder: (_, _) => page),
+            ],
+          ),
+          GoRoute(
+            path: 'player/:id',
+            builder: (_, state) =>
+                PlayerScreen(itemId: state.pathParameters['id']!),
+          ),
+        ],
       ),
     ],
   );

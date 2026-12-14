@@ -68,6 +68,8 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
         }
     }
 
+    override fun systemColors(dark: Boolean) = SystemColors.read(context, dark)
+
     fun dispose() = downloads.dispose()
 
     /** Runs [block] on a background thread and turns failures into Dart errors. */

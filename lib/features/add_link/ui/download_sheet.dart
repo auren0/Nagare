@@ -1,0 +1,84 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/models/media.dart';
+import '../../settings/providers.dart';
+import '../enqueue.dart';
+import '../providers.dart';
+import 'configure_step.dart';
+import 'custom_step.dart';
+
+/// True if something was added to the queue.
+Future<bool> showDownloadSheet(BuildContext context, String url) async {
+  final added = await showModalBottomSheet<bool>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    showDragHandle: true,
+    builder: (_) => DownloadSheet(url: url),
+  );
+  return added ?? false;
+}
+
+class DownloadSheet extends ConsumerStatefulWidget {
+  const DownloadSheet({super.key, required this.url});
+
+  final String url;
+
+  @override
+  ConsumerState<DownloadSheet> createState() => _DownloadSheetState();
+}
+
+class _DownloadSheetState extends ConsumerState<DownloadSheet> {
+  var _kind = MediaKind.video;
+  var _custom = false;
+  late int? _height = ref.read(preferredHeightProvider);
+
+  /// Set when the user still has something to choose or confirm.
+  ProbeResult? _review;
+
+  Future<void> _start() async {
+    await ref.read(probeProvider.notifier).probe(widget.url);
+    if (!mounted) return;
+    final result = ref.read(probeProvider).value;
+    if (result == null) return;
+    if (_custom || result is PlaylistInfo) {
+      setState(() => _review = result);
+      return;
+    }
+    enqueue(ref, result, kind: _kind, maxHeight: _height);
+    Navigator.of(context).pop(true);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final probe = ref.watch(probeProvider);
+    return SingleChildScrollView(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        0,
+        24,
+        24 +
+            MediaQuery.paddingOf(context).bottom +
+            MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: switch (_review) {
+        final result? => CustomStep(
+          result: result,
+          kind: _kind,
+          height: _custom ? null : _height,
+        ),
+        null => ConfigureStep(
+          kind: _kind,
+          custom: _custom,
+          height: _height,
+          probe: probe,
+          onKind: (kind) => setState(() => _kind = kind),
+          onCustom: (custom) => setState(() => _custom = custom),
+          onHeight: (height) => setState(() => _height = height),
+          onStart: _start,
+        ),
+      },
+    );
+  }
+}

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nagare/app/app.dart';
+import 'package:nagare/core/utils/source_name.dart';
 import 'package:nagare/data/library_repository.dart';
 import 'package:nagare/data/sample_library.dart';
 import 'package:nagare/engine/engine_provider.dart';
@@ -33,60 +34,96 @@ Future<void> pumpApp(
   await tester.pumpAndSettle();
 }
 
+Future<void> tapAndSettle(WidgetTester tester, Finder finder) async {
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Runs the fake engine to the end of a download.
+Future<void> finish(WidgetTester tester) async {
+  for (var i = 0; i < 30; i++) {
+    await tester.pump(tick);
+  }
+  await tester.pumpAndSettle();
+}
+
+Future<void> openSheet(WidgetTester tester, String url) async {
+  await tester.enterText(find.byType(TextField), url);
+  await tapAndSettle(tester, find.byTooltip('Download'));
+}
+
 void main() {
-  testWidgets('narrow screen uses a bottom bar', (tester) async {
-    await pumpApp(tester);
-    expect(find.byType(NavigationBar), findsOneWidget);
-    expect(find.byType(NavigationRail), findsNothing);
+  test('site names for the filter chips', () {
+    expect(sourceName('https://www.youtube.com/watch?v=1'), 'YouTube');
+    expect(sourceName('https://vm.tiktok.com/x'), 'TikTok');
+    expect(sourceName('https://www.example.com/v'), 'example.com');
+    expect(sourceName('https://notyoutube.com/v'), 'notyoutube.com');
+    expect(sourceName('nonsense'), isNull);
   });
 
-  testWidgets('wide screen uses a rail and switches screens', (tester) async {
-    await pumpApp(tester, size: const Size(1200, 800));
-    expect(find.byType(NavigationRail), findsOneWidget);
-    await tester.tap(find.text('Queue'));
-    await tester.pumpAndSettle();
-    expect(find.text('No downloads'), findsOneWidget);
-  });
-
-  testWidgets('library shows items and opens the player', (tester) async {
+  testWidgets('downloads are filtered and open the player', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Mountain river at dawn'));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, find.byTooltip('Downloads'));
+    expect(find.text('Mountain river at dawn'), findsOneWidget);
+    await tapAndSettle(tester, find.widgetWithText(FilterChip, 'Audio'));
+    expect(find.text('Mountain river at dawn'), findsNothing);
+    await tapAndSettle(tester, find.text('Rain on a tin roof'));
     expect(find.text('The player is not ready yet'), findsOneWidget);
   });
 
-  testWidgets('empty library', (tester) async {
+  testWidgets('a link goes through the queue into downloads', (tester) async {
     await pumpApp(tester, empty: true);
-    expect(find.text('Nothing here yet'), findsOneWidget);
+    await openSheet(tester, 'https://example.com/v');
+    await tapAndSettle(tester, find.text('Start download'));
+    await finish(tester);
+    expect(find.text('Done · 100%'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Downloads'));
+    expect(find.text('Sample video'), findsOneWidget);
+    expect(find.widgetWithText(FilterChip, 'example.com'), findsOneWidget);
   });
 
-  testWidgets('a link goes through the queue into the library', (tester) async {
+  testWidgets('custom format asks for quality', (tester) async {
     await pumpApp(tester, empty: true);
-    await tester.tap(find.text('Paste a link'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'https://example.com/v');
-    await tester.tap(find.text('Find'));
-    await tester.pump(tick);
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Download'));
-    await tester.tap(find.text('Download'));
-    for (var i = 0; i < 25; i++) {
-      await tester.pump(tick);
-    }
-    await tester.pumpAndSettle();
+    await openSheet(tester, 'https://example.com/v');
+    await tapAndSettle(tester, find.text('Custom'));
+    await tapAndSettle(tester, find.text('Start download'));
+    await tapAndSettle(tester, find.text('2160p'));
+    await tapAndSettle(tester, find.widgetWithText(FilledButton, 'Download'));
     expect(find.text('Sample video'), findsOneWidget);
+    await finish(tester);
+  });
+
+  testWidgets('a playlist is confirmed before downloading', (tester) async {
+    await pumpApp(tester, empty: true);
+    await openSheet(tester, 'https://example.com/list');
+    await tapAndSettle(tester, find.text('Start download'));
+    expect(find.text('3 items'), findsOneWidget);
   });
 
   testWidgets('invalid link is rejected', (tester) async {
     await pumpApp(tester);
-    await tester.tap(find.text('Paste a link'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), '--exec rm');
-    await tester.tap(find.text('Find'));
-    await tester.pump();
+    await openSheet(tester, '--exec rm');
     expect(
       find.text('Enter a link that starts with http:// or https://'),
       findsOneWidget,
     );
+    expect(find.text('Start download'), findsNothing);
+  });
+
+  testWidgets('settings pages open, on a wide screen too', (tester) async {
+    await pumpApp(tester, size: const Size(1200, 800));
+    await tapAndSettle(tester, find.byTooltip('Settings'));
+    for (final title in [
+      'General',
+      'Format',
+      'Network',
+      'Look and language',
+      'About',
+    ]) {
+      await tapAndSettle(tester, find.text(title));
+      await tapAndSettle(tester, find.byType(BackButton));
+    }
   });
 }

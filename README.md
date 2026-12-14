@@ -1,17 +1,12 @@
 # Nagare
 
-A new Flutter project.
+Video downloader and player for Android and Windows, built with Flutter on top of yt-dlp.
 
-## Getting Started
+## Credits
 
-This project is a starting point for a Flutter application.
+The interface follows [Seal](https://github.com/JunkFood02/Seal) by JunkFood02 (GPL-3.0).
+Seal's code and assets are not copied. Font: Manrope (OFL). Icons: Fluent UI System Icons (MIT).
 
-A few resources to get you started if this is your first Flutter project:
+## License
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+GPL-3.0, see [LICENSE](LICENSE).

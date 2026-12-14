@@ -10,22 +10,7 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
-  String get navLibrary => 'Медиатека';
-
-  @override
-  String get navQueue => 'Очередь';
-
-  @override
-  String get navSettings => 'Настройки';
-
-  @override
-  String get addLinkHint => 'Вставьте ссылку';
-
-  @override
   String get paste => 'Вставить';
-
-  @override
-  String get find => 'Найти';
 
   @override
   String get preparing => 'Подготовка…';
@@ -50,9 +35,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get probeFailed => 'Не удалось прочитать ссылку';
 
   @override
-  String get addedToQueue => 'Добавлено в очередь';
-
-  @override
   String playlistCount(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -66,9 +48,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get libraryEmpty => 'Пока пусто';
-
-  @override
-  String get queueEmpty => 'Загрузок нет';
 
   @override
   String get statusQueued => 'В очереди';
@@ -128,9 +107,6 @@ class AppLocalizationsRu extends AppLocalizations {
   String get engineVersion => 'Версия движка';
 
   @override
-  String get debug => 'Отладка';
-
-  @override
   String get updateEngine => 'Обновить yt-dlp';
 
   @override
@@ -157,4 +133,94 @@ class AppLocalizationsRu extends AppLocalizations {
   String sizeGb(String value) {
     return '$value ГБ';
   }
+
+  @override
+  String get videoLink => 'Ссылка на видео';
+
+  @override
+  String get downloads => 'Загрузки';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get preDownloadTitle => 'Параметры перед загрузкой';
+
+  @override
+  String get preDownloadSubtitle => 'Настройте эту загрузку';
+
+  @override
+  String get downloadType => 'Тип загрузки';
+
+  @override
+  String get formatSelection => 'Выбор формата';
+
+  @override
+  String get formatAuto => 'Автоматический';
+
+  @override
+  String get formatCustom => 'Пользовательский';
+
+  @override
+  String get preferredQuality => 'Предпочитаемое качество';
+
+  @override
+  String get bestQuality => 'Наилучшее';
+
+  @override
+  String get cancel => 'Отменить';
+
+  @override
+  String get startDownload => 'Начать загрузку';
+
+  @override
+  String get general => 'Основные';
+
+  @override
+  String get generalDesc => 'Версия и обновление yt-dlp';
+
+  @override
+  String get format => 'Формат';
+
+  @override
+  String get formatDesc => 'Качество видео по умолчанию';
+
+  @override
+  String get network => 'Сеть';
+
+  @override
+  String get networkDesc => 'Файлы cookie';
+
+  @override
+  String get appearance => 'Оформление';
+
+  @override
+  String get appearanceDesc => 'Тёмная тема, динамические цвета, язык';
+
+  @override
+  String get about => 'О приложении';
+
+  @override
+  String get aboutDesc => 'Лицензия и благодарности';
+
+  @override
+  String get dynamicColor => 'Динамические цвета';
+
+  @override
+  String get dynamicColorDesc => 'Брать цвета из обоев';
+
+  @override
+  String get more => 'Ещё';
+
+  @override
+  String get license => 'Лицензия: GPL-3.0';
+
+  @override
+  String get sealCredit => 'Интерфейс повторяет Seal от JunkFood02 (GPL-3.0).';
+
+  @override
+  String get licenses => 'Лицензии открытого ПО';
+
+  @override
+  String get filterEmpty => 'Под фильтры ничего не подходит';
 }

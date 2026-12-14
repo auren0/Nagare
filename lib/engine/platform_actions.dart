@@ -11,6 +11,9 @@ abstract interface class PlatformActions {
 
   /// Opens a downloaded file in another app.
   Future<void> openFile(String path);
+
+  /// Wallpaper colors as ARGB by role name; empty if the system has none.
+  Future<Map<String, int>> systemColors({required bool dark});
 }
 
 /// Null where the platform does not support them yet.

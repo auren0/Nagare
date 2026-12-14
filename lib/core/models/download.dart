@@ -8,6 +8,9 @@ class DownloadRequest {
     this.kind = MediaKind.video,
     this.maxHeight,
     this.subtitles = const [],
+    this.uploader,
+    this.duration,
+    this.thumbnailUrl,
   });
 
   final String id;
@@ -18,6 +21,11 @@ class DownloadRequest {
   /// Null means best available.
   final int? maxHeight;
   final List<String> subtitles;
+
+  /// Shown in the lists; not passed to the engine.
+  final String? uploader;
+  final Duration? duration;
+  final String? thumbnailUrl;
 }
 
 enum DownloadStage { preparing, downloading, processing }

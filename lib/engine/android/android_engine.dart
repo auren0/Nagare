@@ -112,6 +112,10 @@ class AndroidDownloadEngine
   @override
   Future<void> openFile(String path) => _call(() => _host.openFile(path));
 
+  @override
+  Future<Map<String, int>> systemColors({required bool dark}) =>
+      _call(() => _host.systemColors(dark));
+
   Future<T> _call<T>(Future<T> Function() run) async {
     try {
       return await run();

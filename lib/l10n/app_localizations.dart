@@ -97,41 +97,11 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
-  /// No description provided for @navLibrary.
-  ///
-  /// In en, this message translates to:
-  /// **'Library'**
-  String get navLibrary;
-
-  /// No description provided for @navQueue.
-  ///
-  /// In en, this message translates to:
-  /// **'Queue'**
-  String get navQueue;
-
-  /// No description provided for @navSettings.
-  ///
-  /// In en, this message translates to:
-  /// **'Settings'**
-  String get navSettings;
-
-  /// No description provided for @addLinkHint.
-  ///
-  /// In en, this message translates to:
-  /// **'Paste a link'**
-  String get addLinkHint;
-
   /// No description provided for @paste.
   ///
   /// In en, this message translates to:
   /// **'Paste'**
   String get paste;
-
-  /// No description provided for @find.
-  ///
-  /// In en, this message translates to:
-  /// **'Find'**
-  String get find;
 
   /// No description provided for @preparing.
   ///
@@ -175,12 +145,6 @@ abstract class AppLocalizations {
   /// **'Could not read this link'**
   String get probeFailed;
 
-  /// No description provided for @addedToQueue.
-  ///
-  /// In en, this message translates to:
-  /// **'Added to the queue'**
-  String get addedToQueue;
-
   /// No description provided for @playlistCount.
   ///
   /// In en, this message translates to:
@@ -192,12 +156,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing here yet'**
   String get libraryEmpty;
-
-  /// No description provided for @queueEmpty.
-  ///
-  /// In en, this message translates to:
-  /// **'No downloads'**
-  String get queueEmpty;
 
   /// No description provided for @statusQueued.
   ///
@@ -313,12 +271,6 @@ abstract class AppLocalizations {
   /// **'Engine version'**
   String get engineVersion;
 
-  /// No description provided for @debug.
-  ///
-  /// In en, this message translates to:
-  /// **'Debug'**
-  String get debug;
-
   /// No description provided for @updateEngine.
   ///
   /// In en, this message translates to:
@@ -366,6 +318,186 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{value} GB'**
   String sizeGb(String value);
+
+  /// No description provided for @videoLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Video link'**
+  String get videoLink;
+
+  /// No description provided for @downloads.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads'**
+  String get downloads;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @preDownloadTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Before download'**
+  String get preDownloadTitle;
+
+  /// No description provided for @preDownloadSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up this download'**
+  String get preDownloadSubtitle;
+
+  /// No description provided for @downloadType.
+  ///
+  /// In en, this message translates to:
+  /// **'Download type'**
+  String get downloadType;
+
+  /// No description provided for @formatSelection.
+  ///
+  /// In en, this message translates to:
+  /// **'Format selection'**
+  String get formatSelection;
+
+  /// No description provided for @formatAuto.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get formatAuto;
+
+  /// No description provided for @formatCustom.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom'**
+  String get formatCustom;
+
+  /// No description provided for @preferredQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Preferred quality'**
+  String get preferredQuality;
+
+  /// No description provided for @bestQuality.
+  ///
+  /// In en, this message translates to:
+  /// **'Best'**
+  String get bestQuality;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @startDownload.
+  ///
+  /// In en, this message translates to:
+  /// **'Start download'**
+  String get startDownload;
+
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @generalDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'yt-dlp version and update'**
+  String get generalDesc;
+
+  /// No description provided for @format.
+  ///
+  /// In en, this message translates to:
+  /// **'Format'**
+  String get format;
+
+  /// No description provided for @formatDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Default video quality'**
+  String get formatDesc;
+
+  /// No description provided for @network.
+  ///
+  /// In en, this message translates to:
+  /// **'Network'**
+  String get network;
+
+  /// No description provided for @networkDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Cookies'**
+  String get networkDesc;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Look and language'**
+  String get appearance;
+
+  /// No description provided for @appearanceDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark theme, dynamic color, language'**
+  String get appearanceDesc;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get about;
+
+  /// No description provided for @aboutDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'License and credits'**
+  String get aboutDesc;
+
+  /// No description provided for @dynamicColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Dynamic color'**
+  String get dynamicColor;
+
+  /// No description provided for @dynamicColorDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Take colors from the wallpaper'**
+  String get dynamicColorDesc;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @license.
+  ///
+  /// In en, this message translates to:
+  /// **'License: GPL-3.0'**
+  String get license;
+
+  /// No description provided for @sealCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'The interface follows Seal by JunkFood02 (GPL-3.0).'**
+  String get sealCredit;
+
+  /// No description provided for @licenses.
+  ///
+  /// In en, this message translates to:
+  /// **'Open source licenses'**
+  String get licenses;
+
+  /// No description provided for @filterEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing matches the filters'**
+  String get filterEmpty;
 }
 
 class _AppLocalizationsDelegate

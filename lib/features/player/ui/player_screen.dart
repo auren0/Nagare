@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,7 +21,7 @@ class PlayerScreen extends ConsumerWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.play_circle_outline, size: 72),
+            const Icon(FluentIcons.play_circle_24_regular, size: 72),
             const SizedBox(height: 12),
             Text(l10n.playerStub),
           ],

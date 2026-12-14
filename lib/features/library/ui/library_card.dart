@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -32,8 +33,8 @@ class LibraryCard extends StatelessWidget {
                 color: theme.colorScheme.primaryContainer,
                 child: Icon(
                   item.kind == MediaKind.video
-                      ? Icons.movie_outlined
-                      : Icons.music_note_outlined,
+                      ? FluentIcons.movies_and_tv_24_regular
+                      : FluentIcons.music_note_2_24_regular,
                   size: 48,
                   color: theme.colorScheme.onPrimaryContainer,
                 ),

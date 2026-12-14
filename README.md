@@ -1,4 +1,4 @@
-# nagare
+# Nagare
 
 A new Flutter project.
 

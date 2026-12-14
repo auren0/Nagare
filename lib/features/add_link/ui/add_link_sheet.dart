@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -60,7 +61,7 @@ class _AddLinkSheetState extends ConsumerState<AddLinkSheet> {
               errorText: _invalid ? l10n.invalidLink : null,
               suffixIcon: IconButton(
                 tooltip: l10n.paste,
-                icon: const Icon(Icons.content_paste),
+                icon: const Icon(FluentIcons.clipboard_paste_24_regular),
                 onPressed: _paste,
               ),
             ),

@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -24,6 +25,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             title: Text(l10n.theme),
             trailing: DropdownButton<ThemeMode>(
+              icon: const Icon(FluentIcons.chevron_down_24_regular),
               value: mode,
               items: [
                 for (final (value, label) in [
@@ -39,6 +41,7 @@ class SettingsScreen extends ConsumerWidget {
           ListTile(
             title: Text(l10n.language),
             trailing: DropdownButton<String>(
+              icon: const Icon(FluentIcons.chevron_down_24_regular),
               value: locale?.languageCode ?? '',
               items: [
                 DropdownMenuItem(value: '', child: Text(l10n.languageSystem)),
@@ -57,7 +60,7 @@ class SettingsScreen extends ConsumerWidget {
           if (kDebugMode)
             ListTile(
               title: Text(l10n.debug),
-              trailing: const Icon(Icons.chevron_right),
+              trailing: const Icon(FluentIcons.chevron_right_24_regular),
               onTap: () => context.push('/debug'),
             ),
         ],

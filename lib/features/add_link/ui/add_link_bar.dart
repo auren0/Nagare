@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
@@ -14,7 +15,7 @@ class AddLinkBar extends StatelessWidget {
       child: SizedBox(
         width: double.infinity,
         child: FilledButton.tonalIcon(
-          icon: const Icon(Icons.add_link),
+          icon: const Icon(FluentIcons.link_add_24_regular),
           label: Text(l10n.addLinkHint),
           onPressed: () async {
             final messenger = ScaffoldMessenger.of(context);

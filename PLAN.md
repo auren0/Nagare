@@ -1,17 +1,22 @@
 # Nagare: plan
 
-Flutter video downloader with a built-in player. Android first, then Windows and Linux. No iOS, no web.
-License GPL-3.0 (required by youtubedl-android). Distribution: GitHub Releases. No Seal code or assets.
+Flutter video downloader with a built-in player. Android and Windows. No web, iOS or macOS
+(the `linux/` folder from the skeleton stays, but Linux is not a target). App name is "Nagare" everywhere;
+applicationId `app.nagare.downloader`. License GPL-3.0 (required by youtubedl-android). Distribution: GitHub Releases.
+UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, font and icons.
 
 ## Status
 
 - [x] 0. Plan
-- [x] 1. Skeleton (analyze + 6 widget tests pass; Windows and Android debug builds; rechecked incl. APK build 2026-12-12; not yet run on a phone)
+- [x] 1. Skeleton
 - [x] 2. Android engine (2026-12-14: YouTube, TikTok, Instagram download and play on the test phone)
-- [ ] 3. Queue, library, persistence, share, notifications (next)
-- [ ] 4. Player
-- [ ] 5. Desktop engine and layout
-- [ ] 6. Settings, l10n, errors, release
+- [x] A. Cleanup and look (2026-12-14: Manrope, FluentIcons, app icons; new look not yet checked on the phone)
+- [ ] B. UI like Seal (next)
+- [ ] C. Background downloads and notifications
+- [ ] D. Windows and installer
+- [ ] E. Player
+- [ ] F. Playlists, subtitles, library tools
+- [ ] G. Settings, l10n, errors, release
 
 ## Environment (checked 2026-12-12)
 
@@ -32,10 +37,9 @@ Linux builds need WSL or GitHub Actions.
 
 ## Design
 
-Original. Library-first home with large thumbnails; "add link" bar at the bottom; download progress fills the
-thumbnail; player expands from the card and collapses to a mini-player; accent color from the thumbnail;
-dark and light themes; adaptive desktop layout (navigation rail, grid, docked mini-player).
-
+Seal's UI rebuilt in Flutter (part B replaces the library-first skeleton): same spacing, shapes and color theme.
+Font: Manrope (static 400-800 in `assets/fonts`, OFL). Icons: `fluentui_system_icons` only.
+Icon sources: `branding/`.
 ## Architecture
 
 ```
@@ -93,7 +97,7 @@ with `Process.start` (never a shell); `--` before the URL.
 | ffmpeg, ffprobe | yt-dlp/FFmpeg-Builds (ffmpeg.org ships no binaries) | `checksums.sha256` |
 | deno | denoland/deno releases | per-asset `.sha256sum` |
 
-Verify exact asset names at stage 5.
+Verify exact asset names in part D.
 
 ## Android engine facts (verified on the test phone 2026-12-14)
 
@@ -110,7 +114,7 @@ Verify exact asset names at stage 5.
 - Instagram and YouTube worked without cookies. YouTube returned one transient HTTP 403 (audio stream, 1 of
   about 6 runs); Retry finished it.
 
-## Open for stage 3
+## Open for part C
 
 - Automatic retry once on a transient 403.
 - Downloads are tied to the activity, no foreground service: they die with the app.
@@ -128,30 +132,32 @@ Verify exact asset names at stage 5.
 
 ## Stages
 
-One per session. Each ends with `flutter analyze`, tests, updated Status here, and test instructions.
+One per session. Each ends with `flutter analyze`, tests, builds of the affected platforms, updated Status here,
+a commit and test instructions.
 
-**1. Skeleton.** `git init`, `flutter create` (android, windows, linux), GPL-3.0 LICENSE, theme (dark/light),
-router and adaptive shell, models, `DownloadEngine` + fake implementation, screens with fake data
-(library, add-link sheet, queue, player stub, settings).
-Done: runs on Windows and Android; widget tests for shell and library.
+**A. Cleanup and look.** No macos/ios/web folders or web code, Manrope, FluentIcons, app icons. Done.
 
-**2. Android engine.** pigeon API, Kotlin bridge, init/update yt-dlp, probe, download, cancel, publish file,
-minimal cookies import, a debug screen. Order: verify YouTube + JS runtime first, then TikTok, Instagram.
-Done: one link from each downloads on a real phone. Stop and report if a runtime limit blocks this.
+**B. UI like Seal.** Source: a local checkout of Seal (read-only, never modify; may also contain the user's
+desktop remake). Find UI files by search, do not read the whole repo. Home with link field and two floating
+buttons, pre-download bottom sheet, downloads list with filter chips, settings pages; same spacing, shapes, color
+theme. Keep own name, icon, font, FluentIcons. Credit Seal (GPL-3.0) in About and README.
 
-**3. Queue and library.** drift schema, queue manager, foreground service, notifications, share intent,
-playlists, subtitles, search/filter/sort/rename/delete, missing-file check. Unit tests for queue and repository.
+**C. Background downloads and notifications.** Android foreground service, progress/done/error notifications with
+actions, share intent, persistent queue and library (drift), auto-retry on HTTP 403. Windows: toast notifications.
+Unit tests for queue and repository.
 
-**4. Player.** media_kit, resume, speed, gestures, double-tap seek, subtitles, expand/mini-player,
+**D. Windows and installer.** Desktop engine: yt-dlp, ffmpeg, deno downloaded from official releases with checksum
+verification; progress parsing (`--progress-template`). `installer.iss` (Inno Setup 6) producing
+`Nagare-Setup.exe`. Tests for parsing and checksum verification.
+
+**E. Player.** media_kit, resume, speed, gestures, double-tap seek, subtitles, expand/mini-player,
 audio_service, PiP.
 
-**5. Desktop.** binary manager with checksums, `DesktopEngine`, progress parsing (`--progress-template`),
-desktop layout, keyboard shortcuts. Tests for parsing and checksum verification.
+**F. Playlists, subtitles, library tools.** Playlists, Android subtitles, search/sort/rename/delete,
+missing-file check.
 
-**6. Release.** settings screen complete, ru/en/de, readable error mapping, signing, split-per-ABI APKs,
-Windows zip, Linux archive, GitHub Actions release workflow, README with licenses and source links.
-(Strings go through l10n from stage 1.)
-
+**G. Release.** Settings complete, ru/en/de, readable error mapping, signing, split-per-ABI APKs, GitHub Actions
+release workflow, README with licenses and source links. (Strings go through l10n from stage 1.)
 ## Open questions
 
 - Android applicationId: `app.nagare.downloader` (decided).

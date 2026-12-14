@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -66,6 +67,7 @@ class _DownloadOptionsState extends ConsumerState<DownloadOptions> {
             ButtonSegment(value: MediaKind.audio, label: Text(l10n.audio)),
           ],
           selected: {_kind},
+          selectedIcon: const Icon(FluentIcons.checkmark_24_regular),
           onSelectionChanged: (s) => setState(() => _kind = s.first),
         ),
         if (video && result is MediaInfo) ...[
@@ -106,7 +108,7 @@ class _DownloadOptionsState extends ConsumerState<DownloadOptions> {
         SizedBox(
           width: double.infinity,
           child: FilledButton.icon(
-            icon: const Icon(Icons.download),
+            icon: const Icon(FluentIcons.arrow_download_24_regular),
             label: Text(l10n.download),
             onPressed: _download,
           ),

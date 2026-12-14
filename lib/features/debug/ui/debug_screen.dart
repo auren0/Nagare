@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -72,12 +73,12 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                 children: [
                   IconButton(
                     tooltip: l10n.cookiesImport,
-                    icon: const Icon(Icons.file_open),
+                    icon: const Icon(FluentIcons.folder_open_24_regular),
                     onPressed: () => _changeCookies(actions.importCookies),
                   ),
                   IconButton(
                     tooltip: l10n.remove,
-                    icon: const Icon(Icons.delete),
+                    icon: const Icon(FluentIcons.delete_24_regular),
                     onPressed: cookies
                         ? () => _changeCookies(actions.deleteCookies)
                         : null,
@@ -93,7 +94,7 @@ class _DebugScreenState extends ConsumerState<DebugScreen> {
                   subtitle: Text(path),
                   trailing: IconButton(
                     tooltip: l10n.openFile,
-                    icon: const Icon(Icons.open_in_new),
+                    icon: const Icon(FluentIcons.open_24_regular),
                     onPressed: () => _run(() => actions.openFile(path)),
                   ),
                 ),

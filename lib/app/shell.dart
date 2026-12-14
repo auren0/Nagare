@@ -1,3 +1,4 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,9 +27,9 @@ class AppShell extends ConsumerWidget {
       child: Icon(icon),
     );
     final destinations = [
-      (const Icon(Icons.video_library_outlined), l10n.navLibrary),
-      (badge(Icons.download_outlined), l10n.navQueue),
-      (const Icon(Icons.settings_outlined), l10n.navSettings),
+      (const Icon(FluentIcons.video_clip_multiple_24_regular), l10n.navLibrary),
+      (badge(FluentIcons.arrow_download_24_regular), l10n.navQueue),
+      (const Icon(FluentIcons.settings_24_regular), l10n.navSettings),
     ];
 
     if (MediaQuery.sizeOf(context).width >= wideLayoutWidth) {

@@ -1,0 +1,89 @@
+import 'media.dart';
+
+class DownloadRequest {
+  const DownloadRequest({
+    required this.id,
+    required this.url,
+    required this.title,
+    this.kind = MediaKind.video,
+    this.maxHeight,
+    this.subtitles = const [],
+  });
+
+  final String id;
+  final String url;
+  final String title;
+  final MediaKind kind;
+
+  /// Null means best available.
+  final int? maxHeight;
+  final List<String> subtitles;
+}
+
+enum DownloadStage { preparing, downloading, processing }
+
+sealed class DownloadEvent {
+  const DownloadEvent(this.taskId);
+
+  final String taskId;
+}
+
+class StageChanged extends DownloadEvent {
+  const StageChanged(super.taskId, this.stage);
+
+  final DownloadStage stage;
+}
+
+class ProgressChanged extends DownloadEvent {
+  const ProgressChanged(super.taskId, this.fraction);
+
+  /// 0..1
+  final double fraction;
+}
+
+class DownloadCompleted extends DownloadEvent {
+  const DownloadCompleted(super.taskId, {required this.path, this.sizeBytes});
+
+  final String path;
+  final int? sizeBytes;
+}
+
+class DownloadFailed extends DownloadEvent {
+  const DownloadFailed(super.taskId, this.message);
+
+  final String message;
+}
+
+enum TaskStatus { queued, running, processing, paused, done, failed }
+
+class DownloadTask {
+  const DownloadTask({
+    required this.request,
+    this.status = TaskStatus.queued,
+    this.progress = 0,
+    this.error,
+  });
+
+  final DownloadRequest request;
+  final TaskStatus status;
+  final double progress;
+  final String? error;
+
+  String get id => request.id;
+
+  bool get isActive =>
+      status == TaskStatus.queued ||
+      status == TaskStatus.running ||
+      status == TaskStatus.processing;
+
+  DownloadTask copyWith({
+    TaskStatus? status,
+    double? progress,
+    String? error,
+  }) => DownloadTask(
+    request: request,
+    status: status ?? this.status,
+    progress: progress ?? this.progress,
+    error: error,
+  );
+}

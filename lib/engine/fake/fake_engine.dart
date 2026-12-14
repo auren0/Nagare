@@ -1,0 +1,94 @@
+import 'dart:async';
+
+import '../../core/models/download.dart';
+import '../../core/models/media.dart';
+import '../download_engine.dart';
+
+/// In-memory engine with made-up data, for UI work and tests.
+/// A link containing "list" is a playlist, one containing "fail" fails.
+class FakeDownloadEngine implements DownloadEngine {
+  FakeDownloadEngine({this.tick = const Duration(milliseconds: 250)});
+
+  final Duration tick;
+  final _running = <String, StreamController<DownloadEvent>>{};
+  final _progress = <String, int>{};
+
+  static const _steps = 20;
+
+  @override
+  Future<void> init() async {}
+
+  @override
+  Future<ProbeResult> probe(String url) async {
+    await Future<void>.delayed(tick);
+    if (url.contains('fail')) throw const EngineException('Fake failure');
+    if (url.contains('list')) {
+      return PlaylistInfo(
+        url: url,
+        title: 'Sample playlist',
+        entries: [
+          for (var i = 1; i <= 3; i++)
+            PlaylistEntry(url: '$url#$i', title: 'Sample track $i'),
+        ],
+      );
+    }
+    return MediaInfo(
+      url: url,
+      title: 'Sample video',
+      uploader: 'Sample channel',
+      duration: const Duration(minutes: 4, seconds: 12),
+      heights: const [2160, 1080, 720, 480],
+      subtitles: const [
+        SubtitleTrack(code: 'en', name: 'English'),
+        SubtitleTrack(code: 'de', name: 'Deutsch'),
+      ],
+    );
+  }
+
+  @override
+  Stream<DownloadEvent> download(DownloadRequest request) {
+    final id = request.id;
+    Timer? timer;
+    late final StreamController<DownloadEvent> controller;
+    void stop() => timer?.cancel();
+    controller = StreamController<DownloadEvent>(
+      onListen: () {
+        controller.add(StageChanged(id, DownloadStage.downloading));
+        timer = Timer.periodic(tick, (_) {
+          final step = (_progress[id] ?? 0) + 1;
+          _progress[id] = step;
+          controller.add(ProgressChanged(id, step / _steps));
+          if (step < _steps) return;
+          stop();
+          _progress.remove(id);
+          _running.remove(id);
+          controller
+            ..add(
+              DownloadCompleted(
+                id,
+                path: 'fake/$id',
+                sizeBytes: 48 * 1024 * 1024,
+              ),
+            )
+            ..close();
+        });
+      },
+      onCancel: stop,
+    );
+    _running[id] = controller;
+    return controller.stream;
+  }
+
+  @override
+  Future<void> cancel(String taskId) async {
+    final controller = _running.remove(taskId);
+    // Closing a single-subscription stream completes only after it is consumed.
+    unawaited(controller?.close());
+  }
+
+  @override
+  Future<String> version() async => 'fake';
+
+  @override
+  Future<void> update() async {}
+}

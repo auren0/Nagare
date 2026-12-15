@@ -223,4 +223,25 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get filterEmpty => 'Под фильтры ничего не подходит';
+
+  @override
+  String notificationActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Скачивается $count файлов',
+      few: 'Скачиваются $count файла',
+      one: 'Скачивается $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationDone => 'Загрузка завершена';
+
+  @override
+  String get channelProgress => 'Текущие загрузки';
+
+  @override
+  String get channelResults => 'Завершённые загрузки';
 }

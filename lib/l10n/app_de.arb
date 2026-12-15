@@ -66,5 +66,9 @@
   "license": "Lizenz: GPL-3.0",
   "sealCredit": "Die Oberfläche folgt Seal von JunkFood02 (GPL-3.0).",
   "licenses": "Open-Source-Lizenzen",
-  "filterEmpty": "Nichts passt zu den Filtern"
+  "filterEmpty": "Nichts passt zu den Filtern",
+  "notificationActive": "{count, plural, one{{count} Datei wird geladen} other{{count} Dateien werden geladen}}",
+  "notificationDone": "Download abgeschlossen",
+  "channelProgress": "Laufende Downloads",
+  "channelResults": "Fertige Downloads"
 }

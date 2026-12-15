@@ -22,8 +22,6 @@ object YtDlp {
         if (ready) return
         dl.init(context)
         FFmpeg.getInstance().init(context)
-        // The queue is not persisted yet, so nothing can resume old partial files.
-        workRoot(context).deleteRecursively()
         CookieStore(context).clearRunCopies()
         // Null means the bundled, outdated yt-dlp. Offline: it is retried on the next start.
         if (dl.version(context) == null) {
@@ -80,9 +78,12 @@ object YtDlp {
 
     /** The `ERROR:` line of yt-dlp output, without warnings and tracebacks. */
     fun errorLine(error: Throwable): String {
+        Log.d(TAG, "raw error: ${error.message.orEmpty().take(800)}")
         val lines = error.message.orEmpty().lines().filter { it.isNotBlank() }
-        return lines.lastOrNull { it.startsWith("ERROR:") }
-            ?: lines.lastOrNull()
-            ?: error.javaClass.simpleName
+        val start = lines.indexOfLast { it.startsWith("ERROR:") }
+        // Some errors put the text on the lines after the prefix.
+        val text = lines.drop(maxOf(start, 0)).joinToString(" ") { it.trim() }
+            .removePrefix("ERROR:").trim()
+        return text.ifEmpty { error.javaClass.simpleName }
     }
 }

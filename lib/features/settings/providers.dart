@@ -1,16 +1,26 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+
+import '../../data/settings_store.dart';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../engine/engine_provider.dart';
 import '../../engine/platform_actions.dart';
 
-// Not persisted yet (stage 3).
+int? _height(String? value) => value == null ? null : int.tryParse(value);
 
 class ThemeModeNotifier extends Notifier<ThemeMode> {
   @override
-  ThemeMode build() => ThemeMode.system;
+  ThemeMode build() =>
+      ThemeMode.values.asNameMap()[ref
+          .watch(settingsStoreProvider)
+          .read('themeMode')] ??
+      ThemeMode.system;
 
-  void set(ThemeMode mode) => state = mode;
+  void set(ThemeMode mode) {
+    ref.read(settingsStoreProvider).write('themeMode', mode.name);
+    state = mode;
+  }
 }
 
 final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
@@ -19,9 +29,13 @@ final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
 
 class DynamicColorNotifier extends Notifier<bool> {
   @override
-  bool build() => false;
+  bool build() =>
+      ref.watch(settingsStoreProvider).read('dynamicColor') == 'true';
 
-  void set(bool value) => state = value;
+  void set(bool value) {
+    ref.read(settingsStoreProvider).write('dynamicColor', '$value');
+    state = value;
+  }
 }
 
 final dynamicColorProvider = NotifierProvider<DynamicColorNotifier, bool>(
@@ -33,9 +47,12 @@ const qualityHeights = [1080, 720, 480];
 /// Video height for automatic downloads; null means the best available.
 class PreferredHeightNotifier extends Notifier<int?> {
   @override
-  int? build() => null;
+  int? build() => _height(ref.watch(settingsStoreProvider).read('height'));
 
-  void set(int? height) => state = height;
+  void set(int? height) {
+    ref.read(settingsStoreProvider).write('height', height?.toString());
+    state = height;
+  }
 }
 
 final preferredHeightProvider = NotifierProvider<PreferredHeightNotifier, int?>(
@@ -45,9 +62,15 @@ final preferredHeightProvider = NotifierProvider<PreferredHeightNotifier, int?>(
 /// Null follows the system language.
 class LocaleNotifier extends Notifier<Locale?> {
   @override
-  Locale? build() => null;
+  Locale? build() {
+    final code = ref.watch(settingsStoreProvider).read('locale');
+    return code == null ? null : Locale(code);
+  }
 
-  void set(Locale? locale) => state = locale;
+  void set(Locale? locale) {
+    ref.read(settingsStoreProvider).write('locale', locale?.languageCode);
+    state = locale;
+  }
 }
 
 final localeProvider = NotifierProvider<LocaleNotifier, Locale?>(

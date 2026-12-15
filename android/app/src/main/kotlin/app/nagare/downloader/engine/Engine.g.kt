@@ -43,6 +43,150 @@ private object EnginePigeonUtils {
       )
     }
   }
+  fun doubleEquals(a: Double, b: Double): Boolean {
+    // Normalize -0.0 to 0.0 and handle NaN equality.
+    return (if (a == 0.0) 0.0 else a) == (if (b == 0.0) 0.0 else b) || (a.isNaN() && b.isNaN())
+  }
+
+  fun floatEquals(a: Float, b: Float): Boolean {
+    // Normalize -0.0 to 0.0 and handle NaN equality.
+    return (if (a == 0.0f) 0.0f else a) == (if (b == 0.0f) 0.0f else b) || (a.isNaN() && b.isNaN())
+  }
+
+  fun doubleHash(d: Double): Int {
+    // Normalize -0.0 to 0.0 and handle NaN to ensure consistent hash codes.
+    val normalized = if (d == 0.0) 0.0 else d
+    val bits = java.lang.Double.doubleToLongBits(normalized)
+    return (bits xor (bits ushr 32)).toInt()
+  }
+
+  fun floatHash(f: Float): Int {
+    // Normalize -0.0 to 0.0 and handle NaN to ensure consistent hash codes.
+    val normalized = if (f == 0.0f) 0.0f else f
+    return java.lang.Float.floatToIntBits(normalized)
+  }
+
+  fun deepEquals(a: Any?, b: Any?): Boolean {
+    if (a === b) {
+      return true
+    }
+    if (a == null || b == null) {
+      return false
+    }
+    if (a is ByteArray && b is ByteArray) {
+      return a.contentEquals(b)
+    }
+    if (a is IntArray && b is IntArray) {
+      return a.contentEquals(b)
+    }
+    if (a is LongArray && b is LongArray) {
+      return a.contentEquals(b)
+    }
+    if (a is DoubleArray && b is DoubleArray) {
+      if (a.size != b.size) return false
+      for (i in a.indices) {
+        if (!doubleEquals(a[i], b[i])) return false
+      }
+      return true
+    }
+    if (a is FloatArray && b is FloatArray) {
+      if (a.size != b.size) return false
+      for (i in a.indices) {
+        if (!floatEquals(a[i], b[i])) return false
+      }
+      return true
+    }
+    if (a is Array<*> && b is Array<*>) {
+      if (a.size != b.size) return false
+      for (i in a.indices) {
+        if (!deepEquals(a[i], b[i])) return false
+      }
+      return true
+    }
+    if (a is List<*> && b is List<*>) {
+      if (a.size != b.size) return false
+      val iterA = a.iterator()
+      val iterB = b.iterator()
+      while (iterA.hasNext() && iterB.hasNext()) {
+        if (!deepEquals(iterA.next(), iterB.next())) return false
+      }
+      return true
+    }
+    if (a is Map<*, *> && b is Map<*, *>) {
+      if (a.size != b.size) return false
+      for (entry in a) {
+        val key = entry.key
+        var found = false
+        for (bEntry in b) {
+          if (deepEquals(key, bEntry.key)) {
+            if (deepEquals(entry.value, bEntry.value)) {
+              found = true
+              break
+            } else {
+              return false
+            }
+          }
+        }
+        if (!found) return false
+      }
+      return true
+    }
+    if (a is Double && b is Double) {
+      return doubleEquals(a, b)
+    }
+    if (a is Float && b is Float) {
+      return floatEquals(a, b)
+    }
+    return a == b
+  }
+
+  fun deepHash(value: Any?): Int {
+    return when (value) {
+      null -> 0
+      is ByteArray -> value.contentHashCode()
+      is IntArray -> value.contentHashCode()
+      is LongArray -> value.contentHashCode()
+      is DoubleArray -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + doubleHash(item)
+        }
+        result
+      }
+      is FloatArray -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + floatHash(item)
+        }
+        result
+      }
+      is Array<*> -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + deepHash(item)
+        }
+        result
+      }
+      is List<*> -> {
+        var result = 1
+        for (item in value) {
+          result = 31 * result + deepHash(item)
+        }
+        result
+      }
+      is Map<*, *> -> {
+        var result = 0
+        for (entry in value) {
+          result += ((deepHash(entry.key) * 31) xor deepHash(entry.value))
+        }
+        result
+      }
+      is Double -> doubleHash(value)
+      is Float -> floatHash(value)
+      else -> value.hashCode()
+    }
+  }
+
 }
 
 /**
@@ -56,12 +200,188 @@ class FlutterError (
   override val message: String? = null,
   val details: Any? = null
 ) : RuntimeException()
+
+enum class NoticeKindMessage(val raw: Int) {
+  PROGRESS(0),
+  PAUSED(1),
+  DONE(2),
+  FAILED(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NoticeKindMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+enum class NoticeActionMessage(val raw: Int) {
+  PAUSE(0),
+  RESUME(1),
+  CANCEL(2),
+  RETRY(3);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): NoticeActionMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class ActionButton (
+  val action: NoticeActionMessage,
+  val label: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): ActionButton {
+      val action = pigeonVar_list[0] as NoticeActionMessage
+      val label = pigeonVar_list[1] as String
+      return ActionButton(action, label)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      action,
+      label,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as ActionButton
+    return EnginePigeonUtils.deepEquals(this.action, other.action) && EnginePigeonUtils.deepEquals(this.label, other.label)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + EnginePigeonUtils.deepHash(this.action)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.label)
+    return result
+  }
+  override fun toString(): String {
+    return "ActionButton(action=$action, label=$label)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class NoticeMessage (
+  val taskId: String,
+  val kind: NoticeKindMessage,
+  val title: String,
+  val text: String,
+  val channel: String,
+  val buttons: List<ActionButton>,
+  val percent: Long? = null,
+  val path: String? = null
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NoticeMessage {
+      val taskId = pigeonVar_list[0] as String
+      val kind = pigeonVar_list[1] as NoticeKindMessage
+      val title = pigeonVar_list[2] as String
+      val text = pigeonVar_list[3] as String
+      val channel = pigeonVar_list[4] as String
+      val buttons = pigeonVar_list[5] as List<ActionButton>
+      val percent = pigeonVar_list[6] as Long?
+      val path = pigeonVar_list[7] as String?
+      return NoticeMessage(taskId, kind, title, text, channel, buttons, percent, path)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      taskId,
+      kind,
+      title,
+      text,
+      channel,
+      buttons,
+      percent,
+      path,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NoticeMessage
+    return EnginePigeonUtils.deepEquals(this.taskId, other.taskId) && EnginePigeonUtils.deepEquals(this.kind, other.kind) && EnginePigeonUtils.deepEquals(this.title, other.title) && EnginePigeonUtils.deepEquals(this.text, other.text) && EnginePigeonUtils.deepEquals(this.channel, other.channel) && EnginePigeonUtils.deepEquals(this.buttons, other.buttons) && EnginePigeonUtils.deepEquals(this.percent, other.percent) && EnginePigeonUtils.deepEquals(this.path, other.path)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + EnginePigeonUtils.deepHash(this.taskId)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.kind)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.title)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.text)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.channel)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.buttons)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.percent)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.path)
+    return result
+  }
+  override fun toString(): String {
+    return "NoticeMessage(taskId=$taskId, kind=$kind, title=$title, text=$text, channel=$channel, buttons=$buttons, percent=$percent, path=$path)"
+  }
+}
 private open class EnginePigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
-    return     super.readValueOfType(type, buffer)
+    return when (type) {
+      129.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          NoticeKindMessage.ofRaw(it.toInt())
+        }
+      }
+      130.toByte() -> {
+        (readValue(buffer) as Long?)?.let {
+          NoticeActionMessage.ofRaw(it.toInt())
+        }
+      }
+      131.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          ActionButton.fromList(it)
+        }
+      }
+      132.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          NoticeMessage.fromList(it)
+        }
+      }
+      else -> super.readValueOfType(type, buffer)
+    }
   }
   override fun writeValue(stream: ByteArrayOutputStream, value: Any?)   {
-    super.writeValue(stream, value)
+    when (value) {
+      is NoticeKindMessage -> {
+        stream.write(129)
+        writeValue(stream, value.raw.toLong())
+      }
+      is NoticeActionMessage -> {
+        stream.write(130)
+        writeValue(stream, value.raw.toLong())
+      }
+      is ActionButton -> {
+        stream.write(131)
+        writeValue(stream, value.toList())
+      }
+      is NoticeMessage -> {
+        stream.write(132)
+        writeValue(stream, value.toList())
+      }
+      else -> super.writeValue(stream, value)
+    }
   }
 }
 
@@ -77,6 +397,8 @@ interface EngineHostApi {
   fun start(taskId: String, args: List<String>, url: String, audio: Boolean)
   /** Stops the task and keeps partial files. */
   fun cancel(taskId: String)
+  fun discard(taskId: String)
+  fun discardAllExcept(keep: List<String>)
   /** System file picker for a Netscape cookies.txt. False if cancelled. */
   suspend fun importCookies(): Boolean
   fun hasCookies(): Boolean
@@ -196,6 +518,42 @@ interface EngineHostApi {
             val taskIdArg = args[0] as String
             val wrapped: List<Any?> = try {
               api.cancel(taskIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.discard$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val taskIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.discard(taskIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.discardAllExcept$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val keepArg = args[0] as List<String>
+            val wrapped: List<Any?> = try {
+              api.discardAllExcept(keepArg)
               listOf(null)
             } catch (exception: Throwable) {
               EnginePigeonUtils.wrapError(exception)
@@ -365,6 +723,169 @@ class EngineEvents(private val binaryMessenger: BinaryMessenger, private val mes
       val channelName = "dev.flutter.pigeon.nagare.EngineEvents.onFailed$separatedMessageChannelSuffix"
       val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
       channel.send(listOf(taskIdArg, messageArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(EnginePigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+}
+/**
+ * Notifications, the foreground service and what comes from outside.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface BackgroundHostApi {
+  /** Dart is listening: queued shares and button presses may be sent. */
+  fun ready()
+  fun show(notice: NoticeMessage)
+  fun dismiss(taskId: String)
+  /** Runs the foreground service while [active]. */
+  fun setActive(active: Boolean, text: String, channel: String)
+
+  companion object {
+    /** The codec used by BackgroundHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      EnginePigeonCodec()
+    }
+    /** Sets up an instance of `BackgroundHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: BackgroundHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.BackgroundHostApi.ready$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.ready()
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.BackgroundHostApi.show$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val noticeArg = args[0] as NoticeMessage
+            val wrapped: List<Any?> = try {
+              api.show(noticeArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.BackgroundHostApi.dismiss$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val taskIdArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              api.dismiss(taskIdArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.BackgroundHostApi.setActive$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val activeArg = args[0] as Boolean
+            val textArg = args[1] as String
+            val channelArg = args[2] as String
+            val wrapped: List<Any?> = try {
+              api.setActive(activeArg, textArg, channelArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class BackgroundEvents(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by BackgroundEvents. */
+    val codec: MessageCodec<Any?> by lazy {
+      EnginePigeonCodec()
+    }
+  }
+  suspend fun onAction(taskIdArg: String, actionArg: NoticeActionMessage)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.nagare.BackgroundEvents.onAction$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(taskIdArg, actionArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(EnginePigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  suspend fun onShared(textArg: String)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.nagare.BackgroundEvents.onShared$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(textArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(EnginePigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  suspend fun onTimeLimit()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.nagare.BackgroundEvents.onTimeLimit$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
         if (it is List<*>) {
           if (it.size > 1) {
             continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))

@@ -69,5 +69,10 @@
   "license": "License: GPL-3.0",
   "sealCredit": "The interface follows Seal by JunkFood02 (GPL-3.0).",
   "licenses": "Open source licenses",
-  "filterEmpty": "Nothing matches the filters"
+  "filterEmpty": "Nothing matches the filters",
+  "notificationActive": "{count, plural, one{Downloading {count} file} other{Downloading {count} files}}",
+  "notificationDone": "Download complete",
+  "channelProgress": "Active downloads",
+  "channelResults": "Finished downloads",
+  "@notificationActive": {"placeholders": {"count": {"type": "int"}}}
 }

@@ -8,36 +8,33 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 
-/** Running downloads. Call from the main thread only. */
+/** Running downloads. The Dart queue decides how many. Call from the main thread only. */
 class Downloads(private val context: Context, private val events: EngineEvents) {
     private class Run(val processId: String, val dir: File) {
         lateinit var job: Job
     }
 
     private val scope = CoroutineScope(Dispatchers.Main)
-    private val slots = Semaphore(2)
     private val runs = HashMap<String, Run>()
     private var sequence = 0
 
     fun start(taskId: String, args: List<String>, url: String, audio: Boolean) {
         cancel(taskId)
         // Unique per run, so a resumed task cannot collide with its dying predecessor.
-        val run = Run("$taskId#${sequence++}", File(YtDlp.workRoot(context), taskId))
+        val run = Run("$taskId#${sequence++}", workDir(taskId))
         runs[taskId] = run
         run.job = scope.launch {
             try {
-                slots.withPermit { download(taskId, run, args, url, audio) }
+                download(taskId, run, args, url, audio)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 // A cancelled run ends with an error from the killed process.
                 if (run.job.isActive) {
+                    runs.remove(taskId)
                     val message = YtDlp.errorLine(e)
                     Log.e(TAG, message)
                     events.onFailed(taskId, message)
@@ -88,10 +85,21 @@ class Downloads(private val context: Context, private val events: EngineEvents) 
         YtDlp.kill(run.processId, run.dir)
     }
 
-    fun dispose() {
-        runs.keys.toList().forEach(::cancel)
-        scope.cancel()
+    fun discard(taskId: String) {
+        cancel(taskId)
+        delete(listOf(workDir(taskId)))
     }
+
+    fun discardAllExcept(keep: List<String>) {
+        val dirs = YtDlp.workRoot(context).listFiles().orEmpty()
+        delete(dirs.filter { it.name !in keep && it.name !in runs })
+    }
+
+    private fun delete(dirs: List<File>) {
+        scope.launch(Dispatchers.IO) { dirs.forEach { it.deleteRecursively() } }
+    }
+
+    private fun workDir(taskId: String) = File(YtDlp.workRoot(context), taskId)
 
     private companion object {
         const val PREFIX = "NGR|"

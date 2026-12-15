@@ -70,12 +70,20 @@ class DownloadTask {
     this.status = TaskStatus.queued,
     this.progress = 0,
     this.error,
+    this.path,
+    this.retried = false,
   });
 
   final DownloadRequest request;
   final TaskStatus status;
   final double progress;
   final String? error;
+
+  /// Where the finished file is.
+  final String? path;
+
+  /// The one automatic retry has been used. Not persisted.
+  final bool retried;
 
   String get id => request.id;
 
@@ -88,10 +96,14 @@ class DownloadTask {
     TaskStatus? status,
     double? progress,
     String? error,
+    String? path,
+    bool? retried,
   }) => DownloadTask(
     request: request,
     status: status ?? this.status,
     progress: progress ?? this.progress,
     error: error,
+    path: path ?? this.path,
+    retried: retried ?? this.retried,
   );
 }

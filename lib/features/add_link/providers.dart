@@ -10,6 +10,30 @@ bool isWebLink(String text) {
       uri.host.isNotEmpty;
 }
 
+/// The first web link in [text]; apps often share it inside a sentence.
+String? extractLink(String text) {
+  for (final match in RegExp(r'https?://[^\s<>"]+').allMatches(text)) {
+    final link = match[0]!.replaceFirst(RegExp(r'[.,;:!?)\]]+$'), '');
+    if (isWebLink(link)) return link;
+  }
+  return null;
+}
+
+/// A link sent to the app from outside, waiting to be opened. Empty if the
+/// shared text had none.
+class SharedLinkNotifier extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void set(String link) => state = link;
+
+  void clear() => state = null;
+}
+
+final sharedLinkProvider = NotifierProvider<SharedLinkNotifier, String?>(
+  SharedLinkNotifier.new,
+);
+
 /// Null data means nothing has been probed yet.
 class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
   @override

@@ -71,7 +71,14 @@ class AndroidDownloadEngine
     await _call(() => _host.cancel(taskId));
   }
 
-  /// Sent when the task gets a slot; until then it stays queued.
+  @override
+  Future<void> discard(String taskId) => _call(() => _host.discard(taskId));
+
+  @override
+  Future<void> discardAllExcept(Set<String> keep) =>
+      _call(() => _host.discardAllExcept(keep.toList()));
+
+  /// Sent when the download begins; until then the task stays queued.
   @override
   void onStarted(String taskId) =>
       _tasks[taskId]?.out.add(StageChanged(taskId, DownloadStage.preparing));

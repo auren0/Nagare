@@ -223,4 +223,24 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get filterEmpty => 'Nichts passt zu den Filtern';
+
+  @override
+  String notificationActive(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien werden geladen',
+      one: '$count Datei wird geladen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get notificationDone => 'Download abgeschlossen';
+
+  @override
+  String get channelProgress => 'Laufende Downloads';
+
+  @override
+  String get channelResults => 'Fertige Downloads';
 }

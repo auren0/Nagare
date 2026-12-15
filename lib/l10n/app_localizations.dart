@@ -498,6 +498,30 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Nothing matches the filters'**
   String get filterEmpty;
+
+  /// No description provided for @notificationActive.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Downloading {count} file} other{Downloading {count} files}}'**
+  String notificationActive(int count);
+
+  /// No description provided for @notificationDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Download complete'**
+  String get notificationDone;
+
+  /// No description provided for @channelProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Active downloads'**
+  String get channelProgress;
+
+  /// No description provided for @channelResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished downloads'**
+  String get channelResults;
 }
 
 class _AppLocalizationsDelegate

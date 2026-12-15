@@ -87,6 +87,12 @@ class FakeDownloadEngine implements DownloadEngine {
   }
 
   @override
+  Future<void> discard(String taskId) async => _progress.remove(taskId);
+
+  @override
+  Future<void> discardAllExcept(Set<String> keep) async {}
+
+  @override
   Future<String> version() async => 'fake';
 
   @override

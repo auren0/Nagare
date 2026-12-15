@@ -46,6 +46,10 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
 
     override fun cancel(taskId: String) = downloads.cancel(taskId)
 
+    override fun discard(taskId: String) = downloads.discard(taskId)
+
+    override fun discardAllExcept(keep: List<String>) = downloads.discardAllExcept(keep)
+
     override suspend fun importCookies(): Boolean {
         val uri = host.pickDocument() ?: return false
         blocking { cookies.import(uri) }
@@ -69,8 +73,6 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
     }
 
     override fun systemColors(dark: Boolean) = SystemColors.read(context, dark)
-
-    fun dispose() = downloads.dispose()
 
     /** Runs [block] on a background thread and turns failures into Dart errors. */
     private suspend fun <T> blocking(block: () -> T): T = withContext(Dispatchers.IO) {

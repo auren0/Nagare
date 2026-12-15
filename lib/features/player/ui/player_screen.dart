@@ -2,7 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../data/library_repository.dart';
+import '../../library/providers.dart';
 import '../../../l10n/app_localizations.dart';
 
 /// Placeholder until stage 4.
@@ -14,7 +14,11 @@ class PlayerScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final item = ref.watch(libraryRepositoryProvider).byId(itemId);
+    final item = ref
+        .watch(libraryProvider)
+        .value
+        ?.where((item) => item.id == itemId)
+        .firstOrNull;
     return Scaffold(
       appBar: AppBar(title: Text(item?.title ?? l10n.notFound)),
       body: Center(

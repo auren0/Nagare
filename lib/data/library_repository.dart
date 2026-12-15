@@ -1,19 +1,20 @@
 import 'dart:async';
 
+import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/models/library_item.dart';
+import 'database.dart';
 
 abstract interface class LibraryRepository {
   /// Emits the current list first, then every change. Newest first.
   Stream<List<LibraryItem>> watch();
 
-  LibraryItem? byId(String id);
-
-  void add(LibraryItem item);
+  /// Adds the item or replaces the one with the same id.
+  Future<void> add(LibraryItem item);
 }
 
-/// Temporary storage until the drift database (stage 3).
+/// Used by tests and by the desktop build until it has a real engine.
 class MemoryLibraryRepository implements LibraryRepository {
   MemoryLibraryRepository([List<LibraryItem> initial = const []])
     : _items = [...initial];
@@ -29,14 +30,59 @@ class MemoryLibraryRepository implements LibraryRepository {
   });
 
   @override
-  LibraryItem? byId(String id) =>
-      _items.where((item) => item.id == id).firstOrNull;
-
-  @override
-  void add(LibraryItem item) {
-    _items.insert(0, item);
+  Future<void> add(LibraryItem item) async {
+    _items
+      ..removeWhere((other) => other.id == item.id)
+      ..insert(0, item);
     _changes.add(List.unmodifiable(_items));
   }
+}
+
+class DriftLibraryRepository implements LibraryRepository {
+  DriftLibraryRepository(this._db);
+
+  final AppDatabase _db;
+
+  @override
+  Stream<List<LibraryItem>> watch() {
+    final query = _db.select(_db.libraryEntries)
+      ..orderBy([(t) => OrderingTerm.desc(t.addedAt)]);
+    return query.watch().map((rows) => rows.map(_fromRow).toList());
+  }
+
+  @override
+  Future<void> add(LibraryItem item) => _db
+      .into(_db.libraryEntries)
+      .insertOnConflictUpdate(
+        LibraryRow(
+          id: item.id,
+          title: item.title,
+          kind: item.kind,
+          addedAt: item.addedAt,
+          uploader: item.uploader,
+          durationMs: item.duration?.inMilliseconds,
+          sizeBytes: item.sizeBytes,
+          path: item.path,
+          thumbnailUrl: item.thumbnailUrl,
+          source: item.source,
+        ),
+      );
+
+  static LibraryItem _fromRow(LibraryRow row) => LibraryItem(
+    id: row.id,
+    title: row.title,
+    kind: row.kind,
+    addedAt: row.addedAt,
+    uploader: row.uploader,
+    duration: switch (row.durationMs) {
+      final ms? => Duration(milliseconds: ms),
+      null => null,
+    },
+    sizeBytes: row.sizeBytes,
+    path: row.path,
+    thumbnailUrl: row.thumbnailUrl,
+    source: row.source,
+  );
 }
 
 final libraryRepositoryProvider = Provider<LibraryRepository>(

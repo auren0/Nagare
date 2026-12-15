@@ -13,7 +13,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] A. Cleanup and look (2026-12-14: Manrope, FluentIcons, app icons; new look not yet checked on the phone)
 - [x] B. UI like Seal (2026-12-14: home, sheet, settings checked on the phone; a real download and the
   downloads list with files not yet checked there)
-- [ ] C. Background downloads and notifications (next)
+- [x] C. Background downloads and notifications (2026-12-15: checked on the phone; Windows toasts built and
+  launched, a toast itself not seen yet)
 - [ ] D. Windows and installer
 - [ ] E. Player
 - [ ] F. Playlists, subtitles, library tools
@@ -46,7 +47,7 @@ off by default (the test phone's system palette is grey).
 
 Left out of the Seal layout until the feature exists: custom commands, search and overflow menu in downloads,
 playlist/subtitle toggles in the sheet, download directory and battery card in settings.
-Settings are in memory until stage C.
+Settings are stored in drift (key-value table).
 ## Architecture
 
 ```
@@ -121,15 +122,28 @@ Verify exact asset names in part D.
 - Instagram and YouTube worked without cookies. YouTube returned one transient HTTP 403 (audio stream, 1 of
   about 6 runs); Retry finished it.
 
-## Open for part C
+## Background work and storage (part C, verified on the test phone 2026-12-15)
 
-- Automatic retry once on a transient 403.
-- Downloads are tied to the activity, no foreground service: they die with the app.
-- Queue and library are in memory; `YtDlp.ensureReady` deletes all partial files at process start,
-  change that when the queue is persisted. Removing a task leaves its partial files until then.
+- One Flutter engine per process (`AppEngine.kt`), kept when the activity is destroyed. A foreground service
+  (`DownloadService`, dataSync, wake + wifi lock) holds the process while Dart reports active tasks, so the Dart
+  queue keeps running after the app is swiped from recents. `launchMode=singleTask`.
+- The Dart queue limits concurrency (2), retries a 403 once, persists to drift (`data/`), and restores
+  active tasks as paused. Partial files stay in `no_backup/work/<id>`; `discard` deletes them.
+- Notifications are built in Kotlin from texts Dart sends (so they follow the in-app language):
+  per-task progress (pause, cancel), done (opens the file), failed (retry), paused (resume). Resume and retry
+  open the app (the service may only start from the front); pause and cancel use a broadcast receiver.
+- Share intent: `ACTION_SEND text/plain`, first link is extracted in Dart (`extractLink`). Events wait in
+  `Inbox` until Dart calls `ready()`.
+- Windows: toasts for done/failed via `flutter_local_notifications_windows` (the desktop engine is still fake).
+- Test trick: `run-as app.nagare.downloader kill -STOP <pid of libpython yt-dlp>` freezes a download, so the
+  notification buttons can be tapped.
+
+## Open items
+
 - Subtitles are not offered on Android yet (`parseProbe` returns none).
 - Release build (R8) not checked on a device.
-
+- Android 15 dataSync time limit (`onTimeout`) is handled but not exercised.
+- Failed-task text is the yt-dlp message, not yet mapped to readable errors (part G).
 ## Risks
 
 1. TikTok may start to require browser impersonation (curl_cffi), which 0.18.1 lacks (upstream issue #326).

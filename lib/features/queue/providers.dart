@@ -6,11 +6,17 @@ import '../../core/models/download.dart';
 import '../../core/models/library_item.dart';
 import '../../core/utils/source_name.dart';
 import '../../data/library_repository.dart';
+import '../../data/queue_repository.dart';
 import '../../engine/engine_provider.dart';
 
-/// Minimal in-memory queue. Ordering, limits and persistence come in stage 3.
+/// Downloads running at the same time.
+const maxRunning = 2;
+
+/// Order, limits, retries and persistence of the downloads.
 class QueueNotifier extends Notifier<List<DownloadTask>> {
   final _subscriptions = <String, StreamSubscription<DownloadEvent>>{};
+
+  QueueRepository get _repository => ref.read(queueRepositoryProvider);
 
   @override
   List<DownloadTask> build() {
@@ -19,35 +25,83 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
         subscription.cancel();
       }
     });
-    return const [];
+    // Whatever was active when the process died did not finish.
+    final restored = [
+      for (final task in _repository.initial)
+        task.isActive
+            ? task.copyWith(status: TaskStatus.paused, error: task.error)
+            : task,
+    ];
+    for (final task in restored) {
+      unawaited(_repository.save(task));
+    }
+    unawaited(
+      ref.read(downloadEngineProvider).discardAllExcept({
+        for (final task in restored)
+          if (task.status != TaskStatus.done) task.id,
+      }),
+    );
+    return restored;
   }
 
   void add(DownloadRequest request) {
-    state = [...state, DownloadTask(request: request)];
-    _start(request);
+    final task = DownloadTask(request: request);
+    state = [...state, task];
+    unawaited(_repository.save(task));
+    _pump();
   }
 
   Future<void> pause(String id) async {
+    if (!(_task(id)?.isActive ?? false)) return;
+    // The status goes first, so that nothing restarts the task meanwhile.
+    _update(id, (t) => t.copyWith(status: TaskStatus.paused));
     await _stop(id);
-    _update(id, (task) => task.copyWith(status: TaskStatus.paused));
+    _pump();
   }
 
   /// Also used to retry a failed task.
   void resume(String id) {
-    final task = state.where((t) => t.id == id).firstOrNull;
-    if (task == null || task.isActive) return;
-    _update(id, (t) => t.copyWith(status: TaskStatus.queued));
-    _start(task.request);
+    final task = _task(id);
+    if (task == null || task.isActive || task.status == TaskStatus.done) return;
+    _update(id, (t) => t.copyWith(status: TaskStatus.queued, retried: false));
+    _pump();
+  }
+
+  Future<void> pauseAll() async {
+    final active = [
+      for (final task in state)
+        if (task.isActive) task.id,
+    ];
+    // All statuses first, so that a freed slot starts none of them.
+    for (final id in active) {
+      _update(id, (t) => t.copyWith(status: TaskStatus.paused));
+    }
+    for (final id in active) {
+      await _stop(id);
+    }
   }
 
   Future<void> remove(String id) async {
-    await _stop(id);
+    final task = _task(id);
+    if (task == null) return;
     state = state.where((t) => t.id != id).toList();
+    unawaited(_repository.delete(id));
+    await _stop(id);
+    await ref.read(downloadEngineProvider).discard(id);
+    _pump();
   }
 
-  void _start(DownloadRequest request) {
-    final engine = ref.read(downloadEngineProvider);
-    _subscriptions[request.id] = engine.download(request).listen(_onEvent);
+  /// Starts queued tasks, oldest first, while there is a free slot.
+  void _pump() {
+    for (final task in state) {
+      if (_subscriptions.length >= maxRunning) return;
+      if (task.status != TaskStatus.queued) continue;
+      if (_subscriptions.containsKey(task.id)) continue;
+      _subscriptions[task.id] = ref
+          .read(downloadEngineProvider)
+          .download(task.request)
+          .listen(_onEvent);
+    }
   }
 
   Future<void> _stop(String id) async {
@@ -59,6 +113,7 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
 
   void _onEvent(DownloadEvent event) {
     final id = event.taskId;
+    if (!_subscriptions.containsKey(id)) return;
     switch (event) {
       case StageChanged(:final stage):
         final status = stage == DownloadStage.processing
@@ -66,43 +121,67 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
             : TaskStatus.running;
         _update(id, (t) => t.copyWith(status: status));
       case ProgressChanged(:final fraction):
-        _update(id, (t) => t.copyWith(progress: fraction));
+        // Too frequent to store; the next status change saves it.
+        _update(id, (t) => t.copyWith(progress: fraction), save: false);
       case DownloadFailed(:final message):
         _subscriptions.remove(id);
+        final retry = _isTransient(message) && !(_task(id)?.retried ?? true);
         _update(
           id,
-          (t) => t.copyWith(status: TaskStatus.failed, error: message),
+          (t) => retry
+              ? t.copyWith(status: TaskStatus.queued, retried: true)
+              : t.copyWith(status: TaskStatus.failed, error: message),
         );
+        _pump();
       case DownloadCompleted(:final path, :final sizeBytes):
         _subscriptions.remove(id);
-        _update(id, (t) => t.copyWith(status: TaskStatus.done, progress: 1));
+        // Into the library first: a done task always has its file there.
         _publish(id, path, sizeBytes);
+        _update(
+          id,
+          (t) => t.copyWith(status: TaskStatus.done, progress: 1, path: path),
+        );
+        _pump();
     }
   }
 
+  /// Sites such as YouTube sometimes refuse a stream once.
+  static bool _isTransient(String message) =>
+      message.contains('HTTP Error 403');
+
   void _publish(String id, String path, int? sizeBytes) {
-    final request = state.where((t) => t.id == id).firstOrNull?.request;
+    final request = _task(id)?.request;
     if (request == null) return;
-    ref
-        .read(libraryRepositoryProvider)
-        .add(
-          LibraryItem(
-            id: id,
-            title: request.title,
-            kind: request.kind,
-            addedAt: DateTime.now(),
-            sizeBytes: sizeBytes,
-            path: path,
-            uploader: request.uploader,
-            duration: request.duration,
-            thumbnailUrl: request.thumbnailUrl,
-            source: sourceName(request.url),
+    unawaited(
+      ref
+          .read(libraryRepositoryProvider)
+          .add(
+            LibraryItem(
+              id: id,
+              title: request.title,
+              kind: request.kind,
+              addedAt: DateTime.now(),
+              sizeBytes: sizeBytes,
+              path: path,
+              uploader: request.uploader,
+              duration: request.duration,
+              thumbnailUrl: request.thumbnailUrl,
+              source: sourceName(request.url),
+            ),
           ),
-        );
+    );
   }
 
-  void _update(String id, DownloadTask Function(DownloadTask) change) {
+  DownloadTask? _task(String id) => state.where((t) => t.id == id).firstOrNull;
+
+  void _update(
+    String id,
+    DownloadTask Function(DownloadTask) change, {
+    bool save = true,
+  }) {
     state = [for (final t in state) t.id == id ? change(t) : t];
+    if (!save) return;
+    if (_task(id) case final task?) unawaited(_repository.save(task));
   }
 }
 

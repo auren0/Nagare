@@ -1,39 +1,45 @@
 package app.nagare.downloader
 
-import android.Manifest
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
-import app.nagare.downloader.engine.EngineBridge
-import app.nagare.downloader.engine.EngineHost
-import app.nagare.downloader.engine.EngineHostApi
+import android.os.Bundle
+import app.nagare.downloader.background.Inbox
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import kotlinx.coroutines.CompletableDeferred
 
-class MainActivity : FlutterActivity(), EngineHost {
-    private var bridge: EngineBridge? = null
+class MainActivity : FlutterActivity() {
     private var picked: CompletableDeferred<Uri?>? = null
 
-    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        super.configureFlutterEngine(flutterEngine)
-        val messenger = flutterEngine.dartExecutor.binaryMessenger
-        bridge = EngineBridge(this, messenger).also { EngineHostApi.setUp(messenger, it) }
+    override fun provideFlutterEngine(context: Context): FlutterEngine = AppEngine.obtain(context)
+
+    /** Plugins were registered when the engine was made. */
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) = Unit
+
+    override fun shouldDestroyEngineWithHost() = false
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        AppEngine.activity = this
+        // A recreated or reopened-from-recents activity carries an old intent.
+        val fromHistory = intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (savedInstanceState == null && !fromHistory) Inbox.offer(intent)
     }
 
-    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
-        EngineHostApi.setUp(flutterEngine.dartExecutor.binaryMessenger, null)
-        bridge?.dispose()
-        bridge = null
-        super.cleanUpFlutterEngine(flutterEngine)
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        Inbox.offer(intent)
     }
 
-    override val appContext: Context get() = applicationContext
+    override fun onDestroy() {
+        picked?.complete(null)
+        if (AppEngine.activity === this) AppEngine.activity = null
+        super.onDestroy()
+    }
 
-    override suspend fun pickDocument(): Uri? {
+    suspend fun pickDocument(): Uri? {
         picked?.complete(null)
         val result = CompletableDeferred<Uri?>().also { picked = it }
         val intent = Intent(Intent.ACTION_OPEN_DOCUMENT)
@@ -54,19 +60,7 @@ class MainActivity : FlutterActivity(), EngineHost {
         picked = null
     }
 
-    override fun ensureStoragePermission() {
-        // Android 10+ publishes through MediaStore and needs no permission.
-        if (Build.VERSION.SDK_INT !in Build.VERSION_CODES.M..Build.VERSION_CODES.P) return
-        val permission = Manifest.permission.WRITE_EXTERNAL_STORAGE
-        if (checkSelfPermission(permission) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(arrayOf(permission), PERMISSION_REQUEST)
-        }
-    }
-
-    override fun view(intent: Intent) = startActivity(intent)
-
     private companion object {
         const val PICK_REQUEST = 1001
-        const val PERMISSION_REQUEST = 1002
     }
 }

@@ -66,5 +66,9 @@
   "license": "Лицензия: GPL-3.0",
   "sealCredit": "Интерфейс повторяет Seal от JunkFood02 (GPL-3.0).",
   "licenses": "Лицензии открытого ПО",
-  "filterEmpty": "Под фильтры ничего не подходит"
+  "filterEmpty": "Под фильтры ничего не подходит",
+  "notificationActive": "{count, plural, one{Скачивается {count} файл} few{Скачиваются {count} файла} other{Скачивается {count} файлов}}",
+  "notificationDone": "Загрузка завершена",
+  "channelProgress": "Текущие загрузки",
+  "channelResults": "Завершённые загрузки"
 }

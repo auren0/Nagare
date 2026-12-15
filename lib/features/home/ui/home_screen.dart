@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +25,27 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final _controller = TextEditingController();
   bool _invalid = false;
+
+  @override
+  void initState() {
+    super.initState();
+    ref.listenManual(sharedLinkProvider, (_, link) {
+      if (link == null) return;
+      // After the frame: the navigator cannot be changed while it builds.
+      WidgetsBinding.instance
+        ..addPostFrameCallback((_) => _openShared(link))
+        ..ensureVisualUpdate();
+    }, fireImmediately: true);
+  }
+
+  void _openShared(String link) {
+    if (!mounted) return;
+    ref.read(sharedLinkProvider.notifier).clear();
+    // Back to this screen from settings, the list or an earlier sheet.
+    Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
+    _controller.text = link;
+    unawaited(_open());
+  }
 
   @override
   void dispose() {

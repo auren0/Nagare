@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/setup_banner.dart';
 import '../../../core/models/media.dart';
+import '../../../core/utils/source_name.dart';
 import '../../settings/providers.dart';
 import '../enqueue.dart';
 import '../providers.dart';
@@ -75,6 +76,7 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
           children: [
             const SetupBanner(),
             ConfigureStep(
+              source: sourceName(widget.url),
               kind: _kind,
               custom: _custom,
               height: _height,

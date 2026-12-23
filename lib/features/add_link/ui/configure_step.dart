@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/section_label.dart';
+import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/media.dart';
 import '../../../engine/download_engine.dart';
 import '../../../l10n/app_localizations.dart';
@@ -13,6 +14,7 @@ import 'sheet_actions.dart';
 class ConfigureStep extends StatelessWidget {
   const ConfigureStep({
     super.key,
+    this.source,
     required this.kind,
     required this.custom,
     required this.height,
@@ -23,6 +25,8 @@ class ConfigureStep extends StatelessWidget {
     required this.onStart,
   });
 
+  /// Site of the link, shown with its logo.
+  final String? source;
   final MediaKind kind;
   final bool custom;
   final int? height;
@@ -46,7 +50,17 @@ class ConfigureStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(FluentIcons.checkmark_circle_24_regular),
+        if (source case final source?
+            when sourceBrands.containsKey(source)) ...[
+          SourceLogo(source, size: 32),
+          const SizedBox(height: 8),
+          Text(
+            source,
+            textAlign: TextAlign.center,
+            style: theme.textTheme.labelLarge,
+          ),
+        ] else
+          const Icon(FluentIcons.checkmark_circle_24_regular),
         const SizedBox(height: 16),
         Text(
           l10n.preDownloadTitle,

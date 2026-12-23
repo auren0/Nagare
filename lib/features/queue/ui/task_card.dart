@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/download.dart';
 import '../../../core/utils/format.dart';
 import '../../../core/utils/source_name.dart';
@@ -40,8 +41,9 @@ class TaskCard extends ConsumerWidget {
       TaskStatus.done => l10n.statusDone,
       TaskStatus.failed => l10n.statusFailed,
     };
+    final source = sourceName(request.url);
     final facts = joinFacts([
-      sourceName(request.url),
+      source,
       formatQuality(
         task.resolution ?? file?.resolution,
         task.format ?? file?.format,
@@ -75,7 +77,7 @@ class TaskCard extends ConsumerWidget {
                 ),
                 if (request.uploader case final uploader?)
                   Text(uploader, style: muted),
-                if (facts.isNotEmpty) Text(facts, style: muted),
+                if (facts.isNotEmpty) SourceText(source, facts, style: muted),
                 if (task.error case final error?)
                   Text(
                     error,

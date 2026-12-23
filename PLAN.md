@@ -21,7 +21,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] F. List and settings look (2026-12-23: checked on Windows with a real download; not yet on the phone)
 - [x] G. Player (2026-12-23: video, audio, sidecar subtitles, resume, keys, external player checked on
   Windows; Android only built (debug APK), player not yet tried on the phone)
-- [ ] H. More sources
+- [ ] H. More sources (2026-12-23: source detection, logos, filter chips done; waiting for the user's decision
+  on images/GIFs via gallery-dl; not yet checked on the phone)
 - [ ] I. Player extras
 - [ ] J. Playlists, subtitles, library tools
 - [ ] K. Settings, l10n, errors, release
@@ -184,6 +185,17 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - A phone on its side gets the overlay layout; the fullscreen button also hides the system bars.
 - Leaving the player stops it. No background audio service yet: Android may stop sound of a hidden app
   (part I).
+
+## Sources (part H)
+
+- Names and domains: `core/utils/source_name.dart` (the library stores the name). Logos and brand colors:
+  `app/widgets/source_logo.dart` (`simple_icons`, CC0); a color too close to the background becomes
+  `onSurface`. Rutube and Streamable have no logo there and get a globe.
+- Real links through the Windows engine, no cookies (2026-12-23): YouTube, TikTok, Instagram and a Pinterest
+  video pin all downloaded. Android not tried (no phone).
+- gallery-dl (images, GIFs), checked 2026-12-23, not built: releases on codeberg.org/mikf/gallery-dl;
+  1.32.23 `gallery-dl.exe` 22 MB with `SHA256SUMS`; wheel 0.9 MB plus requests and its dependencies, about
+  0.5 MB; GPL-2.0-only, so run it only as a separate process.
 
 ## Open items
 

@@ -1,5 +1,7 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/media.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -23,30 +25,47 @@ class FilterBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    Widget chip(String label, bool selected, ValueChanged<bool> onSelected) =>
-        Padding(
-          padding: const EdgeInsets.only(right: 8),
-          child: FilterChip(
-            label: Text(label),
-            selected: selected,
-            onSelected: onSelected,
-          ),
-        );
+    Widget chip(
+      String label,
+      Widget avatar,
+      bool selected,
+      ValueChanged<bool> onSelected,
+    ) => Padding(
+      padding: const EdgeInsets.only(right: 8),
+      child: FilterChip(
+        avatar: avatar,
+        label: Text(label),
+        // The checkmark would cover the logo; the fill shows the choice.
+        showCheckmark: false,
+        selected: selected,
+        onSelected: onSelected,
+      ),
+    );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
       child: Row(
         children: [
-          for (final (value, label) in [
-            (MediaKind.audio, l10n.audio),
-            (MediaKind.video, l10n.video),
+          for (final (value, label, icon) in [
+            (MediaKind.audio, l10n.audio, FluentIcons.music_note_2_20_regular),
+            (MediaKind.video, l10n.video, FluentIcons.video_20_regular),
           ])
-            chip(label, kind == value, (on) => onKind(on ? value : null)),
+            chip(
+              label,
+              Icon(icon, size: 18),
+              kind == value,
+              (on) => onKind(on ? value : null),
+            ),
           if (sources.isNotEmpty) ...[
             const SizedBox(height: 24, child: VerticalDivider(width: 12)),
             const SizedBox(width: 8),
             for (final name in sources)
-              chip(name, source == name, (on) => onSource(on ? name : null)),
+              chip(
+                name,
+                SourceLogo(name),
+                source == name,
+                (on) => onSource(on ? name : null),
+              ),
           ],
         ],
       ),

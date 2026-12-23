@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/source_logo.dart';
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/utils/format.dart';
@@ -20,7 +21,7 @@ class VideoRow extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     final actions = ref.watch(platformActionsProvider);
-    final by = joinFacts([item.uploader, item.source]);
+    final by = joinFacts([item.source, item.uploader]);
     final facts = joinFacts([
       if (item.duration case final duration?) formatDuration(duration),
       formatQuality(item.resolution, item.format),
@@ -46,10 +47,10 @@ class VideoRow extends ConsumerWidget {
       ),
       subtitle: details.isEmpty
           ? null
-          : Text(
+          : SourceText(
+              item.source,
               details,
               maxLines: 2,
-              overflow: TextOverflow.ellipsis,
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

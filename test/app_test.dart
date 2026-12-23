@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nagare/app/app.dart';
+import 'package:nagare/app/widgets/source_logo.dart';
 import 'package:nagare/core/utils/source_name.dart';
 import 'package:nagare/data/library_repository.dart';
 import 'package:nagare/data/sample_library.dart';
@@ -65,6 +66,33 @@ void main() {
     expect(sourceName('https://www.example.com/v'), 'example.com');
     expect(sourceName('https://notyoutube.com/v'), 'notyoutube.com');
     expect(sourceName('nonsense'), isNull);
+    for (final link in [
+      'https://pin.it/abc',
+      'https://ru.pinterest.com/pin/1/',
+      'https://www.pinterest.co.uk/pin/1/',
+      'https://pinterest.de/pin/1/',
+    ]) {
+      expect(sourceName(link), 'Pinterest', reason: link);
+    }
+    expect(sourceName('https://pinterest.example.com/'), isNot('Pinterest'));
+  });
+
+  test('brand logos belong to recognised sites', () {
+    expect(knownSources.keys, containsAll(sourceBrands.keys));
+    expect(knownSources.keys.toSet().difference(sourceBrands.keys.toSet()), {
+      'Rutube',
+      'Streamable',
+    });
+  });
+
+  testWidgets('the link field shows the logo of the site', (tester) async {
+    await pumpApp(tester, empty: true);
+    await tester.enterText(find.byType(TextField), 'https://youtu.be/abc');
+    await tester.pump();
+    expect(find.byType(SourceLogo), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'https://example.com/v');
+    await tester.pump();
+    expect(find.byType(SourceLogo), findsNothing);
   });
 
   testWidgets('downloads are filtered and open the player', (tester) async {
@@ -83,7 +111,11 @@ void main() {
     await tapAndSettle(tester, find.text('Start download'));
     await finish(tester);
     expect(find.text('Done'), findsOneWidget);
-    expect(find.text('example.com · 1080p MP4 · 48 MB'), findsOneWidget);
+    // The line starts with the logo, a placeholder in its plain text.
+    expect(
+      find.textContaining('example.com · 1080p MP4 · 48 MB'),
+      findsOneWidget,
+    );
     expect(find.text('4:12'), findsOneWidget);
     await tapAndSettle(tester, find.byTooltip('Play'));
     expect(find.byTooltip('Pause'), findsOneWidget);

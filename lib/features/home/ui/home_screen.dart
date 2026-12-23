@@ -8,6 +8,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/setup_banner.dart';
+import '../../../app/widgets/source_logo.dart';
+import '../../../core/utils/source_name.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../add_link/providers.dart';
 import '../../add_link/ui/download_sheet.dart';
@@ -98,16 +100,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             children: [
               Text('Nagare', style: Theme.of(context).textTheme.displaySmall),
               const SizedBox(height: 48),
-              TextField(
-                controller: _controller,
-                keyboardType: TextInputType.url,
-                autocorrect: false,
-                onSubmitted: (_) => _open(),
-                decoration: InputDecoration(
-                  labelText: l10n.videoLink,
-                  errorText: _invalid ? l10n.invalidLink : null,
-                  errorMaxLines: 2,
-                ),
+              ValueListenableBuilder(
+                valueListenable: _controller,
+                builder: (context, value, _) {
+                  final source = sourceName(value.text.trim());
+                  return TextField(
+                    controller: _controller,
+                    keyboardType: TextInputType.url,
+                    autocorrect: false,
+                    onSubmitted: (_) => _open(),
+                    decoration: InputDecoration(
+                      labelText: l10n.videoLink,
+                      errorText: _invalid ? l10n.invalidLink : null,
+                      errorMaxLines: 2,
+                      prefixIcon: sourceBrands.containsKey(source)
+                          ? Center(widthFactor: 1, child: SourceLogo(source!))
+                          : const Icon(FluentIcons.link_24_regular),
+                    ),
+                  );
+                },
               ),
               const SizedBox(height: 16),
               const SetupBanner(),

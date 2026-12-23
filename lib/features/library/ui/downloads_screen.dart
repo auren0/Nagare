@@ -21,15 +21,19 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
   MediaKind? _kind;
   String? _source;
 
-  bool _matches(LibraryItem item) =>
-      (_kind == null || item.kind == _kind) &&
-      (_source == null || item.source == _source);
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final items = ref.watch(libraryProvider).value ?? const [];
-    final shown = items.where(_matches).toList();
+    final sources = {for (final item in items) ?item.source}.toList();
+    // A site whose last file is gone has no chip to switch its filter off.
+    final source = sources.contains(_source) ? _source : null;
+    final shown = [
+      for (final LibraryItem item in items)
+        if ((_kind == null || item.kind == _kind) &&
+            (source == null || item.source == source))
+          item,
+    ];
     return LargeTitlePage(
       title: l10n.downloads,
       slivers: [
@@ -37,8 +41,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
           SliverToBoxAdapter(
             child: FilterBar(
               kind: _kind,
-              source: _source,
-              sources: {for (final item in items) ?item.source}.toList(),
+              source: source,
+              sources: sources,
               onKind: (kind) => setState(() => _kind = kind),
               onSource: (source) => setState(() => _source = source),
             ),

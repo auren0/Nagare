@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/models/library_item.dart';
+import '../core/utils/title.dart';
 import 'database.dart';
 
 abstract interface class LibraryRepository {
@@ -72,7 +73,10 @@ class DriftLibraryRepository implements LibraryRepository {
 
   static LibraryItem _fromRow(LibraryRow row) => LibraryItem(
     id: row.id,
-    title: row.title,
+    // Rows saved by earlier versions may hold a bare id.
+    title:
+        readableTitle(row.title) ??
+        fallbackTitle(uploader: row.uploader, source: row.source),
     kind: row.kind,
     addedAt: row.addedAt,
     uploader: row.uploader,

@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/models/download.dart';
+import '../core/utils/title.dart';
 import 'database.dart';
 
 abstract interface class QueueRepository {
@@ -56,7 +57,7 @@ class DriftQueueRepository implements QueueRepository {
     request: DownloadRequest(
       id: row.id,
       url: row.url,
-      title: row.title,
+      title: titleFor(row.url, title: row.title, uploader: row.uploader),
       kind: row.kind,
       maxHeight: row.maxHeight,
       subtitles: row.subtitles.isEmpty ? const [] : row.subtitles.split(','),

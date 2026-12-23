@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import '../../core/models/media.dart';
+import '../../core/utils/source_name.dart';
+import '../../core/utils/title.dart';
 import '../download_engine.dart';
 
 /// Parses `gallery-dl -J` output: a list of messages, where 3 is a file
@@ -25,6 +27,9 @@ ImageSet parseGallery(String url, String output) {
 
   final (first, data) = files.first;
   final pinner = data['pinner'];
+  final uploader = pinner is Map<String, dynamic>
+      ? _text(pinner, const ['full_name', 'username'])
+      : _text(data, const ['uploader', 'username', 'author']);
   return ImageSet(
     url: url,
     title:
@@ -35,10 +40,12 @@ ImageSet parseGallery(String url, String output) {
           'seo_alt_text',
           'content',
         ]) ??
-        '${data['category'] ?? 'image'} ${data['id'] ?? ''}'.trim(),
-    uploader: pinner is Map<String, dynamic>
-        ? _text(pinner, const ['full_name', 'username'])
-        : _text(data, const ['uploader', 'username', 'author']),
+        fallbackTitle(
+          uploader: uploader,
+          source: sourceName(url),
+          extension: '${data['extension']}',
+        ),
+    uploader: uploader,
     thumbnailUrl: first,
     count: files.length,
   );
@@ -47,8 +54,8 @@ ImageSet parseGallery(String url, String output) {
 /// The first non-empty string among [keys], as one short line.
 String? _text(Map<String, dynamic> data, List<String> keys) {
   for (final key in keys) {
-    if (data[key] case final String value when value.trim().isNotEmpty) {
-      final line = value.trim().replaceAll(RegExp(r'\s+'), ' ');
+    if (readableTitle(data[key], id: data['id']) case final value?) {
+      final line = value.replaceAll(RegExp(r'\s+'), ' ');
       return line.length > 100 ? '${line.substring(0, 100).trim()}…' : line;
     }
   }

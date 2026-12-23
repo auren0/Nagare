@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math';
 
 import '../../core/models/media.dart';
+import '../../core/utils/title.dart';
 import '../download_engine.dart';
 
 /// Parses `yt-dlp -J` output. Subtitles are left out until downloading them is
@@ -16,7 +17,14 @@ ProbeResult parseProbe(String url, String output) {
   if (json is! Map<String, dynamic>) {
     throw const EngineException('Unreadable yt-dlp output');
   }
-  final title = (json['title'] ?? json['id'] ?? url).toString();
+  final uploader = (json['uploader'] ?? json['channel'])?.toString();
+  final title = titleFor(
+    url,
+    title: json['title'],
+    id: json['id'],
+    uploader: uploader,
+    extension: json['ext']?.toString(),
+  );
 
   if (json['_type'] == 'playlist') {
     return PlaylistInfo(
@@ -27,7 +35,7 @@ ProbeResult parseProbe(String url, String output) {
           if ((e['webpage_url'] ?? e['url']) case final String entryUrl)
             PlaylistEntry(
               url: entryUrl,
-              title: (e['title'] ?? e['id'] ?? entryUrl).toString(),
+              title: titleFor(entryUrl, title: e['title'], id: e['id']),
             ),
       ],
     );
@@ -45,7 +53,7 @@ ProbeResult parseProbe(String url, String output) {
   return MediaInfo(
     url: url,
     title: title,
-    uploader: (json['uploader'] ?? json['channel'])?.toString(),
+    uploader: uploader,
     duration: seconds is num
         ? Duration(milliseconds: (seconds * 1000).round())
         : null,

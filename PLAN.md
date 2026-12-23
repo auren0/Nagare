@@ -201,6 +201,8 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - It is tried only when yt-dlp cannot read a link (image pins: "No video formats found"). At most 50 files per
   link, one library item each. Some GIF pins yt-dlp downloads itself; any picture file becomes
   `MediaKind.image` by its extension and opens in `features/viewer/`.
+- Titles (`core/utils/title.dart`): a bare id, hash or symbols only becomes "uploader · Source" or
+  "Source GIF", also for rows already stored. File names on disk still use yt-dlp's `%(title)s`.
 - Real pins (2026-12-23, no cookies): a JPG pin, two GIF pins (one through each tool) and a 3-picture pin.
   Pinterest search results give obfuscated `e1_…` pin ids that neither tool can open.
 - Android (H2): the wheel (0.9 MB) plus requests and its dependencies (about 0.5 MB) run by the Python of

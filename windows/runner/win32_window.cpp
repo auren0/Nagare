@@ -7,6 +7,12 @@
 
 namespace {
 
+// Window size limits in logical pixels.
+constexpr int kMinWidth = 480;
+constexpr int kMinHeight = 600;
+constexpr int kMaxWidth = 1280;
+constexpr int kMaxHeight = 800;
+
 /// Window attribute that enables dark mode window decorations.
 ///
 /// Redefined in case the developer's machine has a Windows SDK older than
@@ -135,7 +141,7 @@ bool Win32Window::Create(const std::wstring& title,
   double scale_factor = dpi / 96.0;
 
   HWND window = CreateWindow(
-      window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
+      window_class, title.c_str(), WS_OVERLAPPEDWINDOW & ~WS_MAXIMIZEBOX,
       Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
       Scale(size.width, scale_factor), Scale(size.height, scale_factor),
       nullptr, nullptr, GetModuleHandle(nullptr), this);
@@ -145,6 +151,12 @@ bool Win32Window::Create(const std::wstring& title,
   }
 
   UpdateTheme(window);
+
+  // The first size is set before the limits apply; apply them now.
+  RECT bounds;
+  GetWindowRect(window, &bounds);
+  SetWindowPos(window, nullptr, 0, 0, bounds.right - bounds.left,
+               bounds.bottom - bounds.top, SWP_NOMOVE | SWP_NOZORDER);
 
   return OnCreate();
 }
@@ -186,6 +198,32 @@ Win32Window::MessageHandler(HWND hwnd,
         PostQuitMessage(0);
       }
       return 0;
+
+    case WM_GETMINMAXINFO: {
+      HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+      double scale = FlutterDesktopGetDpiForMonitor(monitor) / 96.0;
+      MONITORINFO screen{sizeof(MONITORINFO)};
+      GetMonitorInfo(monitor, &screen);
+      const RECT work = screen.rcWork;
+      // The limits never exceed the screen itself.
+      auto fit = [scale](int logical, LONG available) {
+        LONG size = Scale(logical, scale);
+        return size < available ? size : available;
+      };
+      auto info = reinterpret_cast<MINMAXINFO*>(lparam);
+      info->ptMinTrackSize = {fit(kMinWidth, work.right - work.left),
+                              fit(kMinHeight, work.bottom - work.top)};
+      info->ptMaxTrackSize = {fit(kMaxWidth, work.right - work.left),
+                              fit(kMaxHeight, work.bottom - work.top)};
+      info->ptMaxSize = info->ptMaxTrackSize;
+      return 0;
+    }
+
+    case WM_SYSCOMMAND:
+      if ((wparam & 0xFFF0) == SC_MAXIMIZE) {
+        return 0;
+      }
+      break;
 
     case WM_DPICHANGED: {
       auto newRectSize = reinterpret_cast<RECT*>(lparam);

@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Nagare
-Comment=Video and audio downloader with a built-in player
-Exec=nagare
-Icon=nagare
-Terminal=false
-Categories=AudioVideo;Network;
-StartupWMClass=nagare

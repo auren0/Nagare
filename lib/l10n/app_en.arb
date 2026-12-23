@@ -64,7 +64,7 @@
   "about": "About",
   "aboutDesc": "License and credits",
   "dynamicColor": "Dynamic color",
-  "dynamicColorDesc": "Take colors from the wallpaper",
+  "dynamicColorDesc": "Use the wallpaper or Windows accent color",
   "more": "More",
   "license": "License: GPL-3.0",
   "sealCredit": "The interface follows Seal by JunkFood02 (GPL-3.0).",

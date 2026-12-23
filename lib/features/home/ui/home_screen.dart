@@ -6,15 +6,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/setup_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../add_link/providers.dart';
 import '../../add_link/ui/download_sheet.dart';
 import '../../queue/providers.dart';
-import '../../queue/ui/task_card.dart';
-
-/// Widest the content gets on large screens.
-const _maxWidth = 720.0;
+import '../../queue/ui/task_grid.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -93,7 +91,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
       body: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: _maxWidth),
+          constraints: const BoxConstraints(maxWidth: maxContentWidth),
           child: ListView(
             // The bottom space keeps the last card clear of the buttons.
             padding: const EdgeInsets.fromLTRB(24, 36, 24, 176),
@@ -113,8 +111,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 16),
               const SetupBanner(),
-              for (final task in tasks)
-                TaskCard(key: ValueKey(task.id), task: task),
+              TaskGrid(tasks: tasks),
             ],
           ),
         ),

@@ -24,9 +24,8 @@ class SetupBanner extends ConsumerWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                AppLocalizations.of(
-                  context,
-                ).setupDownloading(value.component, percent),
+                AppLocalizations.of(context)
+                    .setupDownloading(value.component, percent),
               ),
               const SizedBox(height: 8),
               LinearProgressIndicator(value: fraction),

@@ -61,7 +61,7 @@
   "about": "Über die App",
   "aboutDesc": "Lizenz und Danksagung",
   "dynamicColor": "Dynamische Farben",
-  "dynamicColorDesc": "Farben aus dem Hintergrundbild übernehmen",
+  "dynamicColorDesc": "Farben vom Hintergrundbild oder der Windows-Akzentfarbe",
   "more": "Mehr",
   "license": "Lizenz: GPL-3.0",
   "sealCredit": "Die Oberfläche folgt Seal von JunkFood02 (GPL-3.0).",

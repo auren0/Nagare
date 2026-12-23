@@ -206,7 +206,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get dynamicColor => 'Dynamische Farben';
 
   @override
-  String get dynamicColorDesc => 'Farben aus dem Hintergrundbild übernehmen';
+  String get dynamicColorDesc =>
+      'Farben vom Hintergrundbild oder der Windows-Akzentfarbe';
 
   @override
   String get more => 'Mehr';

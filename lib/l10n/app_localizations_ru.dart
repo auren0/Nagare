@@ -207,7 +207,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get dynamicColor => 'Динамические цвета';
 
   @override
-  String get dynamicColorDesc => 'Брать цвета из обоев';
+  String get dynamicColorDesc => 'Цвета обоев или акцентный цвет Windows';
 
   @override
   String get more => 'Ещё';

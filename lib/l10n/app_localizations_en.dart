@@ -205,7 +205,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get dynamicColor => 'Dynamic color';
 
   @override
-  String get dynamicColorDesc => 'Take colors from the wallpaper';
+  String get dynamicColorDesc => 'Use the wallpaper or Windows accent color';
 
   @override
   String get more => 'More';

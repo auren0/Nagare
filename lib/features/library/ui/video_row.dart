@@ -86,7 +86,13 @@ class VideoRow extends ConsumerWidget {
                       itemBuilder: (_) => [
                         PopupMenuItem(
                           onTap: () => _openFile(context, actions, item.path!),
-                          child: Text(l10n.openFile),
+                          child: Row(
+                            children: [
+                              const Icon(FluentIcons.open_20_regular),
+                              const SizedBox(width: 12),
+                              Text(l10n.openFile),
+                            ],
+                          ),
                         ),
                       ],
                     )

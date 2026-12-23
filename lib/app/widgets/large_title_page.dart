@@ -1,4 +1,9 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
+
+/// Widest a page's content gets; the rest stays empty at the sides.
+const maxContentWidth = 720.0;
 
 /// Page with a back button and a large title that collapses on scroll.
 class LargeTitlePage extends StatelessWidget {
@@ -32,11 +37,19 @@ class LargeTitlePage extends StatelessWidget {
         child: appBar,
       );
     }
+    final side = math.max(
+      0.0,
+      (MediaQuery.sizeOf(context).width - maxContentWidth) / 2,
+    );
     return Scaffold(
       body: CustomScrollView(
         slivers: [
           appBar,
-          ...slivers,
+          for (final sliver in slivers)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: side),
+              sliver: sliver,
+            ),
           SliverPadding(
             padding: EdgeInsets.only(
               bottom: 16 + MediaQuery.paddingOf(context).bottom,

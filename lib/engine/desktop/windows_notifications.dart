@@ -1,4 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_local_notifications_windows/flutter_local_notifications_windows.dart';
+
+import 'package:path/path.dart' as p;
 
 import '../background.dart';
 
@@ -9,12 +13,22 @@ class WindowsNotifications implements Notifications {
   /// Null if Windows refuses to register the app.
   static Future<WindowsNotifications?> create() async {
     final plugin = FlutterLocalNotificationsWindows();
+    // Windows wants a file path; this is the asset next to the program.
+    final icon = p.join(
+      p.dirname(Platform.resolvedExecutable),
+      'data',
+      'flutter_assets',
+      'assets',
+      'icon',
+      'app_icon.png',
+    );
     try {
       final ready = await plugin.initialize(
-        settings: const WindowsInitializationSettings(
+        settings: WindowsInitializationSettings(
           appName: 'Nagare',
           appUserModelId: 'app.nagare.downloader',
           guid: '3f0c8a4e-7d51-4b8a-9c2e-6a1f5d0b7e93',
+          iconPath: icon,
         ),
       );
       return ready ? WindowsNotifications._(plugin) : null;

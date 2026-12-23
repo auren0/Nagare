@@ -52,7 +52,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
         else
           SliverGrid.builder(
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: 640,
+              maxCrossAxisExtent: maxContentWidth,
               mainAxisExtent: VideoRow.height,
             ),
             itemCount: shown.length,

@@ -466,7 +466,7 @@ abstract class AppLocalizations {
   /// No description provided for @dynamicColorDesc.
   ///
   /// In en, this message translates to:
-  /// **'Take colors from the wallpaper'**
+  /// **'Use the wallpaper or Windows accent color'**
   String get dynamicColorDesc;
 
   /// No description provided for @more.

@@ -61,7 +61,7 @@
   "about": "О приложении",
   "aboutDesc": "Лицензия и благодарности",
   "dynamicColor": "Динамические цвета",
-  "dynamicColorDesc": "Брать цвета из обоев",
+  "dynamicColorDesc": "Цвета обоев или акцентный цвет Windows",
   "more": "Ещё",
   "license": "Лицензия: GPL-3.0",
   "sealCredit": "Интерфейс повторяет Seal от JunkFood02 (GPL-3.0).",

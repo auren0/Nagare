@@ -16,9 +16,14 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] C. Background downloads and notifications (2026-12-15: checked on the phone; Windows toasts built and
   launched, a toast itself not seen yet)
 - [x] D. Windows and installer (2026-12-23: toast seen; installed, downloaded a YouTube video, uninstalled)
-- [ ] E. Player
-- [ ] F. Playlists, subtitles, library tools
-- [ ] G. Settings, l10n, errors, release
+- [x] E. Polish and windows (2026-12-23: Windows window limits and icon checked; toast icon and the new
+  Android icons and colors not yet seen on screen)
+- [ ] F. List and settings look
+- [ ] G. Player and sources
+- [ ] H. More sources
+- [ ] I. Player extras
+- [ ] J. Playlists, subtitles, library tools
+- [ ] K. Settings, l10n, errors, release
 
 ## Environment (checked 2026-12-12)
 
@@ -39,7 +44,7 @@ Test phone: Nothing Phone (2a) A142, Android 17 (SDK 37), arm64-v8a, 4 KB pages.
 ## Design
 
 Seal's UI rebuilt in Flutter (part B replaces the library-first skeleton): same spacing, shapes and color theme.
-Font: Manrope (static 400-800 in `assets/fonts`, OFL). Icons: `fluentui_system_icons` only.
+Font: Manrope (static 400-800 in `assets/fonts`, OFL). Icons: `fluentui_system_icons` (brand logos excepted, see Stages).
 Icon sources: `branding/`. Screenshots of Seal for reference: `design_ref/` (not committed).
 
 Colors: a fixed warm palette sampled from those screenshots (`app/theme.dart`). Wallpaper colors are a switch,
@@ -151,14 +156,22 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Test trick: `run-as app.nagare.downloader kill -STOP <pid of libpython yt-dlp>` freezes a download, so the
   notification buttons can be tapped.
 
+## Window, toasts, colors (part E)
+
+- Window limits live in `windows/runner/win32_window.cpp` (480x600 to 1280x800, no maximize).
+- Toast icon: `assets/icon/app_icon.png`, its path goes into the AUMID registry key at start; the process AUMID
+  is set in `main.cpp`.
+- Dynamic color: Android reads Material You (`SystemColors.kt`), Windows seeds from the DWM accent color
+  (`accent_color.dart`); re-read when the app resumes. The switch is still off by default.
+- Pages and lists are a centered column of at most 720.
+
 ## Open items
 
 - Subtitles are not offered on Android yet (`parseProbe` returns none).
 - Release build (R8) not checked on a device.
 - Windows: audio download, cookies import and the update button not yet tried in the real app.
-- Windows toasts have no app icon when run from the build folder.
 - Android 15 dataSync time limit (`onTimeout`) is handled but not exercised.
-- Failed-task text is the yt-dlp message, not yet mapped to readable errors (part G).
+- Failed-task text is the yt-dlp message, not yet mapped to readable errors (part K).
 ## Risks
 
 1. TikTok may start to require browser impersonation (curl_cffi), which 0.18.1 lacks (upstream issue #326).
@@ -186,13 +199,44 @@ Unit tests for queue and repository.
 verification; progress parsing (`--progress-template`). `installer.iss` (Inno Setup 6) producing
 `Nagare-Setup.exe`. Tests for parsing and checksum verification.
 
-**E. Player.** media_kit, resume, speed, gestures, double-tap seek, subtitles, expand/mini-player,
-audio_service, PiP.
+**Global UI rules (all stages).** App name "Nagare". FluentIcons everywhere (`fluentui_system_icons`),
+including an icon on every menu and dropdown item; the only exception is service brand logos (a brand icon
+package such as `simple_icons`, each in the service's brand color). Never
+`contentPadding: EdgeInsets.zero` on a ListTile; ListTile corners are always rounded.
 
-**F. Playlists, subtitles, library tools.** Playlists, Android subtitles, search/sort/rename/delete,
+**E. Polish and windows.**
+- App icons from the user's pack (applied, folder removed; SVG copy in `branding/`).
+- Windows toasts show the app icon (app icon and AUMID, Start menu shortcut in `installer.iss`).
+- Window: maximum size about 1280x800, no maximize/fullscreen, sensible minimum.
+- Thumbnails and cards do not grow with the window: capped width, responsive grid or centered column.
+- Dynamic color from the system (Android 12+ wallpaper, Windows accent), app palette as fallback.
+- Replace every non-Fluent icon.
+
+**F. List and settings look.**
+- Downloads list: full-width items in a rounded group container with tight gaps, label plus supporting text,
+  value on the right (the user's reference screenshot). Prettier tiles.
+- Settings: the same grouped rounded tiles, section headers, icons.
+- Home download card: duration, file size, resolution/format, source, play button that opens the player.
+
+**G. Player and sources.**
+- Built-in media_kit player: seek, play/pause, speed, subtitles when present, audio view with cover art,
+  fullscreen limited to the window, keyboard shortcuts on Windows, resume position. Opened from home and
+  Downloads.
+- Settings "Open video in: built-in / external player" and the same for audio; default built-in.
+
+**H. More sources.**
+- Everything yt-dlp supports; source recognised from the URL and shown with brand logo and color (YouTube,
+  TikTok, Instagram, Pinterest, X, Facebook, Reddit, Twitch, Vimeo, SoundCloud and so on).
+- Pinterest pins, images, GIFs: yt-dlp covers video pins only. Evaluate gallery-dl for images and GIFs on
+  Windows and Android, tell the user what is realistic before building, keep it optional.
+- Source filter chips with logos in Downloads.
+
+**I. Player extras.** Gestures, double-tap seek, expand/mini-player, audio_service (background audio), PiP.
+
+**J. Playlists, subtitles, library tools.** Playlists, Android subtitles, search/sort/rename/delete,
 missing-file check.
 
-**G. Release.** Settings complete, ru/en/de, readable error mapping, signing, split-per-ABI APKs, GitHub Actions
+**K. Release.** Settings complete, ru/en/de, readable error mapping, signing, split-per-ABI APKs, GitHub Actions
 release workflow, README with licenses and source links. (Strings go through l10n from stage 1.)
 ## Open questions
 

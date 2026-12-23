@@ -85,6 +85,11 @@ ThemeData buildTheme(
   return ThemeData(
     colorScheme: scheme,
     fontFamily: 'Manrope',
+    listTileTheme: const ListTileThemeData(
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(16)),
+      ),
+    ),
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
     ),

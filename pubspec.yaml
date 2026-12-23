@@ -43,6 +43,7 @@ dependencies:
   drift: ^2.36.0
   drift_flutter: ^0.3.1
   flutter_local_notifications_windows: ^4.1.0
+  path: ^1.9.1
   path_provider: ^2.1.6
   crypto: ^3.0.8
   file_selector: ^1.1.0
@@ -76,6 +77,7 @@ flutter:
 
   assets:
     - assets/fonts/OFL.txt
+    - assets/icon/app_icon.png
 
   fonts:
     - family: Manrope

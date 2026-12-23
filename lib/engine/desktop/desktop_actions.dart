@@ -5,6 +5,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../download_engine.dart';
 import '../platform_actions.dart';
+import 'accent_color.dart';
 import 'cookie_store.dart';
 
 class DesktopActions implements PlatformActions {
@@ -41,6 +42,9 @@ class DesktopActions implements PlatformActions {
     }
   }
 
+  /// The accent color seeds both schemes.
   @override
-  Future<Map<String, int>> systemColors({required bool dark}) async => const {};
+  Future<Map<String, int>> systemColors({required bool dark}) async => {
+    'seed': ?await readAccentColor(),
+  };
 }

@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/setup_banner.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../add_link/providers.dart';
 import '../../add_link/ui/download_sheet.dart';
@@ -111,6 +112,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              const SetupBanner(),
               for (final task in tasks)
                 TaskCard(key: ValueKey(task.id), task: task),
             ],

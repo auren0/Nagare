@@ -10,6 +10,16 @@ class EngineException implements Exception {
   String toString() => 'EngineException: $message';
 }
 
+/// A component being downloaded before the engine can run.
+class EngineSetup {
+  const EngineSetup(this.component, [this.fraction]);
+
+  final String component;
+
+  /// 0..1, or null while the size is unknown.
+  final double? fraction;
+}
+
 abstract interface class DownloadEngine {
   Future<void> init();
 

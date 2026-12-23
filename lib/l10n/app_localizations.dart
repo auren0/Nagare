@@ -522,6 +522,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Finished downloads'**
   String get channelResults;
+
+  /// No description provided for @setupDownloading.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading {component}… {percent}'**
+  String setupDownloading(String component, String percent);
 }
 
 class _AppLocalizationsDelegate

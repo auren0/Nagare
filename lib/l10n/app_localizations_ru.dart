@@ -244,4 +244,9 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get channelResults => 'Завершённые загрузки';
+
+  @override
+  String setupDownloading(String component, String percent) {
+    return 'Загрузка $component… $percent';
+  }
 }

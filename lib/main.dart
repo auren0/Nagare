@@ -9,14 +9,14 @@ import 'app/app.dart';
 import 'data/database.dart';
 import 'data/library_repository.dart';
 import 'data/queue_repository.dart';
-import 'data/sample_library.dart';
 import 'data/settings_store.dart';
 import 'engine/android/android_background.dart';
 import 'engine/android/android_engine.dart';
 import 'engine/background.dart';
+import 'engine/desktop/windows_engine.dart';
 import 'engine/desktop/windows_notifications.dart';
 import 'engine/engine_provider.dart';
-import 'engine/fake/fake_engine.dart';
+import 'engine/download_engine.dart';
 import 'engine/platform_actions.dart';
 import 'features/queue/background_controller.dart';
 import 'features/queue/notification_sync.dart';
@@ -30,13 +30,16 @@ Future<void> main() async {
     final ofl = await rootBundle.loadString('assets/fonts/OFL.txt');
     yield LicenseEntryWithLineBreaks(['Manrope'], ofl);
   });
-  // Desktop keeps the fake engine and sample items until stage D.
   final android = defaultTargetPlatform == TargetPlatform.android
       ? AndroidDownloadEngine()
       : null;
-  // Unpacks and updates in the background; every engine call waits for it.
+  final (windows, windowsActions) = android == null
+      ? await createWindowsEngine()
+      : (null, null);
+  final DownloadEngine engine = android ?? windows!;
+  // Gets the engine ready in the background; every engine call waits for it.
   // A failure shows up again in the call that needs the engine.
-  if (android != null) unawaited(android.init().catchError((Object _) {}));
+  unawaited(engine.init().catchError((Object _) {}));
 
   final database = AppDatabase();
   final settings = await SettingsStore.open(database);
@@ -50,14 +53,13 @@ Future<void> main() async {
 
   final container = ProviderContainer(
     overrides: [
-      downloadEngineProvider.overrideWithValue(android ?? FakeDownloadEngine()),
-      platformActionsProvider.overrideWithValue(android),
+      downloadEngineProvider.overrideWithValue(engine),
+      engineSetupProvider.overrideWithValue(windows?.setup),
+      platformActionsProvider.overrideWithValue(android ?? windowsActions),
       settingsStoreProvider.overrideWithValue(settings),
       queueRepositoryProvider.overrideWithValue(queue),
       libraryRepositoryProvider.overrideWithValue(
-        android == null
-            ? MemoryLibraryRepository(sampleLibrary)
-            : DriftLibraryRepository(database),
+        DriftLibraryRepository(database),
       ),
     ],
   );

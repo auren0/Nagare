@@ -74,5 +74,7 @@
   "notificationDone": "Download complete",
   "channelProgress": "Active downloads",
   "channelResults": "Finished downloads",
-  "@notificationActive": {"placeholders": {"count": {"type": "int"}}}
+  "@notificationActive": {"placeholders": {"count": {"type": "int"}}},
+  "setupDownloading": "Downloading {component}… {percent}",
+  "@setupDownloading": {"placeholders": {"component": {"type": "String"}, "percent": {"type": "String"}}}
 }

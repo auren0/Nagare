@@ -15,7 +15,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   downloads list with files not yet checked there)
 - [x] C. Background downloads and notifications (2026-12-15: checked on the phone; Windows toasts built and
   launched, a toast itself not seen yet)
-- [ ] D. Windows and installer
+- [ ] D. Windows and installer (2026-12-23: engine checked with the release build, toast seen; installer built,
+  install/uninstall not yet run)
 - [ ] E. Player
 - [ ] F. Playlists, subtitles, library tools
 - [ ] G. Settings, l10n, errors, release
@@ -105,7 +106,20 @@ with `Process.start` (never a shell); `--` before the URL.
 | ffmpeg, ffprobe | yt-dlp/FFmpeg-Builds (ffmpeg.org ships no binaries) | `checksums.sha256` |
 | deno | denoland/deno releases | per-asset `.sha256sum` |
 
-Verify exact asset names in part D.
+Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half of the static one),
+`deno-x86_64-pc-windows-msvc.zip` (its `.sha256sum` is a PowerShell `Get-FileHash` table).
+
+## Windows facts (part D, checked 2026-12-23)
+
+- Tools, work dirs, caches and cookies: `%LOCALAPPDATA%\app.nagare\Nagare` (from `CompanyName`/`ProductName`
+  in `Runner.rc`); database: `%APPDATA%\app.nagare\Nagare`; finished files: `Downloads\Nagare`.
+- First run downloads about 155 MB; the home screen and the sheet show progress. Settings > update replaces
+  only yt-dlp. Zips are unpacked with the system `tar.exe`.
+- yt-dlp.exe starts child processes, so pause and window close use `taskkill /T`. A crash can leave them running.
+- One instance (mutex `app.nagare.downloader`, also `AppMutex` in the installer). VC++ runtime is bundled.
+- Installer: `flutter build windows --release`, then `ISCC.exe installer.iss` (per user, no admin;
+  ISCC is in `%LOCALAPPDATA%\Programs\Inno Setup 6`).
+- Toast check: `ToastNotificationManager.History.GetHistory('app.nagare.downloader')` in PowerShell 5.1.
 
 ## Android engine facts (verified on the test phone 2026-12-14)
 
@@ -134,7 +148,7 @@ Verify exact asset names in part D.
   open the app (the service may only start from the front); pause and cancel use a broadcast receiver.
 - Share intent: `ACTION_SEND text/plain`, first link is extracted in Dart (`extractLink`). Events wait in
   `Inbox` until Dart calls `ready()`.
-- Windows: toasts for done/failed via `flutter_local_notifications_windows` (the desktop engine is still fake).
+- Windows: toasts for done/failed via `flutter_local_notifications_windows`.
 - Test trick: `run-as app.nagare.downloader kill -STOP <pid of libpython yt-dlp>` freezes a download, so the
   notification buttons can be tapped.
 
@@ -142,6 +156,8 @@ Verify exact asset names in part D.
 
 - Subtitles are not offered on Android yet (`parseProbe` returns none).
 - Release build (R8) not checked on a device.
+- Windows: audio download, cookies import and the update button not yet tried in the real app.
+- Windows toasts have no app icon when run from the build folder.
 - Android 15 dataSync time limit (`onTimeout`) is handled but not exercised.
 - Failed-task text is the yt-dlp message, not yet mapped to readable errors (part G).
 ## Risks

@@ -70,5 +70,6 @@
   "notificationActive": "{count, plural, one{{count} Datei wird geladen} other{{count} Dateien werden geladen}}",
   "notificationDone": "Download abgeschlossen",
   "channelProgress": "Laufende Downloads",
-  "channelResults": "Fertige Downloads"
+  "channelResults": "Fertige Downloads",
+  "setupDownloading": "{component} wird geladen… {percent}"
 }

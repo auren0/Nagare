@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/setup_banner.dart';
 import '../../../core/models/media.dart';
 import '../../settings/providers.dart';
 import '../enqueue.dart';
@@ -68,15 +69,22 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
           kind: _kind,
           height: _custom ? null : _height,
         ),
-        null => ConfigureStep(
-          kind: _kind,
-          custom: _custom,
-          height: _height,
-          probe: probe,
-          onKind: (kind) => setState(() => _kind = kind),
-          onCustom: (custom) => setState(() => _custom = custom),
-          onHeight: (height) => setState(() => _height = height),
-          onStart: _start,
+        null => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const SetupBanner(),
+            ConfigureStep(
+              kind: _kind,
+              custom: _custom,
+              height: _height,
+              probe: probe,
+              onKind: (kind) => setState(() => _kind = kind),
+              onCustom: (custom) => setState(() => _custom = custom),
+              onHeight: (height) => setState(() => _height = height),
+              onStart: _start,
+            ),
+          ],
         ),
       },
     );

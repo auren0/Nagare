@@ -70,5 +70,6 @@
   "notificationActive": "{count, plural, one{Скачивается {count} файл} few{Скачиваются {count} файла} other{Скачивается {count} файлов}}",
   "notificationDone": "Загрузка завершена",
   "channelProgress": "Текущие загрузки",
-  "channelResults": "Завершённые загрузки"
+  "channelResults": "Завершённые загрузки",
+  "setupDownloading": "Загрузка {component}… {percent}"
 }

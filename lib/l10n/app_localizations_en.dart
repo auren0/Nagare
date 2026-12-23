@@ -242,4 +242,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get channelResults => 'Finished downloads';
+
+  @override
+  String setupDownloading(String component, String percent) {
+    return 'Downloading $component… $percent';
+  }
 }

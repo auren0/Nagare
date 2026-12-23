@@ -243,4 +243,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get channelResults => 'Fertige Downloads';
+
+  @override
+  String setupDownloading(String component, String percent) {
+    return '$component wird geladen… $percent';
+  }
 }

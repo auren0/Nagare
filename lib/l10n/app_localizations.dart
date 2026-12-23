@@ -235,11 +235,95 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get remove;
 
-  /// No description provided for @playerStub.
+  /// No description provided for @openVideoIn.
   ///
   /// In en, this message translates to:
-  /// **'The player is not ready yet'**
-  String get playerStub;
+  /// **'Open video in'**
+  String get openVideoIn;
+
+  /// No description provided for @openAudioIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Open audio in'**
+  String get openAudioIn;
+
+  /// No description provided for @builtInPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'Built-in player'**
+  String get builtInPlayer;
+
+  /// No description provided for @externalPlayer.
+  ///
+  /// In en, this message translates to:
+  /// **'External player'**
+  String get externalPlayer;
+
+  /// No description provided for @skipBack.
+  ///
+  /// In en, this message translates to:
+  /// **'Back 10 seconds'**
+  String get skipBack;
+
+  /// No description provided for @skipForward.
+  ///
+  /// In en, this message translates to:
+  /// **'Forward 10 seconds'**
+  String get skipForward;
+
+  /// No description provided for @speed.
+  ///
+  /// In en, this message translates to:
+  /// **'Speed'**
+  String get speed;
+
+  /// No description provided for @subtitlesOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get subtitlesOff;
+
+  /// No description provided for @subtitleTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'Track {number}'**
+  String subtitleTrack(int number);
+
+  /// No description provided for @fullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Fullscreen'**
+  String get fullscreen;
+
+  /// No description provided for @exitFullscreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Exit fullscreen'**
+  String get exitFullscreen;
+
+  /// No description provided for @mute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get mute;
+
+  /// No description provided for @unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmute;
+
+  /// No description provided for @cannotPlay.
+  ///
+  /// In en, this message translates to:
+  /// **'This file cannot be played'**
+  String get cannotPlay;
+
+  /// No description provided for @fileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'The file no longer exists'**
+  String get fileMissing;
 
   /// No description provided for @notFound.
   ///
@@ -424,7 +508,7 @@ abstract class AppLocalizations {
   /// No description provided for @generalDesc.
   ///
   /// In en, this message translates to:
-  /// **'yt-dlp version and update'**
+  /// **'Player, yt-dlp version and update'**
   String get generalDesc;
 
   /// No description provided for @format.

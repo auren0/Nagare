@@ -1,12 +1,11 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/utils/format.dart';
-import '../../../engine/download_engine.dart';
+import '../../player/open_media.dart';
 import '../../../engine/platform_actions.dart';
 import '../../../l10n/app_localizations.dart';
 
@@ -15,20 +14,6 @@ class VideoRow extends ConsumerWidget {
   const VideoRow({super.key, required this.item});
 
   final LibraryItem item;
-
-  Future<void> _openFile(
-    BuildContext context,
-    PlatformActions actions,
-    String path,
-  ) async {
-    try {
-      await actions.openFile(path);
-    } on EngineException catch (e) {
-      if (!context.mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(e.message)));
-    }
-  }
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -80,7 +65,7 @@ class VideoRow extends ConsumerWidget {
               icon: const Icon(FluentIcons.more_vertical_20_regular),
               itemBuilder: (_) => [
                 PopupMenuItem(
-                  onTap: () => _openFile(context, actions, item.path!),
+                  onTap: () => openExternally(context, actions, item.path!),
                   child: Row(
                     children: [
                       const Icon(FluentIcons.open_20_regular),
@@ -93,7 +78,13 @@ class VideoRow extends ConsumerWidget {
             ),
         ],
       ),
-      onTap: () => context.push('/player/${item.id}'),
+      onTap: () => openMedia(
+        context,
+        ref,
+        id: item.id,
+        kind: item.kind,
+        path: item.path,
+      ),
     );
   }
 }

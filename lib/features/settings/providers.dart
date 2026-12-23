@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/models/media.dart';
 import '../../data/settings_store.dart';
 
 import 'package:material_ui/material_ui.dart';
@@ -58,6 +59,28 @@ class PreferredHeightNotifier extends Notifier<int?> {
 final preferredHeightProvider = NotifierProvider<PreferredHeightNotifier, int?>(
   PreferredHeightNotifier.new,
 );
+
+/// The kinds of files that open in another app instead of the built-in player.
+class ExternalPlayerNotifier extends Notifier<Set<MediaKind>> {
+  @override
+  Set<MediaKind> build() {
+    final store = ref.watch(settingsStoreProvider);
+    return {
+      for (final kind in MediaKind.values)
+        if (store.read('external.${kind.name}') == 'true') kind,
+    };
+  }
+
+  void set(MediaKind kind, {required bool external}) {
+    ref.read(settingsStoreProvider).write('external.${kind.name}', '$external');
+    state = external ? {...state, kind} : state.difference({kind});
+  }
+}
+
+final externalPlayerProvider =
+    NotifierProvider<ExternalPlayerNotifier, Set<MediaKind>>(
+      ExternalPlayerNotifier.new,
+    );
 
 /// Null follows the system language.
 class LocaleNotifier extends Notifier<Locale?> {

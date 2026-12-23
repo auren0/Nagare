@@ -19,7 +19,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] E. Polish and windows (2026-12-23: Windows window limits and icon checked; toast icon and the new
   Android icons and colors not yet seen on screen)
 - [x] F. List and settings look (2026-12-23: checked on Windows with a real download; not yet on the phone)
-- [ ] G. Player and sources
+- [x] G. Player (2026-12-23: video, audio, sidecar subtitles, resume, keys, external player checked on
+  Windows; Android only built (debug APK), player not yet tried on the phone)
 - [ ] H. More sources
 - [ ] I. Player extras
 - [ ] J. Playlists, subtitles, library tools
@@ -171,6 +172,19 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Resolution and format come from yt-dlp before the download (`NGR|M|width|height|ext`); they are kept with
   the library entry (drift schema 2), so files downloaded earlier show none. Audio is shown as M4A.
 
+## Player (part G)
+
+- `features/player/`: `MediaPlayer` interface (`media_player.dart`), media_kit implementation, one instance in
+  `mediaPlayerProvider`; tests override it with `test/fake_player.dart`. Controls are own widgets (no
+  media_kit controls), so icons stay Fluent.
+- `open_media.dart` picks built-in or external (settings `external.video`, `external.audio`).
+- Resume position: settings key `position.<id>`, forgotten in the first and last 5 s (and past 95 %).
+- Sidecar subtitles next to the file are loaded by mpv; the first track is switched on. Downloads do not
+  fetch subtitles yet (part J).
+- A phone on its side gets the overlay layout; the fullscreen button also hides the system bars.
+- Leaving the player stops it. No background audio service yet: Android may stop sound of a hidden app
+  (part I).
+
 ## Open items
 
 - Subtitles are not offered on Android yet (`parseProbe` returns none).
@@ -224,7 +238,7 @@ package such as `simple_icons`, each in the service's brand color). Never
 - Settings: the same grouped rounded tiles, section headers, icons.
 - Home download card: duration, file size, resolution/format, source, play button that opens the player.
 
-**G. Player and sources.**
+**G. Player.** Done.
 - Built-in media_kit player: seek, play/pause, speed, subtitles when present, audio view with cover art,
   fullscreen limited to the window, keyboard shortcuts on Windows, resume position. Opened from home and
   Downloads.

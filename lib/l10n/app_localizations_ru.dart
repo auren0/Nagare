@@ -89,7 +89,51 @@ class AppLocalizationsRu extends AppLocalizations {
   String get remove => 'Убрать';
 
   @override
-  String get playerStub => 'Плеер пока не готов';
+  String get openVideoIn => 'Открывать видео';
+
+  @override
+  String get openAudioIn => 'Открывать аудио';
+
+  @override
+  String get builtInPlayer => 'Во встроенном плеере';
+
+  @override
+  String get externalPlayer => 'Во внешнем плеере';
+
+  @override
+  String get skipBack => 'Назад на 10 секунд';
+
+  @override
+  String get skipForward => 'Вперёд на 10 секунд';
+
+  @override
+  String get speed => 'Скорость';
+
+  @override
+  String get subtitlesOff => 'Выключены';
+
+  @override
+  String subtitleTrack(int number) {
+    return 'Дорожка $number';
+  }
+
+  @override
+  String get fullscreen => 'Во весь экран';
+
+  @override
+  String get exitFullscreen => 'Выйти из полного экрана';
+
+  @override
+  String get mute => 'Выключить звук';
+
+  @override
+  String get unmute => 'Включить звук';
+
+  @override
+  String get cannotPlay => 'Этот файл не воспроизводится';
+
+  @override
+  String get fileMissing => 'Файла больше нет';
 
   @override
   String get notFound => 'Файл не найден';
@@ -186,7 +230,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get general => 'Основные';
 
   @override
-  String get generalDesc => 'Версия и обновление yt-dlp';
+  String get generalDesc => 'Плеер, версия и обновление yt-dlp';
 
   @override
   String get format => 'Формат';

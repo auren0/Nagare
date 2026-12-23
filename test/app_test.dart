@@ -7,6 +7,9 @@ import 'package:nagare/data/library_repository.dart';
 import 'package:nagare/data/sample_library.dart';
 import 'package:nagare/engine/engine_provider.dart';
 import 'package:nagare/engine/fake/fake_engine.dart';
+import 'package:nagare/features/player/providers.dart';
+
+import 'fake_player.dart';
 
 const tick = Duration(milliseconds: 10);
 
@@ -21,6 +24,7 @@ Future<void> pumpApp(
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        mediaPlayerProvider.overrideWithValue(FakeMediaPlayer()),
         downloadEngineProvider.overrideWithValue(
           FakeDownloadEngine(tick: tick),
         ),
@@ -70,7 +74,7 @@ void main() {
     await tapAndSettle(tester, find.widgetWithText(FilterChip, 'Audio'));
     expect(find.text('Mountain river at dawn'), findsNothing);
     await tapAndSettle(tester, find.text('Rain on a tin roof'));
-    expect(find.text('The player is not ready yet'), findsOneWidget);
+    expect(find.byTooltip('Pause'), findsOneWidget);
   });
 
   testWidgets('a link goes through the queue into downloads', (tester) async {
@@ -82,7 +86,7 @@ void main() {
     expect(find.text('example.com · 1080p MP4 · 48 MB'), findsOneWidget);
     expect(find.text('4:12'), findsOneWidget);
     await tapAndSettle(tester, find.byTooltip('Play'));
-    expect(find.text('The player is not ready yet'), findsOneWidget);
+    expect(find.byTooltip('Pause'), findsOneWidget);
     await tapAndSettle(tester, find.byType(BackButton));
     await tapAndSettle(tester, find.byTooltip('Downloads'));
     expect(find.text('Sample video'), findsOneWidget);

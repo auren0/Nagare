@@ -88,7 +88,51 @@ class AppLocalizationsDe extends AppLocalizations {
   String get remove => 'Entfernen';
 
   @override
-  String get playerStub => 'Der Player ist noch nicht fertig';
+  String get openVideoIn => 'Videos öffnen in';
+
+  @override
+  String get openAudioIn => 'Audio öffnen in';
+
+  @override
+  String get builtInPlayer => 'Integrierter Player';
+
+  @override
+  String get externalPlayer => 'Externer Player';
+
+  @override
+  String get skipBack => '10 Sekunden zurück';
+
+  @override
+  String get skipForward => '10 Sekunden vor';
+
+  @override
+  String get speed => 'Geschwindigkeit';
+
+  @override
+  String get subtitlesOff => 'Aus';
+
+  @override
+  String subtitleTrack(int number) {
+    return 'Spur $number';
+  }
+
+  @override
+  String get fullscreen => 'Vollbild';
+
+  @override
+  String get exitFullscreen => 'Vollbild beenden';
+
+  @override
+  String get mute => 'Stumm';
+
+  @override
+  String get unmute => 'Ton an';
+
+  @override
+  String get cannotPlay => 'Diese Datei kann nicht abgespielt werden';
+
+  @override
+  String get fileMissing => 'Die Datei ist nicht mehr da';
 
   @override
   String get notFound => 'Datei nicht gefunden';
@@ -185,7 +229,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get general => 'Allgemein';
 
   @override
-  String get generalDesc => 'yt-dlp-Version und Aktualisierung';
+  String get generalDesc => 'Player, yt-dlp-Version und Update';
 
   @override
   String get format => 'Format';

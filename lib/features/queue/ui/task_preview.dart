@@ -1,21 +1,22 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:go_router/go_router.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/download.dart';
 import '../../../core/utils/format.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../player/open_media.dart';
 
 /// Picture of a download card: the duration in a corner and, once the file is
 /// there, a button that plays it.
-class TaskPreview extends StatelessWidget {
+class TaskPreview extends ConsumerWidget {
   const TaskPreview({super.key, required this.task});
 
   final DownloadTask task;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final request = task.request;
     return AspectRatio(
       aspectRatio: 16 / 9,
@@ -29,7 +30,13 @@ class TaskPreview extends StatelessWidget {
                 tooltip: AppLocalizations.of(context).play,
                 iconSize: 32,
                 icon: const Icon(FluentIcons.play_32_filled),
-                onPressed: () => context.push('/player/${task.id}'),
+                onPressed: () => openMedia(
+                  context,
+                  ref,
+                  id: task.id,
+                  kind: request.kind,
+                  path: task.path,
+                ),
               ),
             ),
           if (request.duration case final duration?)

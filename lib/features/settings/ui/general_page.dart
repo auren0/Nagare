@@ -4,9 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/tile_group.dart';
+import '../../../core/models/media.dart';
 import '../../../engine/engine_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
+import 'choice_tile.dart';
 import 'engine_error.dart';
 import 'setting_tile.dart';
 
@@ -36,6 +38,30 @@ class _GeneralPageState extends ConsumerState<GeneralPage> {
       slivers: [
         SliverList.list(
           children: [
+            for (final (kind, label) in [
+              (MediaKind.video, l10n.openVideoIn),
+              (MediaKind.audio, l10n.openAudioIn),
+            ])
+              TileGroup(
+                label: label,
+                children: [
+                  for (final external in [false, true])
+                    ChoiceTile(
+                      icon: external
+                          ? FluentIcons.open_24_regular
+                          : FluentIcons.play_circle_24_regular,
+                      label: external
+                          ? l10n.externalPlayer
+                          : l10n.builtInPlayer,
+                      selected:
+                          ref.watch(externalPlayerProvider).contains(kind) ==
+                          external,
+                      onTap: () => ref
+                          .read(externalPlayerProvider.notifier)
+                          .set(kind, external: external),
+                    ),
+                ],
+              ),
             TileGroup(
               label: l10n.engine,
               children: [

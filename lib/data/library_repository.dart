@@ -65,6 +65,8 @@ class DriftLibraryRepository implements LibraryRepository {
           path: item.path,
           thumbnailUrl: item.thumbnailUrl,
           source: item.source,
+          resolution: item.resolution,
+          format: item.format,
         ),
       );
 
@@ -82,6 +84,8 @@ class DriftLibraryRepository implements LibraryRepository {
     path: row.path,
     thumbnailUrl: row.thumbnailUrl,
     source: row.source,
+    resolution: row.resolution,
+    format: row.format,
   );
 }
 

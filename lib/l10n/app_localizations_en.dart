@@ -10,6 +10,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get play => 'Play';
+
+  @override
+  String get appSection => 'App';
+
+  @override
+  String get engine => 'Download engine';
+
+  @override
   String get paste => 'Paste';
 
   @override

@@ -97,6 +97,24 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @play.
+  ///
+  /// In en, this message translates to:
+  /// **'Play'**
+  String get play;
+
+  /// No description provided for @appSection.
+  ///
+  /// In en, this message translates to:
+  /// **'App'**
+  String get appSection;
+
+  /// No description provided for @engine.
+  ///
+  /// In en, this message translates to:
+  /// **'Download engine'**
+  String get engine;
+
   /// No description provided for @paste.
   ///
   /// In en, this message translates to:

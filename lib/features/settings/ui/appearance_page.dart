@@ -1,8 +1,9 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/large_title_page.dart';
-import '../../../app/widgets/section_label.dart';
+import '../../../app/widgets/tile_group.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'choice_tile.dart';
@@ -18,46 +19,75 @@ class AppearancePage extends ConsumerWidget {
     final l10n = AppLocalizations.of(context);
     final mode = ref.watch(themeModeProvider);
     final locale = ref.watch(localeProvider);
-    Widget label(String text) => Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 24),
-      child: SectionLabel(text),
-    );
     return LargeTitlePage(
       title: l10n.appearance,
       slivers: [
         SliverList.list(
           children: [
-            SwitchListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(l10n.dynamicColor),
-              subtitle: Text(l10n.dynamicColorDesc),
-              value: ref.watch(dynamicColorProvider),
-              onChanged: ref.read(dynamicColorProvider.notifier).set,
+            TileGroup(
+              children: [
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  secondary: const TileIcon(FluentIcons.color_24_regular),
+                  title: Text(l10n.dynamicColor),
+                  subtitle: Text(l10n.dynamicColorDesc),
+                  value: ref.watch(dynamicColorProvider),
+                  onChanged: ref.read(dynamicColorProvider.notifier).set,
+                ),
+              ],
             ),
-            label(l10n.theme),
-            for (final (value, text) in [
-              (ThemeMode.system, l10n.themeSystem),
-              (ThemeMode.light, l10n.themeLight),
-              (ThemeMode.dark, l10n.themeDark),
-            ])
-              ChoiceTile(
-                label: text,
-                selected: mode == value,
-                onTap: () => ref.read(themeModeProvider.notifier).set(value),
-              ),
-            label(l10n.language),
-            ChoiceTile(
-              label: l10n.languageSystem,
-              selected: locale == null,
-              onTap: () => ref.read(localeProvider.notifier).set(null),
+            TileGroup(
+              label: l10n.theme,
+              children: [
+                for (final (value, icon, text) in [
+                  (
+                    ThemeMode.system,
+                    FluentIcons.laptop_24_regular,
+                    l10n.themeSystem,
+                  ),
+                  (
+                    ThemeMode.light,
+                    FluentIcons.weather_sunny_24_regular,
+                    l10n.themeLight,
+                  ),
+                  (
+                    ThemeMode.dark,
+                    FluentIcons.weather_moon_24_regular,
+                    l10n.themeDark,
+                  ),
+                ])
+                  ChoiceTile(
+                    icon: icon,
+                    label: text,
+                    selected: mode == value,
+                    onTap: () =>
+                        ref.read(themeModeProvider.notifier).set(value),
+                  ),
+              ],
             ),
-            for (final entry in _languages.entries)
-              ChoiceTile(
-                label: entry.value,
-                selected: locale?.languageCode == entry.key,
-                onTap: () =>
-                    ref.read(localeProvider.notifier).set(Locale(entry.key)),
-              ),
+            TileGroup(
+              label: l10n.language,
+              children: [
+                ChoiceTile(
+                  icon: FluentIcons.globe_24_regular,
+                  label: l10n.languageSystem,
+                  selected: locale == null,
+                  onTap: () => ref.read(localeProvider.notifier).set(null),
+                ),
+                for (final entry in _languages.entries)
+                  ChoiceTile(
+                    icon: FluentIcons.local_language_24_regular,
+                    label: entry.value,
+                    selected: locale?.languageCode == entry.key,
+                    onTap: () => ref
+                        .read(localeProvider.notifier)
+                        .set(Locale(entry.key)),
+                  ),
+              ],
+            ),
           ],
         ),
       ],

@@ -10,6 +10,15 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get play => 'Воспроизвести';
+
+  @override
+  String get appSection => 'Приложение';
+
+  @override
+  String get engine => 'Движок загрузки';
+
+  @override
   String get paste => 'Вставить';
 
   @override

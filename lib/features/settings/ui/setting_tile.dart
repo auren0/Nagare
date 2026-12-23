@@ -1,53 +1,48 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Icon, title and one line of description.
+import '../../../app/widgets/tile_group.dart';
+
+/// Icon, title, one line of description and, on the right, a value or widget.
 class SettingTile extends StatelessWidget {
   const SettingTile({
     super.key,
     required this.icon,
     required this.title,
-    required this.description,
-    required this.onTap,
+    this.description,
+    this.trailing,
+    this.onTap,
+    this.enabled = true,
   });
+
+  /// A tile that leads to another page.
+  const SettingTile.link({
+    super.key,
+    required this.icon,
+    required this.title,
+    this.description,
+    required this.onTap,
+  }) : trailing = const Icon(FluentIcons.chevron_right_24_regular),
+       enabled = true;
 
   final IconData icon;
   final String title;
-  final String description;
-  final VoidCallback onTap;
+  final String? description;
+  final Widget? trailing;
+  final VoidCallback? onTap;
+  final bool enabled;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return InkWell(
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 20),
-        child: Row(
-          children: [
-            Icon(icon, color: theme.colorScheme.secondary),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: theme.textTheme.titleLarge?.copyWith(fontSize: 20),
-                  ),
-                  Text(
-                    description,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+    enabled: enabled,
+    leading: TileIcon(icon),
+    title: Text(title),
+    subtitle: switch (description) {
+      final text? => Text(text),
+      null => null,
+    },
+    trailing: trailing,
+    onTap: onTap,
+  );
 }

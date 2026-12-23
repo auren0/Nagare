@@ -872,6 +872,26 @@ class $LibraryEntriesTable extends LibraryEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _resolutionMeta = const VerificationMeta(
+    'resolution',
+  );
+  @override
+  late final GeneratedColumn<int> resolution = GeneratedColumn<int>(
+    'resolution',
+    aliasedName,
+    true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _formatMeta = const VerificationMeta('format');
+  @override
+  late final GeneratedColumn<String> format = GeneratedColumn<String>(
+    'format',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -884,6 +904,8 @@ class $LibraryEntriesTable extends LibraryEntries
     path,
     thumbnailUrl,
     source,
+    resolution,
+    format,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -957,6 +979,18 @@ class $LibraryEntriesTable extends LibraryEntries
         source.isAcceptableOrUnknown(data['source']!, _sourceMeta),
       );
     }
+    if (data.containsKey('resolution')) {
+      context.handle(
+        _resolutionMeta,
+        resolution.isAcceptableOrUnknown(data['resolution']!, _resolutionMeta),
+      );
+    }
+    if (data.containsKey('format')) {
+      context.handle(
+        _formatMeta,
+        format.isAcceptableOrUnknown(data['format']!, _formatMeta),
+      );
+    }
     return context;
   }
 
@@ -1008,6 +1042,14 @@ class $LibraryEntriesTable extends LibraryEntries
         DriftSqlType.string,
         data['${effectivePrefix}source'],
       ),
+      resolution: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}resolution'],
+      ),
+      format: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}format'],
+      ),
     );
   }
 
@@ -1031,6 +1073,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
   final String? path;
   final String? thumbnailUrl;
   final String? source;
+  final int? resolution;
+  final String? format;
   const LibraryRow({
     required this.id,
     required this.title,
@@ -1042,6 +1086,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     this.path,
     this.thumbnailUrl,
     this.source,
+    this.resolution,
+    this.format,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1072,6 +1118,12 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     if (!nullToAbsent || source != null) {
       map['source'] = Variable<String>(source);
     }
+    if (!nullToAbsent || resolution != null) {
+      map['resolution'] = Variable<int>(resolution);
+    }
+    if (!nullToAbsent || format != null) {
+      map['format'] = Variable<String>(format);
+    }
     return map;
   }
 
@@ -1097,6 +1149,12 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
       source: source == null && nullToAbsent
           ? const Value.absent()
           : Value(source),
+      resolution: resolution == null && nullToAbsent
+          ? const Value.absent()
+          : Value(resolution),
+      format: format == null && nullToAbsent
+          ? const Value.absent()
+          : Value(format),
     );
   }
 
@@ -1118,6 +1176,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
       path: serializer.fromJson<String?>(json['path']),
       thumbnailUrl: serializer.fromJson<String?>(json['thumbnailUrl']),
       source: serializer.fromJson<String?>(json['source']),
+      resolution: serializer.fromJson<int?>(json['resolution']),
+      format: serializer.fromJson<String?>(json['format']),
     );
   }
   @override
@@ -1136,6 +1196,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
       'path': serializer.toJson<String?>(path),
       'thumbnailUrl': serializer.toJson<String?>(thumbnailUrl),
       'source': serializer.toJson<String?>(source),
+      'resolution': serializer.toJson<int?>(resolution),
+      'format': serializer.toJson<String?>(format),
     };
   }
 
@@ -1150,6 +1212,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     Value<String?> path = const Value.absent(),
     Value<String?> thumbnailUrl = const Value.absent(),
     Value<String?> source = const Value.absent(),
+    Value<int?> resolution = const Value.absent(),
+    Value<String?> format = const Value.absent(),
   }) => LibraryRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -1161,6 +1225,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     path: path.present ? path.value : this.path,
     thumbnailUrl: thumbnailUrl.present ? thumbnailUrl.value : this.thumbnailUrl,
     source: source.present ? source.value : this.source,
+    resolution: resolution.present ? resolution.value : this.resolution,
+    format: format.present ? format.value : this.format,
   );
   LibraryRow copyWithCompanion(LibraryEntriesCompanion data) {
     return LibraryRow(
@@ -1178,6 +1244,10 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
           ? data.thumbnailUrl.value
           : this.thumbnailUrl,
       source: data.source.present ? data.source.value : this.source,
+      resolution: data.resolution.present
+          ? data.resolution.value
+          : this.resolution,
+      format: data.format.present ? data.format.value : this.format,
     );
   }
 
@@ -1193,7 +1263,9 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
           ..write('sizeBytes: $sizeBytes, ')
           ..write('path: $path, ')
           ..write('thumbnailUrl: $thumbnailUrl, ')
-          ..write('source: $source')
+          ..write('source: $source, ')
+          ..write('resolution: $resolution, ')
+          ..write('format: $format')
           ..write(')'))
         .toString();
   }
@@ -1210,6 +1282,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     path,
     thumbnailUrl,
     source,
+    resolution,
+    format,
   );
   @override
   bool operator ==(Object other) =>
@@ -1224,7 +1298,9 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
           other.sizeBytes == this.sizeBytes &&
           other.path == this.path &&
           other.thumbnailUrl == this.thumbnailUrl &&
-          other.source == this.source);
+          other.source == this.source &&
+          other.resolution == this.resolution &&
+          other.format == this.format);
 }
 
 class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
@@ -1238,6 +1314,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
   final Value<String?> path;
   final Value<String?> thumbnailUrl;
   final Value<String?> source;
+  final Value<int?> resolution;
+  final Value<String?> format;
   final Value<int> rowid;
   const LibraryEntriesCompanion({
     this.id = const Value.absent(),
@@ -1250,6 +1328,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     this.path = const Value.absent(),
     this.thumbnailUrl = const Value.absent(),
     this.source = const Value.absent(),
+    this.resolution = const Value.absent(),
+    this.format = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LibraryEntriesCompanion.insert({
@@ -1263,6 +1343,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     this.path = const Value.absent(),
     this.thumbnailUrl = const Value.absent(),
     this.source = const Value.absent(),
+    this.resolution = const Value.absent(),
+    this.format = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -1279,6 +1361,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     Expression<String>? path,
     Expression<String>? thumbnailUrl,
     Expression<String>? source,
+    Expression<int>? resolution,
+    Expression<String>? format,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1292,6 +1376,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
       if (path != null) 'path': path,
       if (thumbnailUrl != null) 'thumbnail_url': thumbnailUrl,
       if (source != null) 'source': source,
+      if (resolution != null) 'resolution': resolution,
+      if (format != null) 'format': format,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1307,6 +1393,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     Value<String?>? path,
     Value<String?>? thumbnailUrl,
     Value<String?>? source,
+    Value<int?>? resolution,
+    Value<String?>? format,
     Value<int>? rowid,
   }) {
     return LibraryEntriesCompanion(
@@ -1320,6 +1408,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
       path: path ?? this.path,
       thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       source: source ?? this.source,
+      resolution: resolution ?? this.resolution,
+      format: format ?? this.format,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1359,6 +1449,12 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     if (source.present) {
       map['source'] = Variable<String>(source.value);
     }
+    if (resolution.present) {
+      map['resolution'] = Variable<int>(resolution.value);
+    }
+    if (format.present) {
+      map['format'] = Variable<String>(format.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1378,6 +1474,8 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
           ..write('path: $path, ')
           ..write('thumbnailUrl: $thumbnailUrl, ')
           ..write('source: $source, ')
+          ..write('resolution: $resolution, ')
+          ..write('format: $format, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1979,6 +2077,8 @@ typedef $$LibraryEntriesTableCreateCompanionBuilder =
       Value<String?> path,
       Value<String?> thumbnailUrl,
       Value<String?> source,
+      Value<int?> resolution,
+      Value<String?> format,
       Value<int> rowid,
     });
 typedef $$LibraryEntriesTableUpdateCompanionBuilder =
@@ -1993,6 +2093,8 @@ typedef $$LibraryEntriesTableUpdateCompanionBuilder =
       Value<String?> path,
       Value<String?> thumbnailUrl,
       Value<String?> source,
+      Value<int?> resolution,
+      Value<String?> format,
       Value<int> rowid,
     });
 
@@ -2055,6 +2157,16 @@ class $$LibraryEntriesTableFilterComposer
     column: $table.source,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<int> get resolution => $composableBuilder(
+    column: $table.resolution,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LibraryEntriesTableOrderingComposer
@@ -2115,6 +2227,16 @@ class $$LibraryEntriesTableOrderingComposer
     column: $table.source,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get resolution => $composableBuilder(
+    column: $table.resolution,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get format => $composableBuilder(
+    column: $table.format,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LibraryEntriesTableAnnotationComposer
@@ -2159,6 +2281,14 @@ class $$LibraryEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get source =>
       $composableBuilder(column: $table.source, builder: (column) => column);
+
+  GeneratedColumn<int> get resolution => $composableBuilder(
+    column: $table.resolution,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get format =>
+      $composableBuilder(column: $table.format, builder: (column) => column);
 }
 
 class $$LibraryEntriesTableTableManager
@@ -2204,6 +2334,8 @@ class $$LibraryEntriesTableTableManager
                 Value<String?> path = const Value.absent(),
                 Value<String?> thumbnailUrl = const Value.absent(),
                 Value<String?> source = const Value.absent(),
+                Value<int?> resolution = const Value.absent(),
+                Value<String?> format = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LibraryEntriesCompanion(
                 id: id,
@@ -2216,6 +2348,8 @@ class $$LibraryEntriesTableTableManager
                 path: path,
                 thumbnailUrl: thumbnailUrl,
                 source: source,
+                resolution: resolution,
+                format: format,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2230,6 +2364,8 @@ class $$LibraryEntriesTableTableManager
                 Value<String?> path = const Value.absent(),
                 Value<String?> thumbnailUrl = const Value.absent(),
                 Value<String?> source = const Value.absent(),
+                Value<int?> resolution = const Value.absent(),
+                Value<String?> format = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LibraryEntriesCompanion.insert(
                 id: id,
@@ -2242,6 +2378,8 @@ class $$LibraryEntriesTableTableManager
                 path: path,
                 thumbnailUrl: thumbnailUrl,
                 source: source,
+                resolution: resolution,
+                format: format,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

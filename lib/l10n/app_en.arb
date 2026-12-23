@@ -1,5 +1,8 @@
 {
   "@@locale": "en",
+  "play": "Play",
+  "appSection": "App",
+  "engine": "Download engine",
   "paste": "Paste",
   "preparing": "Preparing…",
   "download": "Download",

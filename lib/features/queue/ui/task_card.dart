@@ -2,10 +2,13 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/download.dart';
+import '../../../core/utils/format.dart';
+import '../../../core/utils/source_name.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../library/providers.dart';
 import '../providers.dart';
+import 'task_preview.dart';
 
 class TaskCard extends ConsumerWidget {
   const TaskCard({super.key, required this.task});
@@ -18,6 +21,15 @@ class TaskCard extends ConsumerWidget {
     final theme = Theme.of(context);
     final queue = ref.read(queueProvider.notifier);
     final request = task.request;
+    final done = task.status == TaskStatus.done;
+    // After a restart only the library knows the details of a finished file.
+    final file = done
+        ? ref
+              .watch(libraryProvider)
+              .value
+              ?.where((item) => item.id == task.id)
+              .firstOrNull
+        : null;
     final status = switch (task.status) {
       TaskStatus.queued => l10n.statusQueued,
       // Reading the link takes seconds before the first byte arrives.
@@ -28,19 +40,28 @@ class TaskCard extends ConsumerWidget {
       TaskStatus.done => l10n.statusDone,
       TaskStatus.failed => l10n.statusFailed,
     };
+    final facts = joinFacts([
+      sourceName(request.url),
+      formatQuality(
+        task.resolution ?? file?.resolution,
+        task.format ?? file?.format,
+      ),
+      if (file?.sizeBytes case final size?) formatSize(l10n, size),
+    ]);
+    final muted = theme.textTheme.bodySmall?.copyWith(
+      color: theme.colorScheme.onSurfaceVariant,
+    );
     Widget action(String tooltip, IconData icon, VoidCallback onPressed) =>
         IconButton(tooltip: tooltip, icon: Icon(icon), onPressed: onPressed);
     return Card.filled(
       clipBehavior: Clip.antiAlias,
       margin: const EdgeInsets.only(bottom: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          AspectRatio(
-            aspectRatio: 16 / 9,
-            child: Thumbnail(url: request.thumbnailUrl, kind: request.kind),
-          ),
-          LinearProgressIndicator(value: task.progress),
+          TaskPreview(task: task),
+          if (!done) LinearProgressIndicator(value: task.progress),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 12, 4, 4),
             child: Column(
@@ -53,7 +74,8 @@ class TaskCard extends ConsumerWidget {
                   style: theme.textTheme.titleSmall,
                 ),
                 if (request.uploader case final uploader?)
-                  Text(uploader, style: theme.textTheme.bodySmall),
+                  Text(uploader, style: muted),
+                if (facts.isNotEmpty) Text(facts, style: muted),
                 if (task.error case final error?)
                   Text(
                     error,
@@ -65,7 +87,9 @@ class TaskCard extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        '$status · ${(task.progress * 100).round()}%',
+                        done
+                            ? status
+                            : '$status · ${(task.progress * 100).round()}%',
                         style: theme.textTheme.labelMedium,
                       ),
                     ),

@@ -12,6 +12,8 @@ class LibraryItem {
     this.path,
     this.thumbnailUrl,
     this.source,
+    this.resolution,
+    this.format,
   });
 
   final String id;
@@ -26,4 +28,10 @@ class LibraryItem {
 
   /// Site name used by the filter chips.
   final String? source;
+
+  /// The smaller side of the video in pixels.
+  final int? resolution;
+
+  /// File extension, for example "mp4".
+  final String? format;
 }

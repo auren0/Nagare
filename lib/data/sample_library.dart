@@ -5,6 +5,8 @@ import '../core/models/media.dart';
 final sampleLibrary = [
   LibraryItem(
     id: 'sample-1',
+    resolution: 1080,
+    format: 'mp4',
     source: 'YouTube',
     title: 'Mountain river at dawn',
     uploader: 'Field Notes',
@@ -25,6 +27,8 @@ final sampleLibrary = [
   ),
   LibraryItem(
     id: 'sample-3',
+    resolution: 1080,
+    format: 'mp4',
     source: 'YouTube',
     title: 'How paper lanterns are made',
     uploader: 'Workshop',

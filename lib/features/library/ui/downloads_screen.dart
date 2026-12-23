@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/large_title_page.dart';
+import '../../../app/widgets/tile_group.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
 import '../../../l10n/app_localizations.dart';
@@ -50,13 +51,16 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
             ),
           )
         else
-          SliverGrid.builder(
-            gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-              maxCrossAxisExtent: maxContentWidth,
-              mainAxisExtent: VideoRow.height,
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverList.builder(
+              itemCount: shown.length,
+              itemBuilder: (context, i) => GroupItem(
+                first: i == 0,
+                last: i == shown.length - 1,
+                child: VideoRow(item: shown[i]),
+              ),
             ),
-            itemCount: shown.length,
-            itemBuilder: (context, i) => VideoRow(item: shown[i]),
           ),
       ],
     );

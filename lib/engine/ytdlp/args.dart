@@ -48,5 +48,7 @@ List<String> downloadArgs(DownloadRequest request) {
     '--print',
     'before_dl:${outputPrefix}F|'
         '%(requested_formats.:.{format_id,filesize,filesize_approx})j',
+    '--print',
+    'before_dl:${outputPrefix}M|%(width)s|%(height)s|%(ext)s',
   ];
 }

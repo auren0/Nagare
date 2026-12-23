@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/download.dart';
 import '../../core/models/library_item.dart';
+import '../../core/models/media.dart';
 import '../../core/utils/source_name.dart';
 import '../../data/library_repository.dart';
 import '../../data/queue_repository.dart';
@@ -123,6 +124,17 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
       case ProgressChanged(:final fraction):
         // Too frequent to store; the next status change saves it.
         _update(id, (t) => t.copyWith(progress: fraction), save: false);
+      case MediaFound(:final resolution, :final format):
+        // Audio is always converted, whatever the source was.
+        final audio = _task(id)?.request.kind == MediaKind.audio;
+        _update(
+          id,
+          (t) => t.copyWith(
+            resolution: audio ? null : resolution,
+            format: audio ? 'm4a' : format,
+          ),
+          save: false,
+        );
       case DownloadFailed(:final message):
         _subscriptions.remove(id);
         final retry = _isTransient(message) && !(_task(id)?.retried ?? true);
@@ -150,8 +162,9 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
       message.contains('HTTP Error 403');
 
   void _publish(String id, String path, int? sizeBytes) {
-    final request = _task(id)?.request;
-    if (request == null) return;
+    final task = _task(id);
+    if (task == null) return;
+    final request = task.request;
     unawaited(
       ref
           .read(libraryRepositoryProvider)
@@ -167,6 +180,8 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
               duration: request.duration,
               thumbnailUrl: request.thumbnailUrl,
               source: sourceName(request.url),
+              resolution: task.resolution,
+              format: task.format,
             ),
           ),
     );

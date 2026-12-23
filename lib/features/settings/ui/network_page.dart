@@ -3,10 +3,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/large_title_page.dart';
+import '../../../app/widgets/tile_group.dart';
 import '../../../engine/platform_actions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'engine_error.dart';
+import 'setting_tile.dart';
 
 class NetworkPage extends ConsumerWidget {
   const NetworkPage({super.key});
@@ -26,31 +28,29 @@ class NetworkPage extends ConsumerWidget {
       slivers: [
         SliverList.list(
           children: [
-            ListTile(
-              contentPadding: const EdgeInsets.only(left: 24, right: 12),
-              title: Text(l10n.cookies),
-              subtitle: Text(
-                cookies ? l10n.cookiesImported : l10n.cookiesMissing,
-              ),
-              trailing: actions == null
-                  ? null
-                  : Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        IconButton(
-                          tooltip: l10n.cookiesImport,
-                          icon: const Icon(FluentIcons.folder_open_24_regular),
-                          onPressed: () => change(actions.importCookies),
-                        ),
-                        IconButton(
-                          tooltip: l10n.remove,
-                          icon: const Icon(FluentIcons.delete_24_regular),
-                          onPressed: cookies
-                              ? () => change(actions.deleteCookies)
-                              : null,
-                        ),
-                      ],
-                    ),
+            TileGroup(
+              children: [
+                SettingTile(
+                  icon: FluentIcons.cookies_24_regular,
+                  title: l10n.cookies,
+                  description: cookies
+                      ? l10n.cookiesImported
+                      : l10n.cookiesMissing,
+                ),
+                if (actions != null) ...[
+                  SettingTile(
+                    icon: FluentIcons.folder_open_24_regular,
+                    title: l10n.cookiesImport,
+                    onTap: () => change(actions.importCookies),
+                  ),
+                  SettingTile(
+                    icon: FluentIcons.delete_24_regular,
+                    title: l10n.remove,
+                    enabled: cookies,
+                    onTap: () => change(actions.deleteCookies),
+                  ),
+                ],
+              ],
             ),
           ],
         ),

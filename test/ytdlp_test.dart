@@ -66,6 +66,14 @@ void main() {
       expect(fraction(parser.parse('NGR|P|h264|1|4')), 0.25);
     });
 
+    test('the chosen resolution is the smaller side', () {
+      final parser = ProgressParser('t');
+      final vertical = parser.parse('NGR|M|1080|1920|mp4').single as MediaFound;
+      expect((vertical.resolution, vertical.format), (1080, 'mp4'));
+      final unknown = parser.parse('NGR|M|NA|NA|m4a').single as MediaFound;
+      expect((unknown.resolution, unknown.format), (null, 'm4a'));
+    });
+
     test('unknown totals and other output are ignored', () {
       final parser = ProgressParser('t')..parse('NGR|F|NA');
       expect(parser.parse('[youtube] Downloading webpage'), isEmpty);

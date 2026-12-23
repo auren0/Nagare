@@ -1,0 +1,61 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../app/widgets/thumbnail.dart';
+import '../../../core/models/download.dart';
+import '../../../core/utils/format.dart';
+import '../../../l10n/app_localizations.dart';
+
+/// Picture of a download card: the duration in a corner and, once the file is
+/// there, a button that plays it.
+class TaskPreview extends StatelessWidget {
+  const TaskPreview({super.key, required this.task});
+
+  final DownloadTask task;
+
+  @override
+  Widget build(BuildContext context) {
+    final request = task.request;
+    return AspectRatio(
+      aspectRatio: 16 / 9,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          Thumbnail(url: request.thumbnailUrl, kind: request.kind),
+          if (task.status == TaskStatus.done)
+            Center(
+              child: IconButton.filled(
+                tooltip: AppLocalizations.of(context).play,
+                iconSize: 32,
+                icon: const Icon(FluentIcons.play_32_filled),
+                onPressed: () => context.push('/player/${task.id}'),
+              ),
+            ),
+          if (request.duration case final duration?)
+            Positioned(
+              right: 8,
+              bottom: 8,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.72),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 2,
+                  ),
+                  child: Text(
+                    formatDuration(duration),
+                    style: Theme.of(context).textTheme.labelMedium
+                        ?.copyWith(color: Colors.white),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}

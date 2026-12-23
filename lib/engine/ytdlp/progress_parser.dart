@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math';
 
 import '../../core/models/download.dart';
 import 'args.dart';
@@ -22,6 +23,18 @@ class ProgressParser {
     switch (parts.first) {
       case 'F':
         _sizes = _parseSizes(line.substring(outputPrefix.length + 2));
+      case 'M' when parts.length == 4:
+        // "res" as yt-dlp counts it: the smaller side. "NA" if unknown.
+        final sides = [
+          for (final side in parts.sublist(1, 3)) ?int.tryParse(side),
+        ];
+        return [
+          MediaFound(
+            taskId,
+            resolution: sides.isEmpty ? null : sides.reduce(min),
+            format: parts[3] == 'NA' ? null : parts[3],
+          ),
+        ];
       case 'PP':
         return _enter(DownloadStage.processing);
       case 'P' when parts.length == 4:

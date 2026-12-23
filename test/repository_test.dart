@@ -66,6 +66,40 @@ void main() {
     await seen;
   });
 
+  test('a library from schema 1 gets the new columns', () async {
+    final old = AppDatabase(
+      NativeDatabase.memory(
+        setup: (raw) => raw
+          ..execute(
+            'CREATE TABLE library_entries (id TEXT NOT NULL PRIMARY KEY, '
+            'title TEXT NOT NULL, kind TEXT NOT NULL, added_at INTEGER NOT '
+            'NULL, uploader TEXT, duration_ms INTEGER, size_bytes INTEGER, '
+            'path TEXT, thumbnail_url TEXT, source TEXT)',
+          )
+          ..execute(
+            "INSERT INTO library_entries (id, title, kind, added_at) "
+            "VALUES ('a', 'A', 'video', 0)",
+          )
+          ..execute('PRAGMA user_version = 1'),
+      ),
+    );
+    addTearDown(old.close);
+    final library = DriftLibraryRepository(old);
+    expect((await library.watch().first).single.resolution, isNull);
+    await library.add(
+      LibraryItem(
+        id: 'a',
+        title: 'A',
+        kind: MediaKind.video,
+        addedAt: DateTime(2026),
+        resolution: 720,
+        format: 'mkv',
+      ),
+    );
+    final item = (await library.watch().first).single;
+    expect((item.resolution, item.format), (720, 'mkv'));
+  });
+
   test('settings survive a restart', () async {
     (await SettingsStore.open(db))
       ..write('themeMode', 'dark')

@@ -42,6 +42,8 @@ class LibraryEntries extends Table {
   TextColumn get path => text().nullable()();
   TextColumn get thumbnailUrl => text().nullable()();
   TextColumn get source => text().nullable()();
+  IntColumn get resolution => integer().nullable()();
+  TextColumn get format => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -71,5 +73,15 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (m, from, to) async {
+      if (from < 2) {
+        await m.addColumn(libraryEntries, libraryEntries.resolution);
+        await m.addColumn(libraryEntries, libraryEntries.format);
+      }
+    },
+  );
 }

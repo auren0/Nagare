@@ -9,6 +9,16 @@ String formatDuration(Duration d) {
   return '${d.inHours}:${two(d.inMinutes % 60)}:$seconds';
 }
 
+/// Non-empty parts of a details line.
+String joinFacts(Iterable<String?> parts) =>
+    parts.nonNulls.where((part) => part.isNotEmpty).join(' · ');
+
+/// "1080p MP4"; either part may be unknown.
+String formatQuality(int? resolution, String? format) => [
+  if (resolution != null) '${resolution}p',
+  if (format != null) format.toUpperCase(),
+].join(' ');
+
 String formatSize(AppLocalizations l10n, int bytes) {
   const mb = 1024 * 1024;
   const gb = 1024 * mb;

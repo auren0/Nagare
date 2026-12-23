@@ -34,7 +34,7 @@ class FilterBar extends StatelessWidget {
         );
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+      padding: const EdgeInsets.fromLTRB(16, 4, 8, 8),
       child: Row(
         children: [
           for (final (value, label) in [

@@ -54,6 +54,14 @@ class FakeDownloadEngine implements DownloadEngine {
     controller = StreamController<DownloadEvent>(
       onListen: () {
         controller.add(StageChanged(id, DownloadStage.downloading));
+        final video = request.kind == MediaKind.video;
+        controller.add(
+          MediaFound(
+            id,
+            resolution: video ? request.maxHeight ?? 1080 : null,
+            format: video ? 'mp4' : 'm4a',
+          ),
+        );
         timer = Timer.periodic(tick, (_) {
           final step = (_progress[id] ?? 0) + 1;
           _progress[id] = step;

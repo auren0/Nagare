@@ -78,7 +78,12 @@ void main() {
     await openSheet(tester, 'https://example.com/v');
     await tapAndSettle(tester, find.text('Start download'));
     await finish(tester);
-    expect(find.text('Done · 100%'), findsOneWidget);
+    expect(find.text('Done'), findsOneWidget);
+    expect(find.text('example.com · 1080p MP4 · 48 MB'), findsOneWidget);
+    expect(find.text('4:12'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Play'));
+    expect(find.text('The player is not ready yet'), findsOneWidget);
+    await tapAndSettle(tester, find.byType(BackButton));
     await tapAndSettle(tester, find.byTooltip('Downloads'));
     expect(find.text('Sample video'), findsOneWidget);
     expect(find.widgetWithText(FilterChip, 'example.com'), findsOneWidget);

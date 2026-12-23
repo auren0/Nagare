@@ -10,6 +10,15 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get play => 'Abspielen';
+
+  @override
+  String get appSection => 'App';
+
+  @override
+  String get engine => 'Download-Engine';
+
+  @override
   String get paste => 'Einfügen';
 
   @override

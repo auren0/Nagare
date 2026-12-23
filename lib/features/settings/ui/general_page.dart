@@ -1,11 +1,14 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/large_title_page.dart';
+import '../../../app/widgets/tile_group.dart';
 import '../../../engine/engine_provider.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'engine_error.dart';
+import 'setting_tile.dart';
 
 class GeneralPage extends ConsumerStatefulWidget {
   const GeneralPage({super.key});
@@ -33,16 +36,26 @@ class _GeneralPageState extends ConsumerState<GeneralPage> {
       slivers: [
         SliverList.list(
           children: [
-            ListTile(
-              contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-              title: Text(l10n.engineVersion),
-              subtitle: Text(ref.watch(engineVersionProvider).value ?? '…'),
-              trailing: FilledButton.tonal(
-                onPressed: _updating ? null : _update,
-                child: Text(l10n.updateEngine),
-              ),
+            TileGroup(
+              label: l10n.engine,
+              children: [
+                SettingTile(
+                  icon: FluentIcons.wrench_24_regular,
+                  title: l10n.engineVersion,
+                  trailing: Text(
+                    ref.watch(engineVersionProvider).value ?? '…',
+                    style: Theme.of(context).textTheme.labelLarge,
+                  ),
+                ),
+                SettingTile(
+                  icon: FluentIcons.arrow_sync_24_regular,
+                  title: l10n.updateEngine,
+                  enabled: !_updating,
+                  onTap: _update,
+                ),
+                if (_updating) const LinearProgressIndicator(),
+              ],
             ),
-            if (_updating) const LinearProgressIndicator(),
           ],
         ),
       ],

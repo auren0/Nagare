@@ -49,6 +49,17 @@ class ProgressChanged extends DownloadEvent {
   final double fraction;
 }
 
+/// What yt-dlp chose to download.
+class MediaFound extends DownloadEvent {
+  const MediaFound(super.taskId, {this.resolution, this.format});
+
+  /// The smaller side of the video in pixels.
+  final int? resolution;
+
+  /// File extension, for example "mp4".
+  final String? format;
+}
+
 class DownloadCompleted extends DownloadEvent {
   const DownloadCompleted(super.taskId, {required this.path, this.sizeBytes});
 
@@ -72,6 +83,8 @@ class DownloadTask {
     this.error,
     this.path,
     this.retried = false,
+    this.resolution,
+    this.format,
   });
 
   final DownloadRequest request;
@@ -84,6 +97,10 @@ class DownloadTask {
 
   /// The one automatic retry has been used. Not persisted.
   final bool retried;
+
+  /// See [MediaFound]. Kept with the finished file, not with the queue.
+  final int? resolution;
+  final String? format;
 
   String get id => request.id;
 
@@ -98,6 +115,8 @@ class DownloadTask {
     String? error,
     String? path,
     bool? retried,
+    int? resolution,
+    String? format,
   }) => DownloadTask(
     request: request,
     status: status ?? this.status,
@@ -105,5 +124,7 @@ class DownloadTask {
     error: error,
     path: path ?? this.path,
     retried: retried ?? this.retried,
+    resolution: resolution ?? this.resolution,
+    format: format ?? this.format,
   );
 }

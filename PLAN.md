@@ -18,7 +18,7 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] D. Windows and installer (2026-12-23: toast seen; installed, downloaded a YouTube video, uninstalled)
 - [x] E. Polish and windows (2026-12-23: Windows window limits and icon checked; toast icon and the new
   Android icons and colors not yet seen on screen)
-- [ ] F. List and settings look
+- [x] F. List and settings look (2026-12-23: checked on Windows with a real download; not yet on the phone)
 - [ ] G. Player and sources
 - [ ] H. More sources
 - [ ] I. Player extras
@@ -165,6 +165,12 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   (`accent_color.dart`); re-read when the app resumes. The switch is still off by default.
 - Pages and lists are a centered column of at most 720.
 
+## Lists and cards (part F)
+
+- `app/widgets/tile_group.dart`: the grouped tiles of settings and Downloads (outer corners 20, inner 6).
+- Resolution and format come from yt-dlp before the download (`NGR|M|width|height|ext`); they are kept with
+  the library entry (drift schema 2), so files downloaded earlier show none. Audio is shown as M4A.
+
 ## Open items
 
 - Subtitles are not offered on Android yet (`parseProbe` returns none).
@@ -212,7 +218,7 @@ package such as `simple_icons`, each in the service's brand color). Never
 - Dynamic color from the system (Android 12+ wallpaper, Windows accent), app palette as fallback.
 - Replace every non-Fluent icon.
 
-**F. List and settings look.**
+**F. List and settings look.** Done (`design_ref/list_style.png` was not there; built from this text).
 - Downloads list: full-width items in a rounded group container with tight gaps, label plus supporting text,
   value on the right (the user's reference screenshot). Prettier tiles.
 - Settings: the same grouped rounded tiles, section headers, icons.

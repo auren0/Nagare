@@ -1,5 +1,8 @@
 {
   "@@locale": "de",
+  "play": "Abspielen",
+  "appSection": "App",
+  "engine": "Download-Engine",
   "paste": "Einfügen",
   "preparing": "Wird vorbereitet…",
   "download": "Herunterladen",

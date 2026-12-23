@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/media.dart';
+import '../../engine/download_engine.dart';
 import '../../engine/engine_provider.dart';
+import '../settings/providers.dart';
 
 bool isWebLink(String text) {
   final uri = Uri.tryParse(text);
@@ -41,9 +43,23 @@ class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
 
   Future<void> probe(String url) async {
     state = const AsyncLoading();
-    final result = await AsyncValue.guard<ProbeResult?>(
-      () => ref.read(downloadEngineProvider).probe(url),
-    );
+    final engine = ref.read(downloadEngineProvider);
+    final images = ref.read(imagesProvider)
+        ? ref.read(imageEngineProvider)
+        : null;
+    final result = await AsyncValue.guard<ProbeResult?>(() async {
+      try {
+        return await engine.probe(url);
+      } on EngineException catch (e) {
+        if (images == null) rethrow;
+        // yt-dlp found no video; there may be pictures.
+        try {
+          return await images.probeImages(url);
+        } on EngineException {
+          throw e;
+        }
+      }
+    });
     if (ref.mounted) state = result;
   }
 }

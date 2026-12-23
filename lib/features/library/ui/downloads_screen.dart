@@ -28,9 +28,11 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     final sources = {for (final item in items) ?item.source}.toList();
     // A site whose last file is gone has no chip to switch its filter off.
     final source = sources.contains(_source) ? _source : null;
+    final images = items.any((item) => item.kind == MediaKind.image);
+    final kind = _kind == MediaKind.image && !images ? null : _kind;
     final shown = [
       for (final LibraryItem item in items)
-        if ((_kind == null || item.kind == _kind) &&
+        if ((kind == null || item.kind == kind) &&
             (source == null || item.source == source))
           item,
     ];
@@ -40,9 +42,10 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
         if (items.isNotEmpty)
           SliverToBoxAdapter(
             child: FilterBar(
-              kind: _kind,
+              kind: kind,
               source: source,
               sources: sources,
+              images: images,
               onKind: (kind) => setState(() => _kind = kind),
               onSource: (source) => setState(() => _source = source),
             ),

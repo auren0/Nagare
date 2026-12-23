@@ -15,6 +15,7 @@ class ConfigureStep extends StatelessWidget {
   const ConfigureStep({
     super.key,
     this.source,
+    this.imagesHint = false,
     required this.kind,
     required this.custom,
     required this.height,
@@ -27,6 +28,9 @@ class ConfigureStep extends StatelessWidget {
 
   /// Site of the link, shown with its logo.
   final String? source;
+
+  /// A failed link may hold pictures, which are switched off.
+  final bool imagesHint;
   final MediaKind kind;
   final bool custom;
   final int? height;
@@ -113,6 +117,7 @@ class ConfigureStep extends StatelessWidget {
             [
               l10n.probeFailed,
               if (probe.error case EngineException(:final message)) message,
+              if (imagesHint) l10n.imagesHint,
             ].join('\n'),
             style: TextStyle(color: theme.colorScheme.error),
           ),

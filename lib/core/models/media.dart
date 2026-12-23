@@ -1,4 +1,11 @@
-enum MediaKind { video, audio }
+enum MediaKind { video, audio, image }
+
+/// The picture formats the built-in viewer shows.
+const imageExtensions = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
+
+String extensionOf(String path) => path.split('.').last.toLowerCase();
+
+bool isImagePath(String path) => imageExtensions.contains(extensionOf(path));
 
 class SubtitleTrack {
   const SubtitleTrack({
@@ -38,6 +45,21 @@ class MediaInfo extends ProbeResult {
   /// Available video heights, best first.
   final List<int> heights;
   final List<SubtitleTrack> subtitles;
+}
+
+/// Pictures behind a link: one, or a few such as a carousel.
+class ImageSet extends ProbeResult {
+  const ImageSet({
+    required super.url,
+    required super.title,
+    required this.count,
+    this.uploader,
+    this.thumbnailUrl,
+  });
+
+  final int count;
+  final String? uploader;
+  final String? thumbnailUrl;
 }
 
 class PlaylistInfo extends ProbeResult {

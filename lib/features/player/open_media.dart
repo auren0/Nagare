@@ -7,7 +7,8 @@ import '../../engine/download_engine.dart';
 import '../../engine/platform_actions.dart';
 import '../settings/providers.dart';
 
-/// Plays a finished download in the player chosen in the settings.
+/// Plays a finished download in the player chosen in the settings; pictures
+/// open in the built-in viewer.
 void openMedia(
   BuildContext context,
   WidgetRef ref, {
@@ -16,7 +17,9 @@ void openMedia(
   required String? path,
 }) {
   final actions = ref.read(platformActionsProvider);
-  if (path != null &&
+  if (kind == MediaKind.image || (path != null && isImagePath(path))) {
+    context.push('/image/$id');
+  } else if (path != null &&
       actions != null &&
       ref.read(externalPlayerProvider).contains(kind)) {
     openExternally(context, actions, path);

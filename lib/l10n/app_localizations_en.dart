@@ -10,6 +10,39 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get images => 'Images';
+
+  @override
+  String get imagesAndGifs => 'Images and GIFs';
+
+  @override
+  String get imagesSwitch => 'Download pictures';
+
+  @override
+  String get imagesDescription =>
+      'Pinterest and other picture links. Downloads gallery-dl (22 MB).';
+
+  @override
+  String get updateGalleryDl => 'Update gallery-dl';
+
+  @override
+  String get imagesHint =>
+      'For pictures, turn on \"Images and GIFs\" in Settings > General.';
+
+  @override
+  String get galleryCredit =>
+      'Downloads pictures. By Mike Fährmann, run as a separate program.';
+
+  @override
+  String get viewImage => 'View';
+
+  @override
+  String get previous => 'Previous';
+
+  @override
+  String get next => 'Next';
+
+  @override
   String get play => 'Play';
 
   @override

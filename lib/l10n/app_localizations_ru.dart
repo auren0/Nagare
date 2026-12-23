@@ -10,6 +10,39 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get images => 'Картинки';
+
+  @override
+  String get imagesAndGifs => 'Картинки и GIF';
+
+  @override
+  String get imagesSwitch => 'Скачивать картинки';
+
+  @override
+  String get imagesDescription =>
+      'Pinterest и другие ссылки на картинки. Скачает gallery-dl (22 МБ).';
+
+  @override
+  String get updateGalleryDl => 'Обновить gallery-dl';
+
+  @override
+  String get imagesHint =>
+      'Чтобы скачать картинку, включите «Картинки и GIF»: Настройки > Общие.';
+
+  @override
+  String get galleryCredit =>
+      'Скачивает картинки. Автор Mike Fährmann, запускается отдельной программой.';
+
+  @override
+  String get viewImage => 'Посмотреть';
+
+  @override
+  String get previous => 'Назад';
+
+  @override
+  String get next => 'Далее';
+
+  @override
   String get play => 'Воспроизвести';
 
   @override

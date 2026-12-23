@@ -12,6 +12,7 @@ class FilterBar extends StatelessWidget {
     required this.kind,
     required this.source,
     required this.sources,
+    this.images = false,
     required this.onKind,
     required this.onSource,
   });
@@ -19,6 +20,9 @@ class FilterBar extends StatelessWidget {
   final MediaKind? kind;
   final String? source;
   final List<String> sources;
+
+  /// The library has pictures, so they get a chip.
+  final bool images;
   final ValueChanged<MediaKind?> onKind;
   final ValueChanged<String?> onSource;
 
@@ -49,6 +53,8 @@ class FilterBar extends StatelessWidget {
           for (final (value, label, icon) in [
             (MediaKind.audio, l10n.audio, FluentIcons.music_note_2_20_regular),
             (MediaKind.video, l10n.video, FluentIcons.video_20_regular),
+            if (images)
+              (MediaKind.image, l10n.images, FluentIcons.image_20_regular),
           ])
             chip(
               label,

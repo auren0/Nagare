@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/setup_banner.dart';
 import '../../../core/models/media.dart';
 import '../../../core/utils/source_name.dart';
+import '../../../engine/engine_provider.dart';
 import '../../settings/providers.dart';
 import '../enqueue.dart';
 import '../providers.dart';
@@ -44,7 +45,8 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
     if (!mounted) return;
     final result = ref.read(probeProvider).value;
     if (result == null) return;
-    if (_custom || result is PlaylistInfo) {
+    // Pictures have nothing to choose.
+    if ((_custom && result is! ImageSet) || result is PlaylistInfo) {
       setState(() => _review = result);
       return;
     }
@@ -77,6 +79,10 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
             const SetupBanner(),
             ConfigureStep(
               source: sourceName(widget.url),
+              imagesHint:
+                  ref.watch(imageEngineProvider) != null &&
+                  !ref.watch(imagesProvider) &&
+                  '${probe.error}'.contains('No video'),
               kind: _kind,
               custom: _custom,
               height: _height,

@@ -15,6 +15,8 @@ On first run the app downloads yt-dlp, ffmpeg and deno from their official relea
 
 The interface follows [Seal](https://github.com/JunkFood02/Seal) by JunkFood02 (GPL-3.0).
 Seal's code and assets are not copied. Font: Manrope (OFL). Icons: Fluent UI System Icons (MIT).
+Pictures and GIFs (Windows, off by default): [gallery-dl](https://codeberg.org/mikf/gallery-dl) by Mike
+Fährmann (GPL-2.0), downloaded when switched on and run as a separate program.
 
 ## License
 

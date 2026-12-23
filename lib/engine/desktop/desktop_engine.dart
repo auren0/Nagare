@@ -10,6 +10,7 @@ import '../ytdlp/args.dart';
 import '../ytdlp/probe_parser.dart';
 import '../ytdlp/progress_parser.dart';
 import 'cookie_store.dart';
+import 'gallery_dl.dart';
 import 'process.dart';
 import 'publish.dart';
 import 'toolchain.dart';
@@ -31,6 +32,7 @@ class DesktopDownloadEngine implements DownloadEngine {
     required this.data,
     required this.downloads,
     required this.cookies,
+    this.images,
     this.start = Process.start,
     this.kill = killTree,
   });
@@ -43,6 +45,9 @@ class DesktopDownloadEngine implements DownloadEngine {
   /// Where finished files go.
   final Directory downloads;
   final CookieStore cookies;
+
+  /// Runs the downloads of pictures.
+  GalleryDl? images;
   final ProcessStarter start;
   final Future<void> Function(Process) kill;
 
@@ -155,6 +160,9 @@ class DesktopDownloadEngine implements DownloadEngine {
 
   @override
   Stream<DownloadEvent> download(DownloadRequest request) {
+    if (images case final images? when request.kind == MediaKind.image) {
+      return images.download(request);
+    }
     final controller = StreamController<DownloadEvent>();
     final task = _Task(controller);
     _tasks[request.id] = task;
@@ -229,6 +237,7 @@ class DesktopDownloadEngine implements DownloadEngine {
 
   @override
   Future<void> cancel(String taskId) async {
+    await images?.cancel(taskId);
     final task = _tasks.remove(taskId);
     if (task == null) return;
     // Closing a single-subscription stream completes only after it is consumed.
@@ -239,6 +248,7 @@ class DesktopDownloadEngine implements DownloadEngine {
   /// Ends every child process before the app exits.
   Future<void> shutdown() async {
     await Future.wait([
+      ?images?.shutdown(),
       for (final id in _tasks.keys.toList()) cancel(id),
       for (final process in _probes.toList()) kill(process),
     ]);

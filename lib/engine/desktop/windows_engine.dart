@@ -8,6 +8,7 @@ import 'cookie_store.dart';
 import 'desktop_actions.dart';
 import 'desktop_engine.dart';
 import 'fetcher.dart';
+import 'gallery_dl.dart';
 import 'toolchain.dart';
 
 /// The desktop engine in its real folders. Tools, partial files and cookies go
@@ -16,14 +17,22 @@ Future<(DesktopDownloadEngine, DesktopActions)> createWindowsEngine() async {
   final data = await getApplicationCacheDirectory();
   final downloads = await getDownloadsDirectory();
   final cookies = CookieStore(data);
+  final bin = Directory('${data.path}\\bin');
+  final target = Directory('${downloads?.path ?? data.path}\\Nagare');
+  final fetcher = HttpFetcher();
   final engine = DesktopDownloadEngine(
-    toolchain: Toolchain(
-      Directory('${data.path}\\bin'),
-      fetcher: HttpFetcher(),
-    ),
+    toolchain: Toolchain(bin, fetcher: fetcher),
     data: data,
-    downloads: Directory('${downloads?.path ?? data.path}\\Nagare'),
+    downloads: target,
     cookies: cookies,
+  );
+  engine.images = GalleryDl(
+    bin: bin,
+    data: data,
+    downloads: target,
+    cookies: cookies,
+    fetcher: fetcher,
+    report: (setup) => engine.setup.value = setup,
   );
   // yt-dlp would go on downloading after the window is closed.
   AppLifecycleListener(

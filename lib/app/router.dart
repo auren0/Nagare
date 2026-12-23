@@ -10,6 +10,7 @@ import '../features/settings/ui/format_page.dart';
 import '../features/settings/ui/general_page.dart';
 import '../features/settings/ui/network_page.dart';
 import '../features/settings/ui/settings_screen.dart';
+import '../features/viewer/ui/image_screen.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
@@ -40,6 +41,11 @@ final routerProvider = Provider<GoRouter>((ref) {
             path: 'player/:id',
             builder: (_, state) =>
                 PlayerScreen(itemId: state.pathParameters['id']!),
+          ),
+          GoRoute(
+            path: 'image/:id',
+            builder: (_, state) =>
+                ImageScreen(itemId: state.pathParameters['id']!),
           ),
         ],
       ),

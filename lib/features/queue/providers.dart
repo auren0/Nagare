@@ -145,13 +145,22 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
               : t.copyWith(status: TaskStatus.failed, error: message),
         );
         _pump();
-      case DownloadCompleted(:final path, :final sizeBytes):
+      case DownloadCompleted(:final path, :final sizeBytes, :final more):
         _subscriptions.remove(id);
         // Into the library first: a done task always has its file there.
+        // Last file first, so the newest-first library lists them in order.
+        for (var i = more.length - 1; i >= 0; i--) {
+          _publish(id, more[i].path, more[i].sizeBytes, number: i + 2);
+        }
         _publish(id, path, sizeBytes);
         _update(
           id,
-          (t) => t.copyWith(status: TaskStatus.done, progress: 1, path: path),
+          (t) => t.copyWith(
+            status: TaskStatus.done,
+            progress: 1,
+            path: path,
+            format: isImagePath(path) ? extensionOf(path) : null,
+          ),
         );
         _pump();
     }
@@ -161,27 +170,35 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
   static bool _isTransient(String message) =>
       message.contains('HTTP Error 403');
 
-  void _publish(String id, String path, int? sizeBytes) {
+  /// [number] counts the further files of one task.
+  void _publish(String id, String path, int? sizeBytes, {int? number}) {
     final task = _task(id);
     if (task == null) return;
     final request = task.request;
+    // A GIF can also come from yt-dlp, so the file decides.
+    final image = isImagePath(path);
     unawaited(
       ref
           .read(libraryRepositoryProvider)
           .add(
             LibraryItem(
-              id: id,
-              title: request.title,
-              kind: request.kind,
-              addedAt: DateTime.now(),
+              id: number == null ? id : '$id.$number',
+              title: number == null
+                  ? request.title
+                  : '${request.title} ($number)',
+              kind: image ? MediaKind.image : request.kind,
+              // The database keeps whole seconds and sorts by them.
+              addedAt: DateTime.now().subtract(
+                Duration(seconds: (number ?? 1) - 1),
+              ),
               sizeBytes: sizeBytes,
               path: path,
               uploader: request.uploader,
               duration: request.duration,
               thumbnailUrl: request.thumbnailUrl,
               source: sourceName(request.url),
-              resolution: task.resolution,
-              format: task.format,
+              resolution: image ? null : task.resolution,
+              format: image ? extensionOf(path) : task.format,
             ),
           ),
     );

@@ -57,6 +57,7 @@ Future<void> main() async {
     overrides: [
       downloadEngineProvider.overrideWithValue(engine),
       engineSetupProvider.overrideWithValue(windows?.setup),
+      imageEngineProvider.overrideWithValue(windows?.images),
       platformActionsProvider.overrideWithValue(android ?? windowsActions),
       settingsStoreProvider.overrideWithValue(settings),
       queueRepositoryProvider.overrideWithValue(queue),

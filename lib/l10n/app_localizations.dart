@@ -97,6 +97,66 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @images.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get images;
+
+  /// No description provided for @imagesAndGifs.
+  ///
+  /// In en, this message translates to:
+  /// **'Images and GIFs'**
+  String get imagesAndGifs;
+
+  /// No description provided for @imagesSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Download pictures'**
+  String get imagesSwitch;
+
+  /// No description provided for @imagesDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinterest and other picture links. Downloads gallery-dl (22 MB).'**
+  String get imagesDescription;
+
+  /// No description provided for @updateGalleryDl.
+  ///
+  /// In en, this message translates to:
+  /// **'Update gallery-dl'**
+  String get updateGalleryDl;
+
+  /// No description provided for @imagesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'For pictures, turn on \"Images and GIFs\" in Settings > General.'**
+  String get imagesHint;
+
+  /// No description provided for @galleryCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloads pictures. By Mike Fährmann, run as a separate program.'**
+  String get galleryCredit;
+
+  /// No description provided for @viewImage.
+  ///
+  /// In en, this message translates to:
+  /// **'View'**
+  String get viewImage;
+
+  /// No description provided for @previous.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous'**
+  String get previous;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
   /// No description provided for @play.
   ///
   /// In en, this message translates to:

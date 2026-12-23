@@ -10,6 +10,7 @@ import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
 import 'choice_tile.dart';
 import 'engine_error.dart';
+import 'images_group.dart';
 import 'setting_tile.dart';
 
 class GeneralPage extends ConsumerStatefulWidget {
@@ -62,6 +63,7 @@ class _GeneralPageState extends ConsumerState<GeneralPage> {
                     ),
                 ],
               ),
+            const ImagesGroup(),
             TileGroup(
               label: l10n.engine,
               children: [

@@ -5,7 +5,8 @@ import '../../core/models/media.dart';
 import '../download_engine.dart';
 
 /// In-memory engine with made-up data, for UI work and tests.
-/// A link containing "list" is a playlist, one containing "fail" fails.
+/// A link containing "list" is a playlist, one containing "fail" fails and one
+/// containing "picture" has no video. A picture download gives two files.
 class FakeDownloadEngine implements DownloadEngine {
   FakeDownloadEngine({this.tick = const Duration(milliseconds: 250)});
 
@@ -22,6 +23,9 @@ class FakeDownloadEngine implements DownloadEngine {
   Future<ProbeResult> probe(String url) async {
     await Future<void>.delayed(tick);
     if (url.contains('fail')) throw const EngineException('Fake failure');
+    if (url.contains('picture')) {
+      throw const EngineException('No video formats found!');
+    }
     if (url.contains('list')) {
       return PlaylistInfo(
         url: url,
@@ -55,13 +59,16 @@ class FakeDownloadEngine implements DownloadEngine {
       onListen: () {
         controller.add(StageChanged(id, DownloadStage.downloading));
         final video = request.kind == MediaKind.video;
-        controller.add(
-          MediaFound(
-            id,
-            resolution: video ? request.maxHeight ?? 1080 : null,
-            format: video ? 'mp4' : 'm4a',
-          ),
-        );
+        final image = request.kind == MediaKind.image;
+        if (!image) {
+          controller.add(
+            MediaFound(
+              id,
+              resolution: video ? request.maxHeight ?? 1080 : null,
+              format: video ? 'mp4' : 'm4a',
+            ),
+          );
+        }
         timer = Timer.periodic(tick, (_) {
           final step = (_progress[id] ?? 0) + 1;
           _progress[id] = step;
@@ -74,8 +81,9 @@ class FakeDownloadEngine implements DownloadEngine {
             ..add(
               DownloadCompleted(
                 id,
-                path: 'fake/$id',
+                path: image ? 'fake/$id.jpg' : 'fake/$id',
                 sizeBytes: 48 * 1024 * 1024,
+                more: [if (image) (path: 'fake/$id-2.gif', sizeBytes: 1024)],
               ),
             )
             ..close();

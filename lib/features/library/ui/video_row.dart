@@ -36,7 +36,11 @@ class VideoRow extends ConsumerWidget {
         child: SizedBox(
           width: 80,
           height: 52,
-          child: Thumbnail(url: item.thumbnailUrl, kind: item.kind),
+          child: Thumbnail(
+            url: item.thumbnailUrl,
+            kind: item.kind,
+            path: item.path,
+          ),
         ),
       ),
       title: Text(

@@ -34,6 +34,8 @@ List<String> downloadArgs(DownloadRequest request) {
         '--audio-format',
         'm4a',
       ],
+      // gallery-dl takes these.
+      MediaKind.image => const [],
     },
     '--newline',
     '--progress',

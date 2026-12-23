@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/download.dart';
+import '../../../core/models/media.dart';
 import '../../../core/utils/format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../player/open_media.dart';
@@ -18,18 +19,26 @@ class TaskPreview extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final request = task.request;
+    final path = task.path;
+    final image =
+        request.kind == MediaKind.image || (path != null && isImagePath(path));
+    final l10n = AppLocalizations.of(context);
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Thumbnail(url: request.thumbnailUrl, kind: request.kind),
+          Thumbnail(url: request.thumbnailUrl, kind: request.kind, path: path),
           if (task.status == TaskStatus.done)
             Center(
               child: IconButton.filled(
-                tooltip: AppLocalizations.of(context).play,
+                tooltip: image ? l10n.viewImage : l10n.play,
                 iconSize: 32,
-                icon: const Icon(FluentIcons.play_32_filled),
+                icon: Icon(
+                  image
+                      ? FluentIcons.eye_32_filled
+                      : FluentIcons.play_32_filled,
+                ),
                 onPressed: () => openMedia(
                   context,
                   ref,

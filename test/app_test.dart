@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nagare/app/app.dart';
 import 'package:nagare/app/widgets/source_logo.dart';
+import 'package:nagare/core/models/media.dart';
+import 'package:nagare/engine/image_engine.dart';
 import 'package:nagare/core/utils/source_name.dart';
 import 'package:nagare/data/library_repository.dart';
 import 'package:nagare/data/sample_library.dart';
@@ -14,10 +16,26 @@ import 'fake_player.dart';
 
 const tick = Duration(milliseconds: 10);
 
+class FakeImageEngine implements ImageEngine {
+  @override
+  bool installed = false;
+
+  @override
+  Future<void> install() async => installed = true;
+
+  @override
+  Future<void> update() async {}
+
+  @override
+  Future<ImageSet> probeImages(String url) async =>
+      ImageSet(url: url, title: 'Cat', count: 2);
+}
+
 Future<void> pumpApp(
   WidgetTester tester, {
   Size size = const Size(400, 800),
   bool empty = false,
+  ImageEngine? images,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -26,6 +44,7 @@ Future<void> pumpApp(
     ProviderScope(
       overrides: [
         mediaPlayerProvider.overrideWithValue(FakeMediaPlayer()),
+        imageEngineProvider.overrideWithValue(images),
         downloadEngineProvider.overrideWithValue(
           FakeDownloadEngine(tick: tick),
         ),
@@ -83,6 +102,36 @@ void main() {
       'Rutube',
       'Streamable',
     });
+  });
+
+  testWidgets('pictures are off until switched on, then open in the viewer', (
+    tester,
+  ) async {
+    await pumpApp(tester, empty: true, images: FakeImageEngine());
+    await openSheet(tester, 'https://example.com/picture');
+    await tapAndSettle(tester, find.text('Start download'));
+    await tester.pump(tick);
+    await tester.pumpAndSettle();
+    expect(find.textContaining('For pictures, turn on'), findsOneWidget);
+    await tapAndSettle(tester, find.text('Cancel'));
+
+    await tapAndSettle(tester, find.byTooltip('Settings'));
+    await tapAndSettle(tester, find.text('General'));
+    await tapAndSettle(tester, find.text('Download pictures'));
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.byType(BackButton));
+
+    await openSheet(tester, 'https://example.com/picture');
+    await tapAndSettle(tester, find.text('Start download'));
+    await finish(tester);
+    await tapAndSettle(tester, find.byTooltip('View'));
+    expect(find.text('1 / 2'), findsOneWidget);
+    await tapAndSettle(tester, find.byTooltip('Next'));
+    expect(find.text('Cat (2)'), findsOneWidget);
+    await tapAndSettle(tester, find.byType(BackButton));
+    await tapAndSettle(tester, find.byTooltip('Downloads'));
+    await tapAndSettle(tester, find.widgetWithText(FilterChip, 'Images'));
+    expect(find.text('Cat (2)'), findsOneWidget);
   });
 
   testWidgets('the link field shows the logo of the site', (tester) async {

@@ -60,6 +60,23 @@ final preferredHeightProvider = NotifierProvider<PreferredHeightNotifier, int?>(
   PreferredHeightNotifier.new,
 );
 
+/// Picture links through gallery-dl, off until the user turns it on.
+class ImagesNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsStoreProvider).read('images') == 'true';
+
+  /// Turning it on downloads the program first; if that fails it stays off.
+  Future<void> set(bool value) async {
+    if (value) await ref.read(imageEngineProvider)?.install();
+    ref.read(settingsStoreProvider).write('images', '$value');
+    state = value;
+  }
+}
+
+final imagesProvider = NotifierProvider<ImagesNotifier, bool>(
+  ImagesNotifier.new,
+);
+
 /// The kinds of files that open in another app instead of the built-in player.
 class ExternalPlayerNotifier extends Notifier<Set<MediaKind>> {
   @override

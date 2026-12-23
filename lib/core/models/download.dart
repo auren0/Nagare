@@ -61,10 +61,18 @@ class MediaFound extends DownloadEvent {
 }
 
 class DownloadCompleted extends DownloadEvent {
-  const DownloadCompleted(super.taskId, {required this.path, this.sizeBytes});
+  const DownloadCompleted(
+    super.taskId, {
+    required this.path,
+    this.sizeBytes,
+    this.more = const [],
+  });
 
   final String path;
   final int? sizeBytes;
+
+  /// The other files of a link with several pictures.
+  final List<({String path, int sizeBytes})> more;
 }
 
 class DownloadFailed extends DownloadEvent {

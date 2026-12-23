@@ -28,6 +28,16 @@ void enqueue(
         subtitles: video ? subtitles : const [],
       ),
     ],
+    ImageSet(:final uploader, :final thumbnailUrl) => [
+      DownloadRequest(
+        id: '$stamp-0',
+        url: result.url,
+        title: result.title,
+        uploader: uploader,
+        thumbnailUrl: thumbnailUrl,
+        kind: MediaKind.image,
+      ),
+    ],
     PlaylistInfo(:final entries) => [
       for (final (i, entry) in entries.indexed)
         DownloadRequest(

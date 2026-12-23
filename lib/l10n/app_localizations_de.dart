@@ -10,6 +10,39 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get images => 'Bilder';
+
+  @override
+  String get imagesAndGifs => 'Bilder und GIFs';
+
+  @override
+  String get imagesSwitch => 'Bilder herunterladen';
+
+  @override
+  String get imagesDescription =>
+      'Pinterest und andere Bildlinks. Lädt gallery-dl herunter (22 MB).';
+
+  @override
+  String get updateGalleryDl => 'gallery-dl aktualisieren';
+
+  @override
+  String get imagesHint =>
+      'Für Bilder unter Einstellungen > Allgemein „Bilder und GIFs“ einschalten.';
+
+  @override
+  String get galleryCredit =>
+      'Lädt Bilder herunter. Von Mike Fährmann, läuft als eigenes Programm.';
+
+  @override
+  String get viewImage => 'Ansehen';
+
+  @override
+  String get previous => 'Zurück';
+
+  @override
+  String get next => 'Weiter';
+
+  @override
   String get play => 'Abspielen';
 
   @override

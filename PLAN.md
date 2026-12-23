@@ -21,8 +21,10 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] F. List and settings look (2026-12-23: checked on Windows with a real download; not yet on the phone)
 - [x] G. Player (2026-12-23: video, audio, sidecar subtitles, resume, keys, external player checked on
   Windows; Android only built (debug APK), player not yet tried on the phone)
-- [ ] H. More sources (2026-12-23: source detection, logos, filter chips done; waiting for the user's decision
-  on images/GIFs via gallery-dl; not yet checked on the phone)
+- [x] H. More sources (2026-12-23: sources, logos, chips; images and GIFs on Windows through gallery-dl, real
+  Pinterest pins downloaded by a test through the engines; new UI not yet looked at in the running app, part H
+  not checked on the phone)
+- [ ] H2. Android gallery-dl (after H, verified on a real phone)
 - [ ] I. Player extras
 - [ ] J. Playlists, subtitles, library tools
 - [ ] K. Settings, l10n, errors, release
@@ -193,9 +195,16 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   `onSurface`. Rutube and Streamable have no logo there and get a globe.
 - Real links through the Windows engine, no cookies (2026-12-23): YouTube, TikTok, Instagram and a Pinterest
   video pin all downloaded. Android not tried (no phone).
-- gallery-dl (images, GIFs), checked 2026-12-23, not built: releases on codeberg.org/mikf/gallery-dl;
-  1.32.23 `gallery-dl.exe` 22 MB with `SHA256SUMS`; wheel 0.9 MB plus requests and its dependencies, about
-  0.5 MB; GPL-2.0-only, so run it only as a separate process.
+- gallery-dl (images, GIFs; GPL-2.0-only, so only ever a separate process): Windows only for now, setting
+  `images`, off by default. `engine/image_engine.dart`, `engine/desktop/gallery_dl.dart`: the newest release
+  from the codeberg.org/mikf/gallery-dl API, `gallery-dl.exe` 22 MB, checked against its `SHA256SUMS`.
+- It is tried only when yt-dlp cannot read a link (image pins: "No video formats found"). At most 50 files per
+  link, one library item each. Some GIF pins yt-dlp downloads itself; any picture file becomes
+  `MediaKind.image` by its extension and opens in `features/viewer/`.
+- Real pins (2026-12-23, no cookies): a JPG pin, two GIF pins (one through each tool) and a 3-picture pin.
+  Pinterest search results give obfuscated `e1_…` pin ids that neither tool can open.
+- Android (H2): the wheel (0.9 MB) plus requests and its dependencies (about 0.5 MB) run by the Python of
+  youtubedl-android, outside the wrapper; unverified.
 
 ## Open items
 
@@ -262,6 +271,10 @@ package such as `simple_icons`, each in the service's brand color). Never
 - Pinterest pins, images, GIFs: yt-dlp covers video pins only. Evaluate gallery-dl for images and GIFs on
   Windows and Android, tell the user what is realistic before building, keep it optional.
 - Source filter chips with logos in Downloads.
+
+**H2. Android gallery-dl.** The same optional setting on Android: download the packages when switched on
+(SHA-256), run them with youtubedl-android's Python as a separate process, `ImageEngine` for Android, publish
+to `Pictures/Nagare`. Done only after real image and GIF pins work on a real phone.
 
 **I. Player extras.** Gestures, double-tap seek, expand/mini-player, audio_service (background audio), PiP.
 

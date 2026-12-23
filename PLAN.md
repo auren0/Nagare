@@ -15,8 +15,7 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   downloads list with files not yet checked there)
 - [x] C. Background downloads and notifications (2026-12-15: checked on the phone; Windows toasts built and
   launched, a toast itself not seen yet)
-- [ ] D. Windows and installer (2026-12-23: engine checked with the release build, toast seen; installer built,
-  install/uninstall not yet run)
+- [x] D. Windows and installer (2026-12-23: toast seen; installed, downloaded a YouTube video, uninstalled)
 - [ ] E. Player
 - [ ] F. Playlists, subtitles, library tools
 - [ ] G. Settings, l10n, errors, release

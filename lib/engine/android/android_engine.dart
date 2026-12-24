@@ -117,6 +117,9 @@ class AndroidDownloadEngine
   Future<void> deleteCookies() => _call(_host.deleteCookies);
 
   @override
+  Future<bool> deleteFile(String path) => _call(() => _host.deleteFile(path));
+
+  @override
   Future<void> openFile(String path) => _call(() => _host.openFile(path));
 
   @override

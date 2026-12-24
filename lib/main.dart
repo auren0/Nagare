@@ -31,6 +31,10 @@ Future<void> main() async {
   LicenseRegistry.addLicense(() async* {
     final ofl = await rootBundle.loadString('assets/fonts/OFL.txt');
     yield LicenseEntryWithLineBreaks(['Manrope'], ofl);
+    final mincho = await rootBundle.loadString(
+      'assets/fonts/OFL-ShipporiMincho.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['Shippori Mincho'], mincho);
   });
   final android = defaultTargetPlatform == TargetPlatform.android
       ? AndroidDownloadEngine()

@@ -12,7 +12,12 @@ class LargeTitlePage extends StatelessWidget {
     required this.title,
     required this.slivers,
     this.bigTitle = false,
+    this.leading,
+    this.actions,
   });
+
+  final Widget? leading;
+  final List<Widget>? actions;
 
   final String title;
   final List<Widget> slivers;
@@ -25,6 +30,8 @@ class LargeTitlePage extends StatelessWidget {
     final theme = Theme.of(context);
     Widget appBar = SliverAppBar.large(
       title: Text(title),
+      leading: leading,
+      actions: actions,
       expandedHeight: bigTitle ? 176 : null,
     );
     if (bigTitle) {

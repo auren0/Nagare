@@ -10,6 +10,84 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get deleteOneTitle => 'Delete?';
+
+  @override
+  String get remove => 'Remove';
+
+  @override
+  String get themeOled => 'OLED (pure black)';
+
+  @override
+  String get fontsCredit => 'Fonts';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get removeFromList => 'Remove from the list only';
+
+  @override
+  String get removeFromListDesc => 'The file stays on the device';
+
+  @override
+  String get deleteFile => 'Delete the file too';
+
+  @override
+  String get deleteFileDesc => 'The file is removed from the device';
+
+  @override
+  String get deleteFileRecycle => 'The file goes to the Recycle Bin';
+
+  @override
+  String get deleteUnfinished => 'Delete download';
+
+  @override
+  String get deleteUnfinishedDesc => 'Stops it and removes partial files';
+
+  @override
+  String get select => 'Select';
+
+  @override
+  String get selectAll => 'Select all';
+
+  @override
+  String get volume => 'Volume';
+
+  @override
+  String get homeHint => 'Paste a link to download video or audio';
+
+  @override
+  String deleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Delete $count items?',
+      one: 'Delete $count item?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String selected(int count) {
+    return '$count selected';
+  }
+
+  @override
+  String deleteFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Could not delete $count files',
+      one: 'Could not delete $count file',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideCard => 'Hide from home';
+
+  @override
   String get images => 'Images';
 
   @override
@@ -115,9 +193,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get retry => 'Retry';
-
-  @override
-  String get remove => 'Remove';
 
   @override
   String get openVideoIn => 'Open video in';

@@ -1,11 +1,11 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../media_player.dart';
 import 'player_menus.dart';
 import 'seek_bar.dart';
+import 'volume_button.dart';
 
 const skipStep = Duration(seconds: 10);
 
@@ -28,6 +28,7 @@ class PlayerControls extends StatelessWidget {
     required this.player,
     this.fullscreen = false,
     this.onFullscreen,
+    this.onInteraction,
   });
 
   final MediaPlayer player;
@@ -36,10 +37,12 @@ class PlayerControls extends StatelessWidget {
   /// Null hides the button (audio).
   final VoidCallback? onFullscreen;
 
+  /// Called while a popup of the controls is in use.
+  final VoidCallback? onInteraction;
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final desktop = defaultTargetPlatform == TargetPlatform.windows;
     return ValueListenableBuilder(
       valueListenable: player.playback,
       builder: (context, playback, _) => Column(
@@ -51,72 +54,96 @@ class PlayerControls extends StatelessWidget {
             onSeek: player.seek,
           ),
           LayoutBuilder(
-            builder: (context, constraints) => Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SpeedMenu(rate: playback.rate, onSelected: player.setRate),
-                IconButton(
-                  tooltip: l10n.skipBack,
-                  icon: const Icon(FluentIcons.skip_back_10_24_regular),
-                  onPressed: () => skip(player, -skipStep),
-                ),
-                IconButton.filled(
-                  tooltip: playback.playing ? l10n.pause : l10n.play,
-                  iconSize: 32,
-                  padding: const EdgeInsets.all(12),
-                  icon: Icon(
-                    playback.playing
-                        ? FluentIcons.pause_32_filled
-                        : FluentIcons.play_32_filled,
+            builder: (context, constraints) {
+              // A phone held upright: smaller buttons, less space around.
+              final compact = constraints.maxWidth < 480;
+              final gap = SizedBox(width: compact ? 0 : 12);
+              // Two equal sides keep the play button in the exact middle.
+              final row = Row(
+                children: [
+                  Expanded(
+                    child: Row(
+                      children: [
+                        if (playback.subtitles.isNotEmpty)
+                          SubtitleMenu(
+                            options: playback.subtitles,
+                            selected: playback.subtitleId,
+                            onSelected: player.setSubtitle,
+                          ),
+                        const Spacer(),
+                        SpeedMenu(
+                          rate: playback.rate,
+                          onSelected: player.setRate,
+                        ),
+                      ],
+                    ),
                   ),
-                  onPressed: player.playOrPause,
-                ),
-                IconButton(
-                  tooltip: l10n.skipForward,
-                  icon: const Icon(FluentIcons.skip_forward_10_24_regular),
-                  onPressed: () => skip(player, skipStep),
-                ),
-                if (playback.subtitles.isNotEmpty)
-                  SubtitleMenu(
-                    options: playback.subtitles,
-                    selected: playback.subtitleId,
-                    onSelected: player.setSubtitle,
-                  ),
-                if (desktop) ...[
+                  gap,
                   IconButton(
-                    tooltip: playback.volume == 0 ? l10n.unmute : l10n.mute,
-                    icon: Icon(
-                      playback.volume == 0
-                          ? FluentIcons.speaker_mute_24_regular
-                          : FluentIcons.speaker_2_24_regular,
-                    ),
-                    onPressed: () => toggleMute(player),
+                    tooltip: l10n.skipBack,
+                    icon: const Icon(FluentIcons.skip_back_10_24_regular),
+                    onPressed: () => skip(player, -skipStep),
                   ),
-                  if (constraints.maxWidth >= 560)
-                    SizedBox(
-                      width: 100,
-                      child: Slider(
-                        max: 100,
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        value: playback.volume.clamp(0, 100),
-                        onChanged: player.setVolume,
-                      ),
+                  gap,
+                  IconButton.filled(
+                    tooltip: playback.playing ? l10n.pause : l10n.play,
+                    iconSize: 32,
+                    padding: EdgeInsets.all(compact ? 8 : 12),
+                    // Compact density would squash it into an oval.
+                    visualDensity: VisualDensity.standard,
+                    icon: Icon(
+                      playback.playing
+                          ? FluentIcons.pause_32_filled
+                          : FluentIcons.play_32_filled,
                     ),
+                    onPressed: player.playOrPause,
+                  ),
+                  gap,
+                  IconButton(
+                    tooltip: l10n.skipForward,
+                    icon: const Icon(FluentIcons.skip_forward_10_24_regular),
+                    onPressed: () => skip(player, skipStep),
+                  ),
+                  gap,
+                  Expanded(
+                    child: Row(
+                      children: [
+                        VolumeButton(
+                          player: player,
+                          onInteraction: onInteraction,
+                        ),
+                        const Spacer(),
+                        if (onFullscreen case final onFullscreen?)
+                          IconButton(
+                            tooltip: fullscreen
+                                ? l10n.exitFullscreen
+                                : l10n.fullscreen,
+                            icon: Icon(
+                              fullscreen
+                                  ? FluentIcons.full_screen_minimize_24_regular
+                                  : FluentIcons.full_screen_maximize_24_regular,
+                            ),
+                            onPressed: onFullscreen,
+                          ),
+                      ],
+                    ),
+                  ),
                 ],
-                if (onFullscreen case final onFullscreen?)
-                  IconButton(
-                    tooltip: fullscreen
-                        ? l10n.exitFullscreen
-                        : l10n.fullscreen,
-                    icon: Icon(
-                      fullscreen
-                          ? FluentIcons.full_screen_minimize_24_regular
-                          : FluentIcons.full_screen_maximize_24_regular,
-                    ),
-                    onPressed: onFullscreen,
-                  ),
-              ],
-            ),
+              );
+              return Padding(
+                padding: EdgeInsets.symmetric(horizontal: compact ? 8 : 24),
+                child: compact
+                    ? IconButtonTheme(
+                        data: IconButtonThemeData(
+                          style: IconButton.styleFrom(
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ),
+                        child: row,
+                      )
+                    : row,
+              );
+            },
           ),
         ],
       ),

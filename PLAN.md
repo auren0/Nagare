@@ -24,6 +24,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] H. More sources (2026-12-23: sources, logos, chips; images and GIFs on Windows through gallery-dl, real
   Pinterest pins downloaded by a test through the engines; new UI not yet looked at in the running app, part H
   not checked on the phone)
+- [x] P. Polish and delete (2026-12-24: delete from the app or with the file, OLED theme, player controls, 流 on
+  home, empty states; main flows run on Windows. Phone was not connected: nothing checked on Android)
 - [ ] H2. Android gallery-dl (after H, verified on a real phone)
 - [ ] I. Player extras
 - [ ] J. Playlists, subtitles, library tools
@@ -208,7 +210,20 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Android (H2): the wheel (0.9 MB) plus requests and its dependencies (about 0.5 MB) run by the Python of
   youtubedl-android, outside the wrapper; unverified.
 
+## Delete, theme, decoration (part P)
+
+- `features/library/remover.dart` removes the library row, the home task, the resume position and partial files;
+  with the file it first calls `PlatformActions.deleteFile` and keeps the record if that fails or is refused.
+  Thumbnails are remote URLs, so there is no thumbnail file to delete.
+- Windows: `engine/desktop/recycle_bin.dart` (SHFileOperationW, Recycle Bin). Android: `storage/Remover.kt`
+  (MediaStore; asks through a system dialog when the app no longer owns the file). Not tried on a phone.
+- Theme setting is `AppThemeMode` (system, light, dark, oled); black overrides go on top of dynamic colors.
+- `assets/fonts/ShipporiMincho-Nagare.ttf` holds only U+6D41 (2 KB, from the Google Fonts `text=` API).
+
 ## Open items
+
+- A failed card still shows the raw yt-dlp or gallery-dl message (part K).
+- gallery-dl failed on a direct upload.wikimedia.org picture link (a gstatic.com one worked); not examined.
 
 - Subtitles are not offered on Android yet (`parseProbe` returns none).
 - Release build (R8) not checked on a device.

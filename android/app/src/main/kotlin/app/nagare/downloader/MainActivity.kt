@@ -3,6 +3,7 @@ package app.nagare.downloader
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
 import android.os.Bundle
 import app.nagare.downloader.background.Inbox
@@ -49,8 +50,23 @@ class MainActivity : FlutterActivity() {
         return result.await()
     }
 
+    private var confirmed: CompletableDeferred<Boolean>? = null
+
+    /** A system dialog, for example "Allow Nagare to delete this file?". */
+    suspend fun confirm(request: IntentSender): Boolean {
+        confirmed?.complete(false)
+        val result = CompletableDeferred<Boolean>().also { confirmed = it }
+        startIntentSenderForResult(request, CONFIRM_REQUEST, null, 0, 0, 0)
+        return result.await()
+    }
+
     @Deprecated("FlutterActivity is not a ComponentActivity")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == CONFIRM_REQUEST) {
+            confirmed?.complete(resultCode == Activity.RESULT_OK)
+            confirmed = null
+            return
+        }
         if (requestCode != PICK_REQUEST) {
             @Suppress("DEPRECATION")
             super.onActivityResult(requestCode, resultCode, data)
@@ -62,5 +78,6 @@ class MainActivity : FlutterActivity() {
 
     private companion object {
         const val PICK_REQUEST = 1001
+        const val CONFIRM_REQUEST = 1002
     }
 }

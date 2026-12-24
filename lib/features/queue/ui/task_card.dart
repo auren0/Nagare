@@ -9,6 +9,7 @@ import '../../../core/utils/source_name.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../library/providers.dart';
 import '../providers.dart';
+import 'task_menu.dart';
 import 'task_preview.dart';
 
 class TaskCard extends ConsumerWidget {
@@ -63,9 +64,10 @@ class TaskCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TaskPreview(task: task),
-          if (!done) LinearProgressIndicator(value: task.progress),
+          if (!done && task.status != TaskStatus.failed)
+            LinearProgressIndicator(value: task.progress),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 4, 4),
+            padding: const EdgeInsets.fromLTRB(20, 14, 8, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -89,7 +91,7 @@ class TaskCard extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        done
+                        done || task.status == TaskStatus.failed
                             ? status
                             : '$status · ${(task.progress * 100).round()}%',
                         style: theme.textTheme.labelMedium,
@@ -113,11 +115,7 @@ class TaskCard extends ConsumerWidget {
                         FluentIcons.arrow_clockwise_24_regular,
                         () => queue.resume(task.id),
                       ),
-                    action(
-                      l10n.remove,
-                      FluentIcons.dismiss_24_regular,
-                      () => queue.remove(task.id),
-                    ),
+                    TaskMenu(task: task),
                   ],
                 ),
               ],

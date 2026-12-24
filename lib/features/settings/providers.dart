@@ -10,21 +10,33 @@ import '../../engine/platform_actions.dart';
 
 int? _height(String? value) => value == null ? null : int.tryParse(value);
 
-class ThemeModeNotifier extends Notifier<ThemeMode> {
+/// "oled" is the dark theme on pure black.
+enum AppThemeMode {
+  system(ThemeMode.system),
+  light(ThemeMode.light),
+  dark(ThemeMode.dark),
+  oled(ThemeMode.dark);
+
+  const AppThemeMode(this.material);
+
+  final ThemeMode material;
+}
+
+class ThemeModeNotifier extends Notifier<AppThemeMode> {
   @override
-  ThemeMode build() =>
-      ThemeMode.values.asNameMap()[ref
+  AppThemeMode build() =>
+      AppThemeMode.values.asNameMap()[ref
           .watch(settingsStoreProvider)
           .read('themeMode')] ??
-      ThemeMode.system;
+      AppThemeMode.system;
 
-  void set(ThemeMode mode) {
+  void set(AppThemeMode mode) {
     ref.read(settingsStoreProvider).write('themeMode', mode.name);
     state = mode;
   }
 }
 
-final themeModeProvider = NotifierProvider<ThemeModeNotifier, ThemeMode>(
+final themeModeProvider = NotifierProvider<ThemeModeNotifier, AppThemeMode>(
   ThemeModeNotifier.new,
 );
 

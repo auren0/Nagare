@@ -7,11 +7,22 @@ import '../download_engine.dart';
 import '../platform_actions.dart';
 import 'accent_color.dart';
 import 'cookie_store.dart';
+import 'recycle_bin.dart';
 
 class DesktopActions implements PlatformActions {
-  DesktopActions(this._cookies);
+  DesktopActions(this._cookies, {this.recycle = recycleFile});
 
   final CookieStore _cookies;
+  final bool Function(String) recycle;
+
+  @override
+  Future<bool> deleteFile(String path) async {
+    if (!File(path).existsSync()) return true;
+    if (!recycle(path)) {
+      throw const EngineException('Could not move the file to the Recycle Bin');
+    }
+    return true;
+  }
 
   @override
   Future<bool> importCookies() async {

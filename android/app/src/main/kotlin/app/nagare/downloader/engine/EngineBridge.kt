@@ -3,8 +3,10 @@ package app.nagare.downloader.engine
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.net.Uri
 import app.nagare.downloader.storage.CookieStore
+import app.nagare.downloader.storage.Remover
 import io.flutter.plugin.common.BinaryMessenger
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -15,12 +17,16 @@ interface EngineHost {
     suspend fun pickDocument(): Uri?
     fun ensureStoragePermission()
     fun view(intent: Intent)
+
+    /** Shows a system confirmation; false if refused or there is no screen. */
+    suspend fun confirm(request: IntentSender): Boolean
 }
 
 class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : EngineHostApi {
     private val context = host.appContext
     private val downloads = Downloads(context, EngineEvents(messenger))
     private val cookies = CookieStore(context)
+    private val remover = Remover(host)
 
     override suspend fun init() = blocking { YtDlp.ensureReady(context) }
 
@@ -70,6 +76,12 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
         } catch (e: ActivityNotFoundException) {
             throw FlutterError("open", "No app can open this file", null)
         }
+    }
+
+    override suspend fun deleteFile(uri: String): Boolean = try {
+        remover.delete(uri)
+    } catch (e: Exception) {
+        throw FlutterError("delete", e.message ?: "Cannot delete the file", null)
     }
 
     override fun systemColors(dark: Boolean) = SystemColors.read(context, dark)

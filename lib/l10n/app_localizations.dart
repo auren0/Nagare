@@ -97,6 +97,126 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @deleteOneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete?'**
+  String get deleteOneTitle;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get remove;
+
+  /// No description provided for @themeOled.
+  ///
+  /// In en, this message translates to:
+  /// **'OLED (pure black)'**
+  String get themeOled;
+
+  /// No description provided for @fontsCredit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fonts'**
+  String get fontsCredit;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @removeFromList.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from the list only'**
+  String get removeFromList;
+
+  /// No description provided for @removeFromListDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The file stays on the device'**
+  String get removeFromListDesc;
+
+  /// No description provided for @deleteFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete the file too'**
+  String get deleteFile;
+
+  /// No description provided for @deleteFileDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'The file is removed from the device'**
+  String get deleteFileDesc;
+
+  /// No description provided for @deleteFileRecycle.
+  ///
+  /// In en, this message translates to:
+  /// **'The file goes to the Recycle Bin'**
+  String get deleteFileRecycle;
+
+  /// No description provided for @deleteUnfinished.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete download'**
+  String get deleteUnfinished;
+
+  /// No description provided for @deleteUnfinishedDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stops it and removes partial files'**
+  String get deleteUnfinishedDesc;
+
+  /// No description provided for @select.
+  ///
+  /// In en, this message translates to:
+  /// **'Select'**
+  String get select;
+
+  /// No description provided for @selectAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Select all'**
+  String get selectAll;
+
+  /// No description provided for @volume.
+  ///
+  /// In en, this message translates to:
+  /// **'Volume'**
+  String get volume;
+
+  /// No description provided for @homeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link to download video or audio'**
+  String get homeHint;
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Delete {count} item?} other{Delete {count} items?}}'**
+  String deleteTitle(int count);
+
+  /// No description provided for @selected.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} selected'**
+  String selected(int count);
+
+  /// No description provided for @deleteFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Could not delete {count} file} other{Could not delete {count} files}}'**
+  String deleteFailed(int count);
+
+  /// No description provided for @hideCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide from home'**
+  String get hideCard;
+
   /// No description provided for @images.
   ///
   /// In en, this message translates to:
@@ -288,12 +408,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Retry'**
   String get retry;
-
-  /// No description provided for @remove.
-  ///
-  /// In en, this message translates to:
-  /// **'Remove'**
-  String get remove;
 
   /// No description provided for @openVideoIn.
   ///

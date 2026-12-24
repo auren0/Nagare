@@ -12,5 +12,7 @@ final appThemeProvider = Provider.family<ThemeData, Brightness>(
     ref.watch(dynamicColorProvider)
         ? ref.watch(systemColorsProvider(brightness)).value ?? const {}
         : const {},
+    brightness == Brightness.dark &&
+        ref.watch(themeModeProvider) == AppThemeMode.oled,
   ),
 );

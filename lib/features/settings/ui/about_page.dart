@@ -31,6 +31,11 @@ class AboutPage extends ConsumerWidget {
                   icon: FluentIcons.heart_24_regular,
                   title: l10n.sealCredit,
                 ),
+                SettingTile(
+                  icon: FluentIcons.text_font_24_regular,
+                  title: l10n.fontsCredit,
+                  description: 'Manrope, Shippori Mincho (SIL OFL 1.1)',
+                ),
                 if (ref.watch(imageEngineProvider) != null)
                   SettingTile.link(
                     icon: FluentIcons.image_24_regular,

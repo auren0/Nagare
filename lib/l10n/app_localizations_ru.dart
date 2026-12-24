@@ -10,6 +10,86 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get deleteOneTitle => 'Удалить?';
+
+  @override
+  String get remove => 'Убрать';
+
+  @override
+  String get themeOled => 'OLED (чёрная)';
+
+  @override
+  String get fontsCredit => 'Шрифты';
+
+  @override
+  String get delete => 'Удалить';
+
+  @override
+  String get removeFromList => 'Только убрать из списка';
+
+  @override
+  String get removeFromListDesc => 'Файл останется на устройстве';
+
+  @override
+  String get deleteFile => 'Удалить вместе с файлом';
+
+  @override
+  String get deleteFileDesc => 'Файл будет удалён с устройства';
+
+  @override
+  String get deleteFileRecycle => 'Файл переместится в корзину';
+
+  @override
+  String get deleteUnfinished => 'Удалить загрузку';
+
+  @override
+  String get deleteUnfinishedDesc => 'Остановит её и удалит недокачанные файлы';
+
+  @override
+  String get select => 'Выбрать';
+
+  @override
+  String get selectAll => 'Выбрать всё';
+
+  @override
+  String get volume => 'Громкость';
+
+  @override
+  String get homeHint => 'Вставьте ссылку, чтобы скачать видео или аудио';
+
+  @override
+  String deleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Удалить $count элементов?',
+      few: 'Удалить $count элемента?',
+      one: 'Удалить $count элемент?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String selected(int count) {
+    return 'Выбрано: $count';
+  }
+
+  @override
+  String deleteFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не удалось удалить $count файлов',
+      few: 'Не удалось удалить $count файла',
+      one: 'Не удалось удалить $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideCard => 'Убрать с главной';
+
+  @override
   String get images => 'Картинки';
 
   @override
@@ -117,9 +197,6 @@ class AppLocalizationsRu extends AppLocalizations {
 
   @override
   String get retry => 'Повторить';
-
-  @override
-  String get remove => 'Убрать';
 
   @override
   String get openVideoIn => 'Открывать видео';

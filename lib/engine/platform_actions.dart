@@ -12,6 +12,10 @@ abstract interface class PlatformActions {
   /// Opens a downloaded file in another app.
   Future<void> openFile(String path);
 
+  /// Deletes a downloaded file (to the Recycle Bin on Windows). A file that
+  /// is already gone counts as deleted. False if the user refused.
+  Future<bool> deleteFile(String path);
+
   /// Wallpaper colors as ARGB by role name; empty if the system has none.
   Future<Map<String, int>> systemColors({required bool dark});
 }

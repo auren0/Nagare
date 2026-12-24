@@ -10,6 +10,84 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get deleteOneTitle => 'Löschen?';
+
+  @override
+  String get remove => 'Entfernen';
+
+  @override
+  String get themeOled => 'OLED (reines Schwarz)';
+
+  @override
+  String get fontsCredit => 'Schriftarten';
+
+  @override
+  String get delete => 'Löschen';
+
+  @override
+  String get removeFromList => 'Nur aus der Liste entfernen';
+
+  @override
+  String get removeFromListDesc => 'Die Datei bleibt auf dem Gerät';
+
+  @override
+  String get deleteFile => 'Datei mit löschen';
+
+  @override
+  String get deleteFileDesc => 'Die Datei wird vom Gerät gelöscht';
+
+  @override
+  String get deleteFileRecycle => 'Die Datei kommt in den Papierkorb';
+
+  @override
+  String get deleteUnfinished => 'Download löschen';
+
+  @override
+  String get deleteUnfinishedDesc => 'Stoppt ihn und entfernt Teildateien';
+
+  @override
+  String get select => 'Auswählen';
+
+  @override
+  String get selectAll => 'Alle auswählen';
+
+  @override
+  String get volume => 'Lautstärke';
+
+  @override
+  String get homeHint => 'Link einfügen, um Video oder Audio zu laden';
+
+  @override
+  String deleteTitle(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Elemente löschen?',
+      one: '$count Element löschen?',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String selected(int count) {
+    return '$count ausgewählt';
+  }
+
+  @override
+  String deleteFailed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Dateien konnten nicht gelöscht werden',
+      one: '$count Datei konnte nicht gelöscht werden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hideCard => 'Von der Startseite ausblenden';
+
+  @override
   String get images => 'Bilder';
 
   @override
@@ -116,9 +194,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get retry => 'Wiederholen';
-
-  @override
-  String get remove => 'Entfernen';
 
   @override
   String get openVideoIn => 'Videos öffnen in';

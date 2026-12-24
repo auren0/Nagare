@@ -76,7 +76,7 @@ class SourceText extends StatelessWidget {
           WidgetSpan(
             alignment: PlaceholderAlignment.middle,
             child: Padding(
-              padding: const EdgeInsets.only(right: 6),
+              padding: const EdgeInsets.only(right: 8),
               child: SourceLogo(source, size: 14),
             ),
           ),

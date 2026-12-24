@@ -45,6 +45,10 @@ abstract class EngineHostApi {
 
   void openFile(String uri);
 
+  /// Deletes a published file; true if it is gone. The system may ask first.
+  @async
+  bool deleteFile(String uri);
+
   /// Material You colors as ARGB by role name, see SystemColors.kt.
   Map<String, int> systemColors(bool dark);
 }

@@ -39,7 +39,7 @@ class _NagareAppState extends ConsumerState<NagareApp> {
       routerConfig: ref.watch(routerProvider),
       theme: ref.watch(appThemeProvider(Brightness.light)),
       darkTheme: ref.watch(appThemeProvider(Brightness.dark)),
-      themeMode: ref.watch(themeModeProvider),
+      themeMode: ref.watch(themeModeProvider).material,
       locale: ref.watch(localeProvider),
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [

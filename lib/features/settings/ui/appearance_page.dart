@@ -44,19 +44,24 @@ class AppearancePage extends ConsumerWidget {
               children: [
                 for (final (value, icon, text) in [
                   (
-                    ThemeMode.system,
+                    AppThemeMode.system,
                     FluentIcons.laptop_24_regular,
                     l10n.themeSystem,
                   ),
                   (
-                    ThemeMode.light,
+                    AppThemeMode.light,
                     FluentIcons.weather_sunny_24_regular,
                     l10n.themeLight,
                   ),
                   (
-                    ThemeMode.dark,
+                    AppThemeMode.dark,
                     FluentIcons.weather_moon_24_regular,
                     l10n.themeDark,
+                  ),
+                  (
+                    AppThemeMode.oled,
+                    FluentIcons.dark_theme_24_regular,
+                    l10n.themeOled,
                   ),
                 ])
                   ChoiceTile(

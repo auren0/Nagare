@@ -8,9 +8,8 @@ class PlaybackPositions {
 
   final SettingsStore _settings;
 
-  Duration read(String id) => Duration(
-    seconds: int.tryParse(_settings.read(_key(id)) ?? '') ?? 0,
-  );
+  Duration read(String id) =>
+      Duration(seconds: int.tryParse(_settings.read(_key(id)) ?? '') ?? 0);
 
   /// Forgets the place near the start and near the end.
   void save(String id, Duration position, Duration duration) {

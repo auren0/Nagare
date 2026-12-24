@@ -47,14 +47,20 @@ class MediaKitPlayer implements MediaPlayer {
     final height = params.dh;
     if (width == null || height == null) return;
     final turned = (params.rotate ?? 0) % 180 != 0;
-    _update((p) => p.copyWith(landscape: turned ? height > width : width >= height));
+    _update(
+      (p) => p.copyWith(landscape: turned ? height > width : width >= height),
+    );
   }
 
   void _onTracks(Tracks tracks) {
     final options = [
       for (final track in tracks.subtitle)
         if (track.id != 'auto' && track.id != 'no')
-          SubtitleOption(track.id, title: track.title, language: track.language),
+          SubtitleOption(
+            track.id,
+            title: track.title,
+            language: track.language,
+          ),
     ];
     _update((p) => p.copyWith(subtitles: options));
     if (!_subtitleChosen && options.isNotEmpty) {

@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/empty_state.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
 import '../../../l10n/app_localizations.dart';
@@ -155,8 +157,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       return Scaffold(
         appBar: appBar,
         body: Center(
-          child: Text(
-            error == PlaybackError.missing ? l10n.fileMissing : l10n.cannotPlay,
+          child: EmptyState(
+            icon: FluentIcons.error_circle_24_regular,
+            text: error == PlaybackError.missing
+                ? l10n.fileMissing
+                : l10n.cannotPlay,
           ),
         ),
       );

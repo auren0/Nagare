@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/empty_state.dart';
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/setup_banner.dart';
 import '../../../app/widgets/source_logo.dart';
@@ -15,6 +16,7 @@ import '../../add_link/providers.dart';
 import '../../add_link/ui/download_sheet.dart';
 import '../../queue/providers.dart';
 import '../../queue/ui/task_grid.dart';
+import 'home_header.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -96,10 +98,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           constraints: const BoxConstraints(maxWidth: maxContentWidth),
           child: ListView(
             // The bottom space keeps the last card clear of the buttons.
-            padding: const EdgeInsets.fromLTRB(24, 36, 24, 176),
+            padding: const EdgeInsets.fromLTRB(24, 8, 24, 176),
             children: [
-              Text('Nagare', style: Theme.of(context).textTheme.displaySmall),
-              const SizedBox(height: 48),
+              const HomeHeader(),
+              const SizedBox(height: 8),
               ValueListenableBuilder(
                 valueListenable: _controller,
                 builder: (context, value, _) {
@@ -122,7 +124,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               ),
               const SizedBox(height: 16),
               const SetupBanner(),
-              TaskGrid(tasks: tasks),
+              if (tasks.isEmpty)
+                EmptyState(
+                  icon: FluentIcons.arrow_download_24_regular,
+                  text: l10n.homeHint,
+                )
+              else
+                TaskGrid(tasks: tasks),
             ],
           ),
         ),

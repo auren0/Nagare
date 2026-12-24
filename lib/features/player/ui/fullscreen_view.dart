@@ -153,6 +153,7 @@ class _FullscreenViewState extends ConsumerState<FullscreenView> {
                 player: widget.player,
                 fullscreen: widget.fullscreen,
                 onFullscreen: widget.onFullscreen,
+                onInteraction: _show,
               ),
             ),
           ),

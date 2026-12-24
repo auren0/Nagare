@@ -13,6 +13,11 @@ abstract interface class LibraryRepository {
 
   /// Adds the item or replaces the one with the same id.
   Future<void> add(LibraryItem item);
+
+  Future<void> remove(String id);
+
+  /// The current list, without listening.
+  Future<List<LibraryItem>> all();
 }
 
 /// Used by tests and by the desktop build until it has a real engine.
@@ -37,6 +42,15 @@ class MemoryLibraryRepository implements LibraryRepository {
       ..insert(0, item);
     _changes.add(List.unmodifiable(_items));
   }
+
+  @override
+  Future<void> remove(String id) async {
+    _items.removeWhere((item) => item.id == id);
+    _changes.add(List.unmodifiable(_items));
+  }
+
+  @override
+  Future<List<LibraryItem>> all() async => List.unmodifiable(_items);
 }
 
 class DriftLibraryRepository implements LibraryRepository {
@@ -70,6 +84,14 @@ class DriftLibraryRepository implements LibraryRepository {
           format: item.format,
         ),
       );
+
+  @override
+  Future<void> remove(String id) =>
+      (_db.delete(_db.libraryEntries)..where((t) => t.id.equals(id))).go();
+
+  @override
+  Future<List<LibraryItem>> all() async =>
+      (await _db.select(_db.libraryEntries).get()).map(_fromRow).toList();
 
   static LibraryItem _fromRow(LibraryRow row) => LibraryItem(
     id: row.id,

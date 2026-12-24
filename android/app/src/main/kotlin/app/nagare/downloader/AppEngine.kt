@@ -3,6 +3,7 @@ package app.nagare.downloader
 import android.Manifest
 import android.content.Context
 import android.content.Intent
+import android.content.IntentSender
 import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
@@ -65,6 +66,9 @@ object AppEngine {
             }
             return true
         }
+
+        override suspend fun confirm(request: IntentSender): Boolean =
+            activity?.confirm(request) ?: false
 
         override fun view(intent: Intent) {
             val screen = activity

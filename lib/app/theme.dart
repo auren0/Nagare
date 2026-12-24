@@ -45,10 +45,28 @@ ColorScheme _warm(Brightness brightness) {
   );
 }
 
+/// Pure black backgrounds; containers keep a little of their own tint, so that
+/// cards and sheets stay apart from the background.
+ColorScheme _black(ColorScheme s) {
+  const black = Color(0xFF000000);
+  Color dim(Color color, double keep) => Color.lerp(black, color, keep)!;
+  return s.copyWith(
+    surface: black,
+    surfaceDim: black,
+    surfaceContainerLowest: black,
+    surfaceContainerLow: dim(s.surfaceContainerLow, 0.55),
+    surfaceContainer: dim(s.surfaceContainer, 0.65),
+    surfaceContainerHigh: dim(s.surfaceContainerHigh, 0.7),
+    surfaceContainerHighest: dim(s.surfaceContainerHighest, 0.8),
+    surfaceBright: dim(s.surfaceBright, 0.8),
+  );
+}
+
 /// [system] holds wallpaper colors by role name (see SystemColors.kt).
 ThemeData buildTheme(
   Brightness brightness, [
   Map<String, int> system = const {},
+  bool black = false,
 ]) {
   final seed = system['seed'] ?? system['primary'];
   Color? role(String name) => switch (system[name]) {
@@ -58,7 +76,7 @@ ThemeData buildTheme(
   final base = seed == null
       ? _warm(brightness)
       : ColorScheme.fromSeed(seedColor: Color(seed), brightness: brightness);
-  final scheme = base.copyWith(
+  var scheme = base.copyWith(
     primary: role('primary'),
     onPrimary: role('on_primary'),
     primaryContainer: role('primary_container'),
@@ -82,6 +100,11 @@ ThemeData buildTheme(
     outline: role('outline'),
     outlineVariant: role('outline_variant'),
   );
+  if (black) scheme = _black(scheme);
+  // Sheets, dialogs and menus have no shadow to stand out with on black.
+  final edge = black
+      ? BorderSide(color: scheme.outlineVariant)
+      : BorderSide.none;
   return ThemeData(
     colorScheme: scheme,
     fontFamily: 'Manrope',
@@ -93,6 +116,38 @@ ThemeData buildTheme(
     inputDecorationTheme: const InputDecorationTheme(
       border: OutlineInputBorder(),
     ),
+    appBarTheme: black
+        ? const AppBarTheme(
+            backgroundColor: Colors.black,
+            surfaceTintColor: Colors.transparent,
+          )
+        : null,
+    bottomSheetTheme: black
+        ? BottomSheetThemeData(
+            shape: RoundedRectangleBorder(
+              side: edge,
+              borderRadius: const BorderRadius.vertical(
+                top: Radius.circular(28),
+              ),
+            ),
+          )
+        : null,
+    dialogTheme: black
+        ? DialogThemeData(
+            shape: RoundedRectangleBorder(
+              side: edge,
+              borderRadius: BorderRadius.circular(28),
+            ),
+          )
+        : null,
+    popupMenuTheme: black
+        ? PopupMenuThemeData(
+            shape: RoundedRectangleBorder(
+              side: edge,
+              borderRadius: BorderRadius.circular(12),
+            ),
+          )
+        : null,
     actionIconTheme: ActionIconThemeData(
       backButtonIconBuilder: (_) =>
           const Icon(FluentIcons.arrow_left_24_regular),

@@ -1,12 +1,15 @@
+import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/empty_state.dart';
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/tile_group.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
 import '../../../l10n/app_localizations.dart';
 import '../providers.dart';
+import 'delete_dialog.dart';
 import 'filter_bar.dart';
 import 'video_row.dart';
 
@@ -20,6 +23,11 @@ class DownloadsScreen extends ConsumerStatefulWidget {
 class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
   MediaKind? _kind;
   String? _source;
+  final _selected = <String>{};
+
+  void _toggle(String id) => setState(() {
+    if (!_selected.remove(id)) _selected.add(id);
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -36,8 +44,35 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
             (source == null || item.source == source))
           item,
     ];
-    return LargeTitlePage(
-      title: l10n.downloads,
+    // Only what the filters show can be selected.
+    _selected.retainAll({for (final item in shown) item.id});
+    final selecting = _selected.isNotEmpty;
+    final page = LargeTitlePage(
+      title: selecting ? l10n.selected(_selected.length) : l10n.downloads,
+      leading: selecting
+          ? IconButton(
+              tooltip: l10n.cancel,
+              icon: const Icon(FluentIcons.dismiss_24_regular),
+              onPressed: () => setState(_selected.clear),
+            )
+          : null,
+      actions: selecting
+          ? [
+              IconButton(
+                tooltip: l10n.selectAll,
+                icon: const Icon(FluentIcons.select_all_on_24_regular),
+                onPressed: () => setState(
+                  () => _selected.addAll([for (final item in shown) item.id]),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.delete,
+                icon: const Icon(FluentIcons.delete_24_regular),
+                onPressed: () => confirmDelete(context, ref, {..._selected}),
+              ),
+              const SizedBox(width: 8),
+            ]
+          : null,
       slivers: [
         if (items.isNotEmpty)
           SliverToBoxAdapter(
@@ -54,7 +89,12 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
           SliverFillRemaining(
             hasScrollBody: false,
             child: Center(
-              child: Text(items.isEmpty ? l10n.libraryEmpty : l10n.filterEmpty),
+              child: EmptyState(
+                icon: items.isEmpty
+                    ? FluentIcons.video_clip_multiple_24_regular
+                    : FluentIcons.filter_24_regular,
+                text: items.isEmpty ? l10n.libraryEmpty : l10n.filterEmpty,
+              ),
             ),
           )
         else
@@ -65,11 +105,22 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
               itemBuilder: (context, i) => GroupItem(
                 first: i == 0,
                 last: i == shown.length - 1,
-                child: VideoRow(item: shown[i]),
+                child: VideoRow(
+                  item: shown[i],
+                  selected: selecting ? _selected.contains(shown[i].id) : null,
+                  onSelect: () => _toggle(shown[i].id),
+                ),
               ),
             ),
           ),
       ],
+    );
+    return PopScope(
+      canPop: !selecting,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(_selected.clear);
+      },
+      child: page,
     );
   }
 }

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/icon.png" width="128" alt="Nagare icon">
+  <img src="docs/assets/icon-rounded.png" width="128" alt="Nagare icon">
 </p>
 
 <h1 align="center">Nagare (流れ)</h1>

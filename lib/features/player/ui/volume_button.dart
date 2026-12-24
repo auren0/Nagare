@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +10,9 @@ import '../media_player.dart';
 import 'player_controls.dart';
 
 const _height = 280.0;
+
+/// What is below the popup: the seek bar and the buttons.
+const _below = 130.0;
 
 /// Room past both ends of the track, so that the thumb is whole and can be
 /// taken from any side at 0 and at 100.
@@ -127,7 +132,8 @@ class _PopupState extends State<_Popup> {
         final muted = playback.volume == 0;
         return SizedBox(
           width: 56,
-          height: _height,
+          // A phone on its side has less room over the seek bar.
+          height: min(_height, MediaQuery.sizeOf(context).height - _below),
           child: Column(
             children: [
               const SizedBox(height: 12),
@@ -236,7 +242,8 @@ class _VolumeButtonState extends State<VolumeButton>
         showWhenUnlinked: false,
         targetAnchor: Alignment.topCenter,
         followerAnchor: Alignment.bottomCenter,
-        offset: const Offset(0, -8),
+        // Clear of the seek bar, which runs right over the buttons.
+        offset: const Offset(0, -48),
         child: TapRegion(
           groupId: this,
           child: IgnorePointer(

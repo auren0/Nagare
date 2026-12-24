@@ -21,7 +21,11 @@ void main() {
         MaterialApp(
           localizationsDelegates: const [AppLocalizations.delegate],
           home: Scaffold(
-            body: PlayerControls(player: player, onFullscreen: () {}),
+            // At the bottom, as in the player: the volume popup opens above.
+            body: Align(
+              alignment: Alignment.bottomCenter,
+              child: PlayerControls(player: player, onFullscreen: () {}),
+            ),
           ),
         ),
       );

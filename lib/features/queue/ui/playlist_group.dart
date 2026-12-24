@@ -2,9 +2,11 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/media_text.dart';
 import '../../../app/widgets/menu_item.dart';
 import '../../../app/widgets/tile_group.dart';
 import '../../../core/models/download.dart';
+import '../../../core/utils/format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../library/ui/delete_dialog.dart';
 import '../providers.dart';
@@ -35,9 +37,13 @@ class _PlaylistGroupState extends ConsumerState<PlaylistGroup> {
     final failed = count(TaskStatus.failed);
     final progress =
         tasks.fold(0.0, (sum, task) => sum + task.progress) / tasks.length;
+    final left = ref
+        .read(queueProvider.notifier)
+        .playlistEta(tasks.first.request.playlistId!);
     final summary = [
       l10n.playlistDone(done, tasks.length),
       if (failed > 0) l10n.playlistFailed(failed),
+      if (left != null) formatEta(l10n, left),
     ].join(' · ');
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -58,6 +64,7 @@ class _PlaylistGroupState extends ConsumerState<PlaylistGroup> {
               subtitle: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  const SizedBox(height: lineGap),
                   Text(summary),
                   const SizedBox(height: 6),
                   LinearProgressIndicator(

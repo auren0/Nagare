@@ -11,6 +11,7 @@ import '../../../core/models/media.dart';
 import '../../../l10n/app_localizations.dart';
 import '../library_view.dart';
 import '../providers.dart';
+import 'active_downloads.dart';
 import 'delete_dialog.dart';
 import 'filter_bar.dart';
 import 'missing_banner.dart';
@@ -117,6 +118,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 onSource: (source) => setState(() => _source = source),
               ),
             ),
+          if (!selecting && _search.text.isEmpty)
+            const SliverToBoxAdapter(child: ActiveDownloads()),
           if (missing.isNotEmpty && !selecting)
             SliverToBoxAdapter(child: MissingBanner(ids: missing)),
           if (shown.isEmpty)

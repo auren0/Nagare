@@ -5,10 +5,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/models/download.dart';
 import '../../core/models/library_item.dart';
 import '../../core/models/media.dart';
+
 import '../../core/utils/source_name.dart';
 import '../../data/library_repository.dart';
 import '../../data/queue_repository.dart';
 import '../../engine/engine_provider.dart';
+import 'queue_eta.dart';
 
 /// Downloads running at the same time.
 const maxRunning = 2;
@@ -16,12 +18,14 @@ const maxRunning = 2;
 /// Order, limits, retries and persistence of the downloads.
 class QueueNotifier extends Notifier<List<DownloadTask>> {
   final _subscriptions = <String, StreamSubscription<DownloadEvent>>{};
+  late final _eta = QueueEta(_expire);
 
   QueueRepository get _repository => ref.read(queueRepositoryProvider);
 
   @override
   List<DownloadTask> build() {
     ref.onDispose(() {
+      _eta.dispose();
       for (final subscription in _subscriptions.values) {
         subscription.cancel();
       }
@@ -110,7 +114,33 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
     }
   }
 
+  /// Time left for a whole playlist; null while unknown or nothing of it runs.
+  Duration? playlistEta(String playlistId) =>
+      state.any(
+        (t) =>
+            t.request.playlistId == playlistId &&
+            t.status == TaskStatus.running,
+      )
+      ? _eta.playlist(playlistId)
+      : null;
+
+  /// No progress for a while: the last estimate is no longer true.
+  void _expire(String id) =>
+      _update(id, (t) => t.copyWith(eta: () => null), save: false);
+
+  void _progress(String id, double fraction) {
+    final task = _task(id);
+    if (task == null) return;
+    final eta = _eta.add(task, fraction, state);
+    _update(
+      id,
+      (t) => t.copyWith(progress: fraction, eta: () => eta),
+      save: false,
+    );
+  }
+
   Future<void> _stop(String id) async {
+    _eta.drop(id);
     final subscription = _subscriptions.remove(id);
     if (subscription == null) return;
     unawaited(subscription.cancel());
@@ -128,7 +158,7 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
         _update(id, (t) => t.copyWith(status: status));
       case ProgressChanged(:final fraction):
         // Too frequent to store; the next status change saves it.
-        _update(id, (t) => t.copyWith(progress: fraction), save: false);
+        _progress(id, fraction);
       case MediaFound(:final resolution, :final format):
         // Audio is always converted, whatever the source was.
         final audio = _task(id)?.request.kind == MediaKind.audio;
@@ -142,6 +172,7 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
         );
       case DownloadFailed(:final message):
         _subscriptions.remove(id);
+        _eta.drop(id);
         final retry = _isTransient(message) && !(_task(id)?.retried ?? true);
         _update(
           id,
@@ -152,6 +183,7 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
         _pump();
       case DownloadCompleted(:final path, :final sizeBytes, :final more):
         _subscriptions.remove(id);
+        _eta.drop(id);
         // Into the library first: a done task always has its file there.
         // Last file first, so the newest-first library lists them in order.
         for (var i = more.length - 1; i >= 0; i--) {

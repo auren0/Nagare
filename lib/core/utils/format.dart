@@ -19,6 +19,13 @@ String formatQuality(int? resolution, String? format) => [
   if (format != null) format.toUpperCase(),
 ].join(' ');
 
+/// "about 2 min left", from the steps of `EtaEstimator`.
+String formatEta(AppLocalizations l10n, Duration left) {
+  if (left.inMinutes < 1) return l10n.etaUnderMinute;
+  if (left.inHours < 1) return l10n.etaMinutes(left.inMinutes);
+  return l10n.etaHours(left.inHours, left.inMinutes % 60);
+}
+
 String formatSize(AppLocalizations l10n, int bytes) {
   const mb = 1024 * 1024;
   const gb = 1024 * mb;

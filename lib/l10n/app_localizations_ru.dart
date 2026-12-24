@@ -164,6 +164,28 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String get etaUnderMinute => 'осталось меньше минуты';
+
+  @override
+  String etaMinutes(int count) {
+    return 'осталось около $count мин';
+  }
+
+  @override
+  String etaHours(int hours, int minutes) {
+    return 'осталось около $hours ч $minutes мин';
+  }
+
+  @override
+  String get clipboardEmpty => 'Буфер обмена пуст';
+
+  @override
+  String get noLinkInClipboard => 'В буфере обмена нет ссылки';
+
+  @override
+  String get closeMessage => 'Закрыть';
+
+  @override
   String get hideCard => 'Убрать с главной';
 
   @override

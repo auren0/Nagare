@@ -331,6 +331,42 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{Could not delete {count} file} other{Could not delete {count} files}}'**
   String deleteFailed(int count);
 
+  /// No description provided for @etaUnderMinute.
+  ///
+  /// In en, this message translates to:
+  /// **'less than a minute left'**
+  String get etaUnderMinute;
+
+  /// No description provided for @etaMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'about {count} min left'**
+  String etaMinutes(int count);
+
+  /// No description provided for @etaHours.
+  ///
+  /// In en, this message translates to:
+  /// **'about {hours} h {minutes} min left'**
+  String etaHours(int hours, int minutes);
+
+  /// No description provided for @clipboardEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Clipboard is empty'**
+  String get clipboardEmpty;
+
+  /// No description provided for @noLinkInClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'No link in clipboard'**
+  String get noLinkInClipboard;
+
+  /// No description provided for @closeMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get closeMessage;
+
   /// No description provided for @hideCard.
   ///
   /// In en, this message translates to:

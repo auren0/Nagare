@@ -161,6 +161,28 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get etaUnderMinute => 'weniger als eine Minute übrig';
+
+  @override
+  String etaMinutes(int count) {
+    return 'noch etwa $count Min.';
+  }
+
+  @override
+  String etaHours(int hours, int minutes) {
+    return 'noch etwa $hours Std. $minutes Min.';
+  }
+
+  @override
+  String get clipboardEmpty => 'Zwischenablage ist leer';
+
+  @override
+  String get noLinkInClipboard => 'Kein Link in der Zwischenablage';
+
+  @override
+  String get closeMessage => 'Schließen';
+
+  @override
   String get hideCard => 'Von der Startseite ausblenden';
 
   @override

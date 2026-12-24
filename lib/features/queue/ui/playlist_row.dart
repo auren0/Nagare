@@ -3,6 +3,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/error_details.dart';
+import '../../../app/widgets/fixed_lines.dart';
+import '../../../app/widgets/media_text.dart';
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/download.dart';
 import '../../../l10n/app_localizations.dart';
@@ -50,7 +52,18 @@ class PlaylistRow extends ConsumerWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(taskStatusText(l10n, task), style: theme.textTheme.labelMedium),
+          const SizedBox(height: lineGap),
+          // Room for the time left, so that the row does not grow with it.
+          FixedLines(
+            lines: task.status == TaskStatus.running ? 2 : 1,
+            style: theme.textTheme.labelMedium,
+            child: Text(
+              taskStatusLines(l10n, task),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelMedium,
+            ),
+          ),
           if (task.error case final error?) ErrorDetails(error),
         ],
       ),

@@ -99,6 +99,7 @@ class DownloadTask {
     this.retried = false,
     this.resolution,
     this.format,
+    this.eta,
   });
 
   final DownloadRequest request;
@@ -116,6 +117,9 @@ class DownloadTask {
   final int? resolution;
   final String? format;
 
+  /// Time left while running. Null until the speed is steady. Not persisted.
+  final Duration? eta;
+
   String get id => request.id;
 
   bool get isActive =>
@@ -131,6 +135,7 @@ class DownloadTask {
     bool? retried,
     int? resolution,
     String? format,
+    Duration? Function()? eta,
   }) => DownloadTask(
     request: request,
     status: status ?? this.status,
@@ -140,5 +145,8 @@ class DownloadTask {
     retried: retried ?? this.retried,
     resolution: resolution ?? this.resolution,
     format: format ?? this.format,
+    eta: (status ?? this.status) != TaskStatus.running
+        ? null
+        : (eta == null ? this.eta : eta()),
   );
 }

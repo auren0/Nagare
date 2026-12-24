@@ -91,8 +91,8 @@ class TaskCard extends ConsumerWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          taskStatusText(l10n, task),
-                          maxLines: 1,
+                          taskStatusLines(l10n, task),
+                          maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.labelMedium,
                         ),

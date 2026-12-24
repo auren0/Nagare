@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../app/widgets/error_details.dart';
 import '../../core/models/download.dart';
+import '../../core/utils/format.dart';
 import '../../engine/background.dart';
 import '../../l10n/app_localizations.dart';
 
@@ -48,7 +49,9 @@ class NotificationSync {
     if (task.isActive) {
       final percent = (task.progress * 100).floor();
       if (!changed) {
-        if (percent == (old!.progress * 100).floor()) return;
+        if (percent == (old!.progress * 100).floor() && task.eta == old.eta) {
+          return;
+        }
         final last = _shown[task.id];
         if (last != null && now().difference(last) < _interval) return;
       }
@@ -79,7 +82,11 @@ class NotificationSync {
             TaskStatus.queued => l10n.statusQueued,
             TaskStatus.processing => l10n.statusProcessing,
             _ when percent == 0 => l10n.preparing,
-            _ => '${l10n.statusRunning} · $percent%',
+            _ => joinFacts([
+              l10n.statusRunning,
+              '$percent%',
+              if (task.eta case final eta?) formatEta(l10n, eta),
+            ]),
           },
           channel: l10n.channelProgress,
           percent: processing || waiting ? null : percent,

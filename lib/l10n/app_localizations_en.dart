@@ -161,6 +161,28 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get etaUnderMinute => 'less than a minute left';
+
+  @override
+  String etaMinutes(int count) {
+    return 'about $count min left';
+  }
+
+  @override
+  String etaHours(int hours, int minutes) {
+    return 'about $hours h $minutes min left';
+  }
+
+  @override
+  String get clipboardEmpty => 'Clipboard is empty';
+
+  @override
+  String get noLinkInClipboard => 'No link in clipboard';
+
+  @override
+  String get closeMessage => 'Close';
+
+  @override
   String get hideCard => 'Hide from home';
 
   @override

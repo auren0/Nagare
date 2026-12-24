@@ -38,6 +38,9 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   not run, the notification's time left only tested)
 - [x] Missing files banner (2026-12-24: animated banner and row removal, toast with Undo; tests; clean up, toast and
   Undo checked on the phone with a release APK, motion itself not judged by eye; Windows not run)
+- [x] Motion 2 (2026-12-24: volume popup, filter chips, list transitions, menus, dialogs, fullscreen, fixed time
+  labels; tests; Android release APK looked at on the phone with screenshots (chips, sort menu, volume, fullscreen,
+  delete dialog cancelled). Motion not judged by eye, removal not tried on the phone, Windows only built)
 - [ ] K. Settings, l10n, errors, release
 
 ## Environment (checked 2026-12-12)
@@ -306,6 +309,15 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Transitions take their duration from `app/motion.dart` (zero when the system removes animations).
 - Snackbars only through `app/widgets/toast.dart`. Text blocks of cards and rows: `app/widgets/media_text.dart`.
 - Volume popup: the Slider only draws; its own gesture area covers the ends of the track.
+
+## Motion 2
+
+- `app/widgets/item_transitions.dart` (`AnimatedItems`) diffs a list by id: rows unfold, fold away and, in
+  Downloads, slide after a change of order. Data is never held back; a removed item only leaves its picture.
+  `lazy` (Downloads) animates only built rows and relies on rows of one height.
+- Home cards use `app/widgets/slot_grid.dart`, so neighbours slide across the two columns.
+- Menus: `AppMenuButton` in `app/widgets/menu_item.dart` (not `PopupMenuButton`). Dialogs: `showAppDialog`.
+- `player_stage.dart` is one layout for windowed and fullscreen video.
 
 ## Open items
 

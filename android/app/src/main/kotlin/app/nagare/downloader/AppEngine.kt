@@ -12,6 +12,8 @@ import app.nagare.downloader.engine.BackgroundHostApi
 import app.nagare.downloader.engine.EngineBridge
 import app.nagare.downloader.engine.EngineHost
 import app.nagare.downloader.engine.EngineHostApi
+import app.nagare.downloader.engine.PlaybackHostApi
+import app.nagare.downloader.playback.PlaybackBridge
 import io.flutter.embedding.engine.FlutterEngine
 
 /**
@@ -31,6 +33,7 @@ object AppEngine {
         val messenger = created.dartExecutor.binaryMessenger
         val host = Host(context)
         EngineHostApi.setUp(messenger, EngineBridge(host, messenger))
+        PlaybackHostApi.setUp(messenger, PlaybackBridge(context, messenger))
         BackgroundHostApi.setUp(
             messenger,
             BackgroundBridge(context, messenger) { host.askNotifications() },

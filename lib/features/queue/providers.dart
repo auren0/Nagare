@@ -68,14 +68,15 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
     _pump();
   }
 
-  Future<void> pauseAll() async {
+  /// [reason] is stored with the tasks and shown with them.
+  Future<void> pauseAll({String? reason}) async {
     final active = [
       for (final task in state)
         if (task.isActive) task.id,
     ];
     // All statuses first, so that a freed slot starts none of them.
     for (final id in active) {
-      _update(id, (t) => t.copyWith(status: TaskStatus.paused));
+      _update(id, (t) => t.copyWith(status: TaskStatus.paused, error: reason));
     }
     for (final id in active) {
       await _stop(id);

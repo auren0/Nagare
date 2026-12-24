@@ -115,6 +115,8 @@ enum NoticeKindMessage { progress, paused, done, failed }
 
 enum NoticeActionMessage { pause, resume, cancel, retry }
 
+enum PlaybackCommandMessage { play, pause, stop, seek, rewind, forward }
+
 class ActionButton {
   ActionButton({required this.action, required this.label});
 
@@ -248,6 +250,118 @@ class NoticeMessage {
   }
 }
 
+class NowPlayingMessage {
+  NowPlayingMessage({
+    required this.title,
+    this.artist,
+    this.artworkUrl,
+    required this.positionMs,
+    required this.durationMs,
+    required this.playing,
+    required this.speed,
+    required this.channel,
+    required this.playLabel,
+    required this.pauseLabel,
+    required this.backLabel,
+    required this.forwardLabel,
+  });
+
+  String title;
+
+  String? artist;
+
+  String? artworkUrl;
+
+  int positionMs;
+
+  int durationMs;
+
+  bool playing;
+
+  double speed;
+
+  String channel;
+
+  String playLabel;
+
+  String pauseLabel;
+
+  String backLabel;
+
+  String forwardLabel;
+
+  List<Object?> _toList() {
+    return <Object?>[
+      title,
+      artist,
+      artworkUrl,
+      positionMs,
+      durationMs,
+      playing,
+      speed,
+      channel,
+      playLabel,
+      pauseLabel,
+      backLabel,
+      forwardLabel,
+    ];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static NowPlayingMessage decode(Object result) {
+    result as List<Object?>;
+    return NowPlayingMessage(
+      title: result[0]! as String,
+      artist: result[1] as String?,
+      artworkUrl: result[2] as String?,
+      positionMs: result[3]! as int,
+      durationMs: result[4]! as int,
+      playing: result[5]! as bool,
+      speed: result[6]! as double,
+      channel: result[7]! as String,
+      playLabel: result[8]! as String,
+      pauseLabel: result[9]! as String,
+      backLabel: result[10]! as String,
+      forwardLabel: result[11]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! NowPlayingMessage || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(title, other.title) &&
+        _deepEquals(artist, other.artist) &&
+        _deepEquals(artworkUrl, other.artworkUrl) &&
+        _deepEquals(positionMs, other.positionMs) &&
+        _deepEquals(durationMs, other.durationMs) &&
+        _deepEquals(playing, other.playing) &&
+        _deepEquals(speed, other.speed) &&
+        _deepEquals(channel, other.channel) &&
+        _deepEquals(playLabel, other.playLabel) &&
+        _deepEquals(pauseLabel, other.pauseLabel) &&
+        _deepEquals(backLabel, other.backLabel) &&
+        _deepEquals(forwardLabel, other.forwardLabel);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'NowPlayingMessage(title: $title, artist: $artist, artworkUrl: $artworkUrl, positionMs: $positionMs, durationMs: $durationMs, playing: $playing, speed: $speed, channel: $channel, playLabel: $playLabel, pauseLabel: $pauseLabel, backLabel: $backLabel, forwardLabel: $forwardLabel)';
+  }
+}
+
 class _PigeonCodec extends StandardMessageCodec {
   const _PigeonCodec();
   @override
@@ -261,11 +375,17 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is NoticeActionMessage) {
       buffer.putUint8(130);
       writeValue(buffer, value.index);
-    } else if (value is ActionButton) {
+    } else if (value is PlaybackCommandMessage) {
       buffer.putUint8(131);
+      writeValue(buffer, value.index);
+    } else if (value is ActionButton) {
+      buffer.putUint8(132);
       writeValue(buffer, value.encode());
     } else if (value is NoticeMessage) {
-      buffer.putUint8(132);
+      buffer.putUint8(133);
+      writeValue(buffer, value.encode());
+    } else if (value is NowPlayingMessage) {
+      buffer.putUint8(134);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -282,9 +402,14 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : NoticeActionMessage.values[value];
       case 131:
-        return ActionButton.decode(readValue(buffer)!);
+        final value = readValue(buffer) as int?;
+        return value == null ? null : PlaybackCommandMessage.values[value];
       case 132:
+        return ActionButton.decode(readValue(buffer)!);
+      case 133:
         return NoticeMessage.decode(readValue(buffer)!);
+      case 134:
+        return NowPlayingMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
     }
@@ -799,6 +924,104 @@ class BackgroundHostApi {
       pigeonVar_channelName,
       isNullValid: true,
     );
+  }
+}
+
+/// The media session, its notification and foreground service.
+class PlaybackHostApi {
+  /// Constructor for [PlaybackHostApi]. The [binaryMessenger] named argument is
+  /// available for dependency injection. If it is left null, the default
+  /// BinaryMessenger will be used which routes to the host platform.
+  PlaybackHostApi({
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) : pigeonVar_binaryMessenger = binaryMessenger,
+       pigeonVar_messageChannelSuffix = messageChannelSuffix.isNotEmpty
+           ? '.$messageChannelSuffix'
+           : '';
+
+  final BinaryMessenger? pigeonVar_binaryMessenger;
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  final String pigeonVar_messageChannelSuffix;
+
+  Future<void> update(NowPlayingMessage now) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.PlaybackHostApi.update$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[now],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+
+  Future<void> clear() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.PlaybackHostApi.clear$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+  }
+}
+
+abstract class PlaybackEvents {
+  static const MessageCodec<Object?> pigeonChannelCodec = _PigeonCodec();
+
+  void onControl(PlaybackCommandMessage command, int positionMs);
+
+  static void setUp(
+    PlaybackEvents? api, {
+    BinaryMessenger? binaryMessenger,
+    String messageChannelSuffix = '',
+  }) {
+    messageChannelSuffix = messageChannelSuffix.isNotEmpty
+        ? '.$messageChannelSuffix'
+        : '';
+    {
+      final pigeonVar_channel = BasicMessageChannel<Object?>(
+        'dev.flutter.pigeon.nagare.PlaybackEvents.onControl$messageChannelSuffix',
+        pigeonChannelCodec,
+        binaryMessenger: binaryMessenger,
+      );
+      if (api == null) {
+        pigeonVar_channel.setMessageHandler(null);
+      } else {
+        pigeonVar_channel.setMessageHandler((Object? message) async {
+          final List<Object?> args = message! as List<Object?>;
+          final PlaybackCommandMessage arg_command =
+              args[0]! as PlaybackCommandMessage;
+          final int arg_positionMs = args[1]! as int;
+          try {
+            api.onControl(arg_command, arg_positionMs);
+            return wrapResponse(empty: true);
+          } on PlatformException catch (e) {
+            return wrapResponse(error: e);
+          } catch (e) {
+            return wrapResponse(
+              error: PlatformException(code: 'error', message: e.toString()),
+            );
+          }
+        });
+      }
+    }
   }
 }
 

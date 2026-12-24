@@ -6,6 +6,7 @@ import '../../core/models/media.dart';
 import '../../engine/download_engine.dart';
 import '../../engine/platform_actions.dart';
 import '../settings/providers.dart';
+import '../settings/ui/engine_error.dart';
 
 /// Plays a finished download in the player chosen in the settings; pictures
 /// open in the built-in viewer.
@@ -37,7 +38,6 @@ Future<void> openExternally(
     await actions.openFile(path);
   } on EngineException catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(e.message)));
+    await showEngineError(context, e.message);
   }
 }

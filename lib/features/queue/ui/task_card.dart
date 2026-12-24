@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/error_details.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/download.dart';
 import '../../../core/utils/format.dart';
@@ -81,11 +82,9 @@ class TaskCard extends ConsumerWidget {
                   Text(uploader, style: muted),
                 if (facts.isNotEmpty) SourceText(source, facts, style: muted),
                 if (task.error case final error?)
-                  Text(
-                    error,
-                    maxLines: 3,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: theme.colorScheme.error),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 4, right: 12),
+                    child: ErrorDetails(error),
                   ),
                 Row(
                   children: [

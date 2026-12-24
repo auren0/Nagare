@@ -113,8 +113,13 @@ class MediaKitPlayer implements MediaPlayer {
   Future<void> stop() => _player.stop();
 
   @override
-  Widget videoView({Key? key}) =>
-      Video(key: key, controller: _video, controls: NoVideoControls);
+  Widget videoView({Key? key}) => Video(
+    key: key,
+    controller: _video,
+    controls: NoVideoControls,
+    // It plays on in the background; the notification stops it.
+    pauseUponEnteringBackgroundMode: false,
+  );
 
   @override
   Future<void> dispose() async {

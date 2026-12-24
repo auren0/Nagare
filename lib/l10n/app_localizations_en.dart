@@ -405,6 +405,76 @@ class AppLocalizationsEn extends AppLocalizations {
   String get channelResults => 'Finished downloads';
 
   @override
+  String get channelPlayback => 'Playback';
+
+  @override
+  String autoSubtitle(String name) {
+    return '$name (auto)';
+  }
+
+  @override
+  String get errorDetails => 'Details';
+
+  @override
+  String get errorTimeLimit =>
+      'Paused: Android limits background downloads to 6 hours a day. Tap Resume to continue.';
+
+  @override
+  String get errorNoSpace => 'Not enough free space on the device';
+
+  @override
+  String get errorUnsupported => 'This site or link is not supported';
+
+  @override
+  String get errorBadCookies =>
+      'This is not a cookies.txt file in Netscape format';
+
+  @override
+  String get errorNoApp => 'No app can open this file';
+
+  @override
+  String get errorDrm =>
+      'The media is copy-protected (DRM) and cannot be downloaded';
+
+  @override
+  String get errorAge =>
+      'Age-restricted. Import cookies from a signed-in browser in Settings > Network.';
+
+  @override
+  String get errorGeo => 'Not available in your country';
+
+  @override
+  String get errorLogin =>
+      'The site asks to sign in. Import cookies in Settings > Network.';
+
+  @override
+  String get errorTooMany => 'Too many requests. Try again later.';
+
+  @override
+  String get errorForbidden =>
+      'The site refused the request. Try again, or update yt-dlp in Settings > General.';
+
+  @override
+  String get errorNotStarted => 'The stream is not live yet or has ended';
+
+  @override
+  String get errorUnavailable =>
+      'Not found: it may have been removed or the link is wrong';
+
+  @override
+  String get errorNetwork =>
+      'No connection to the site. Check the internet and try again.';
+
+  @override
+  String get errorNoPictures => 'No pictures at this link';
+
+  @override
+  String get errorNoMedia => 'No video or audio found at this link';
+
+  @override
+  String get errorUnknown => 'Something went wrong';
+
+  @override
   String setupDownloading(String component, String percent) {
     return 'Downloading $component… $percent';
   }

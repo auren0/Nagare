@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../core/utils/error_kind.dart';
 import '../../engine/background.dart';
 import '../add_link/providers.dart';
 import 'providers.dart';
@@ -31,5 +32,5 @@ class BackgroundController implements BackgroundListener {
       _container.read(sharedLinkProvider.notifier).set(extractLink(text) ?? '');
 
   @override
-  void onTimeLimit() => unawaited(_queue.pauseAll());
+  void onTimeLimit() => unawaited(_queue.pauseAll(reason: timeLimitError));
 }

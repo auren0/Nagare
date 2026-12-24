@@ -41,6 +41,30 @@ void main() {
     });
   });
 
+  test('subtitles: uploaded ones and the spoken language, no translations', () {
+    final tracks = parseSubtitles({
+      'language': 'en',
+      'subtitles': {
+        'de': [
+          {'name': 'German'},
+        ],
+        'live_chat': [],
+        '-all': [],
+      },
+      'automatic_captions': {
+        'en-orig': [
+          {'name': 'English (Original)'},
+        ],
+        'en': [],
+        'fr': [],
+      },
+    });
+    expect(tracks.map((t) => (t.code, t.auto)), [
+      ('de', false),
+      ('en-orig', true),
+    ]);
+  });
+
   group('progress', () {
     double fraction(List<DownloadEvent> events) =>
         events.whereType<ProgressChanged>().single.fraction;
@@ -85,14 +109,18 @@ void main() {
   });
 
   group('args', () {
-    DownloadRequest request({MediaKind kind = MediaKind.video, int? height}) =>
-        DownloadRequest(
-          id: '1',
-          url: 'https://x/v',
-          title: 't',
-          kind: kind,
-          maxHeight: height,
-        );
+    DownloadRequest request({
+      MediaKind kind = MediaKind.video,
+      int? height,
+      List<String> subtitles = const [],
+    }) => DownloadRequest(
+      id: '1',
+      url: 'https://x/v',
+      title: 't',
+      kind: kind,
+      maxHeight: height,
+      subtitles: subtitles,
+    );
 
     test('quality limits the sort, the URL is not among the options', () {
       final args = downloadArgs(request(height: 720));
@@ -103,6 +131,13 @@ void main() {
     test('audio extracts m4a', () {
       final args = downloadArgs(request(kind: MediaKind.audio));
       expect(args, containsAllInOrder(['-x', '--audio-format', 'm4a']));
+    });
+
+    test('chosen subtitles are embedded', () {
+      expect(downloadArgs(request()), isNot(contains('--embed-subs')));
+      final args = downloadArgs(request(subtitles: ['de', 'en-orig']));
+      expect(args, containsAllInOrder(['--sub-langs', 'de,en-orig']));
+      expect(args, contains('--embed-subs'));
     });
   });
 }

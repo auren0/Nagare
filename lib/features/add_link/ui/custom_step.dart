@@ -71,7 +71,9 @@ class _CustomStepState extends ConsumerState<CustomStep> {
               children: [
                 for (final track in result.subtitles)
                   FilterChip(
-                    label: Text(track.name),
+                    label: Text(
+                      track.auto ? l10n.autoSubtitle(track.name) : track.name,
+                    ),
                     selected: _subtitles.contains(track.code),
                     onSelected: (on) => setState(
                       () => on

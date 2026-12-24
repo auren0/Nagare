@@ -13,11 +13,13 @@ import 'data/queue_repository.dart';
 import 'data/settings_store.dart';
 import 'engine/android/android_background.dart';
 import 'engine/android/android_engine.dart';
+import 'engine/android/android_media_controls.dart';
 import 'engine/background.dart';
 import 'engine/desktop/windows_engine.dart';
 import 'engine/desktop/windows_notifications.dart';
 import 'engine/engine_provider.dart';
 import 'engine/download_engine.dart';
+import 'engine/media_controls.dart';
 import 'engine/platform_actions.dart';
 import 'features/queue/background_controller.dart';
 import 'features/queue/notification_sync.dart';
@@ -63,6 +65,9 @@ Future<void> main() async {
       engineSetupProvider.overrideWithValue(windows?.setup),
       imageEngineProvider.overrideWithValue(windows?.images),
       platformActionsProvider.overrideWithValue(android ?? windowsActions),
+      mediaControlsProvider.overrideWithValue(
+        android == null ? null : AndroidMediaControls(),
+      ),
       settingsStoreProvider.overrideWithValue(settings),
       queueRepositoryProvider.overrideWithValue(queue),
       libraryRepositoryProvider.overrideWithValue(

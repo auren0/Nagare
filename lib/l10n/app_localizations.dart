@@ -799,6 +799,126 @@ abstract class AppLocalizations {
   /// **'Finished downloads'**
   String get channelResults;
 
+  /// No description provided for @channelPlayback.
+  ///
+  /// In en, this message translates to:
+  /// **'Playback'**
+  String get channelPlayback;
+
+  /// No description provided for @autoSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} (auto)'**
+  String autoSubtitle(String name);
+
+  /// No description provided for @errorDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details'**
+  String get errorDetails;
+
+  /// No description provided for @errorTimeLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused: Android limits background downloads to 6 hours a day. Tap Resume to continue.'**
+  String get errorTimeLimit;
+
+  /// No description provided for @errorNoSpace.
+  ///
+  /// In en, this message translates to:
+  /// **'Not enough free space on the device'**
+  String get errorNoSpace;
+
+  /// No description provided for @errorUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'This site or link is not supported'**
+  String get errorUnsupported;
+
+  /// No description provided for @errorBadCookies.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not a cookies.txt file in Netscape format'**
+  String get errorBadCookies;
+
+  /// No description provided for @errorNoApp.
+  ///
+  /// In en, this message translates to:
+  /// **'No app can open this file'**
+  String get errorNoApp;
+
+  /// No description provided for @errorDrm.
+  ///
+  /// In en, this message translates to:
+  /// **'The media is copy-protected (DRM) and cannot be downloaded'**
+  String get errorDrm;
+
+  /// No description provided for @errorAge.
+  ///
+  /// In en, this message translates to:
+  /// **'Age-restricted. Import cookies from a signed-in browser in Settings > Network.'**
+  String get errorAge;
+
+  /// No description provided for @errorGeo.
+  ///
+  /// In en, this message translates to:
+  /// **'Not available in your country'**
+  String get errorGeo;
+
+  /// No description provided for @errorLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'The site asks to sign in. Import cookies in Settings > Network.'**
+  String get errorLogin;
+
+  /// No description provided for @errorTooMany.
+  ///
+  /// In en, this message translates to:
+  /// **'Too many requests. Try again later.'**
+  String get errorTooMany;
+
+  /// No description provided for @errorForbidden.
+  ///
+  /// In en, this message translates to:
+  /// **'The site refused the request. Try again, or update yt-dlp in Settings > General.'**
+  String get errorForbidden;
+
+  /// No description provided for @errorNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'The stream is not live yet or has ended'**
+  String get errorNotStarted;
+
+  /// No description provided for @errorUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Not found: it may have been removed or the link is wrong'**
+  String get errorUnavailable;
+
+  /// No description provided for @errorNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection to the site. Check the internet and try again.'**
+  String get errorNetwork;
+
+  /// No description provided for @errorNoPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'No pictures at this link'**
+  String get errorNoPictures;
+
+  /// No description provided for @errorNoMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'No video or audio found at this link'**
+  String get errorNoMedia;
+
+  /// No description provided for @errorUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong'**
+  String get errorUnknown;
+
   /// No description provided for @setupDownloading.
   ///
   /// In en, this message translates to:

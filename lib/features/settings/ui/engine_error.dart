@@ -1,8 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/error_details.dart';
 import '../../../engine/download_engine.dart';
 
-/// Runs an engine call and shows its error as it is.
+/// Runs an engine call and says what went wrong.
 Future<void> runEngineCall(
   BuildContext context,
   Future<Object?> Function() call,
@@ -11,7 +12,22 @@ Future<void> runEngineCall(
     await call();
   } on EngineException catch (e) {
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(e.message)));
+    await showEngineError(context, e.message);
   }
 }
+
+Future<void> showEngineError(BuildContext context, String error) => showDialog(
+  context: context,
+  builder: (context) => AlertDialog(
+    content: SizedBox(
+      width: 360,
+      child: SingleChildScrollView(child: ErrorDetails(error)),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(MaterialLocalizations.of(context).okButtonLabel),
+      ),
+    ],
+  ),
+);

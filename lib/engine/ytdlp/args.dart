@@ -37,6 +37,14 @@ List<String> downloadArgs(DownloadRequest request) {
       // gallery-dl takes these.
       MediaKind.image => const [],
     },
+    // Into the file itself, so that they travel with it.
+    if (request.subtitles.isNotEmpty) ...[
+      '--write-subs',
+      '--write-auto-subs',
+      '--sub-langs',
+      request.subtitles.join(','),
+      '--embed-subs',
+    ],
     '--newline',
     '--progress',
     '--progress-delta',

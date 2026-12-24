@@ -22,10 +22,18 @@ class DownloadService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         instance = this
         val summary = Notices(this).summary(text, channel)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(ID, summary, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
-        } else {
-            startForeground(ID, summary)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(ID, summary, ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC)
+            } else {
+                startForeground(ID, summary)
+            }
+        } catch (e: IllegalStateException) {
+            // Android 15 refuses once the day's dataSync time is used up. The
+            // downloads go on only while the process lives.
+            Log.w(TAG, "service: ${e.message}")
+            stopSelf()
+            return START_NOT_STICKY
         }
         // Stopping before startForeground would crash, so it happens here.
         if (!wanted) stopSelf() else lock()

@@ -409,6 +409,76 @@ class AppLocalizationsRu extends AppLocalizations {
   String get channelResults => 'Завершённые загрузки';
 
   @override
+  String get channelPlayback => 'Воспроизведение';
+
+  @override
+  String autoSubtitle(String name) {
+    return '$name (авто)';
+  }
+
+  @override
+  String get errorDetails => 'Подробности';
+
+  @override
+  String get errorTimeLimit =>
+      'Пауза: Android ограничивает фоновые загрузки 6 часами в сутки. Нажмите «Продолжить».';
+
+  @override
+  String get errorNoSpace => 'Недостаточно места на устройстве';
+
+  @override
+  String get errorUnsupported => 'Этот сайт или ссылка не поддерживается';
+
+  @override
+  String get errorBadCookies => 'Это не файл cookies.txt в формате Netscape';
+
+  @override
+  String get errorNoApp => 'Нет приложения, которое открывает этот файл';
+
+  @override
+  String get errorDrm =>
+      'Файл защищён от копирования (DRM), скачать его нельзя';
+
+  @override
+  String get errorAge =>
+      'Есть возрастное ограничение. Импортируйте cookies из браузера с вашим входом: Настройки > Сеть.';
+
+  @override
+  String get errorGeo => 'Недоступно в вашей стране';
+
+  @override
+  String get errorLogin =>
+      'Сайт требует входа. Импортируйте cookies: Настройки > Сеть.';
+
+  @override
+  String get errorTooMany => 'Слишком много запросов. Попробуйте позже.';
+
+  @override
+  String get errorForbidden =>
+      'Сайт отклонил запрос. Попробуйте ещё раз или обновите yt-dlp: Настройки > Основные.';
+
+  @override
+  String get errorNotStarted =>
+      'Трансляция ещё не началась или уже закончилась';
+
+  @override
+  String get errorUnavailable =>
+      'Не найдено: возможно, удалено или ссылка неверна';
+
+  @override
+  String get errorNetwork =>
+      'Нет связи с сайтом. Проверьте интернет и попробуйте ещё раз.';
+
+  @override
+  String get errorNoPictures => 'По этой ссылке нет картинок';
+
+  @override
+  String get errorNoMedia => 'По этой ссылке не найдено видео или аудио';
+
+  @override
+  String get errorUnknown => 'Что-то пошло не так';
+
+  @override
   String setupDownloading(String component, String percent) {
     return 'Загрузка $component… $percent';
   }

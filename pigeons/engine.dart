@@ -112,6 +112,51 @@ abstract class BackgroundHostApi {
   void setActive(bool active, String text, String channel);
 }
 
+enum PlaybackCommandMessage { play, pause, stop, seek, rewind, forward }
+
+class NowPlayingMessage {
+  NowPlayingMessage({
+    required this.title,
+    required this.positionMs,
+    required this.durationMs,
+    required this.playing,
+    required this.speed,
+    required this.channel,
+    required this.playLabel,
+    required this.pauseLabel,
+    required this.backLabel,
+    required this.forwardLabel,
+    this.artist,
+    this.artworkUrl,
+  });
+
+  String title;
+  String? artist;
+  String? artworkUrl;
+  int positionMs;
+  int durationMs;
+  bool playing;
+  double speed;
+  String channel;
+  String playLabel;
+  String pauseLabel;
+  String backLabel;
+  String forwardLabel;
+}
+
+/// The media session, its notification and foreground service.
+@HostApi()
+abstract class PlaybackHostApi {
+  void update(NowPlayingMessage now);
+
+  void clear();
+}
+
+@FlutterApi()
+abstract class PlaybackEvents {
+  void onControl(PlaybackCommandMessage command, int positionMs);
+}
+
 @FlutterApi()
 abstract class BackgroundEvents {
   void onAction(String taskId, NoticeActionMessage action);

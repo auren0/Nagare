@@ -407,6 +407,79 @@ class AppLocalizationsDe extends AppLocalizations {
   String get channelResults => 'Fertige Downloads';
 
   @override
+  String get channelPlayback => 'Wiedergabe';
+
+  @override
+  String autoSubtitle(String name) {
+    return '$name (automatisch)';
+  }
+
+  @override
+  String get errorDetails => 'Details';
+
+  @override
+  String get errorTimeLimit =>
+      'Pausiert: Android begrenzt Downloads im Hintergrund auf 6 Stunden pro Tag. Tippe auf „Fortsetzen“.';
+
+  @override
+  String get errorNoSpace => 'Nicht genug freier Speicherplatz';
+
+  @override
+  String get errorUnsupported =>
+      'Diese Seite oder dieser Link wird nicht unterstützt';
+
+  @override
+  String get errorBadCookies => 'Das ist keine cookies.txt im Netscape-Format';
+
+  @override
+  String get errorNoApp => 'Keine App kann diese Datei öffnen';
+
+  @override
+  String get errorDrm =>
+      'Das Medium ist kopiergeschützt (DRM) und kann nicht geladen werden';
+
+  @override
+  String get errorAge =>
+      'Altersbeschränkt. Importiere Cookies aus einem angemeldeten Browser unter Einstellungen > Netzwerk.';
+
+  @override
+  String get errorGeo => 'In deinem Land nicht verfügbar';
+
+  @override
+  String get errorLogin =>
+      'Die Seite verlangt eine Anmeldung. Importiere Cookies unter Einstellungen > Netzwerk.';
+
+  @override
+  String get errorTooMany =>
+      'Zu viele Anfragen. Versuche es später noch einmal.';
+
+  @override
+  String get errorForbidden =>
+      'Die Seite hat die Anfrage abgelehnt. Versuche es erneut oder aktualisiere yt-dlp unter Einstellungen > Allgemein.';
+
+  @override
+  String get errorNotStarted =>
+      'Der Livestream läuft noch nicht oder ist beendet';
+
+  @override
+  String get errorUnavailable =>
+      'Nicht gefunden: vielleicht gelöscht oder der Link ist falsch';
+
+  @override
+  String get errorNetwork =>
+      'Keine Verbindung zur Seite. Prüfe das Internet und versuche es erneut.';
+
+  @override
+  String get errorNoPictures => 'Unter diesem Link sind keine Bilder';
+
+  @override
+  String get errorNoMedia =>
+      'Unter diesem Link wurde kein Video oder Audio gefunden';
+
+  @override
+  String get errorUnknown => 'Etwas ist schiefgelaufen';
+
+  @override
   String setupDownloading(String component, String percent) {
     return '$component wird geladen… $percent';
   }

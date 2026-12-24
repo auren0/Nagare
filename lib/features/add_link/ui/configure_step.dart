@@ -6,6 +6,7 @@ import '../../../app/widgets/section_label.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/media.dart';
 import '../../../engine/download_engine.dart';
+import '../../../app/widgets/error_details.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/providers.dart';
 import 'sheet_actions.dart';
@@ -113,14 +114,15 @@ class ConfigureStep extends StatelessWidget {
           Text(l10n.preparing, textAlign: TextAlign.center),
         ] else if (probe.hasError) ...[
           const SizedBox(height: 16),
-          Text(
-            [
-              l10n.probeFailed,
-              if (probe.error case EngineException(:final message)) message,
-              if (imagesHint) l10n.imagesHint,
-            ].join('\n'),
-            style: TextStyle(color: theme.colorScheme.error),
-          ),
+          ErrorDetails(switch (probe.error) {
+            EngineException(:final message) => message,
+            final other => '$other',
+          }),
+          if (imagesHint)
+            Text(
+              l10n.imagesHint,
+              style: TextStyle(color: theme.colorScheme.error),
+            ),
         ],
         SheetActions(
           confirmLabel: l10n.startDownload,

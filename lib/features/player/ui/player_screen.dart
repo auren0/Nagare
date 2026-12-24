@@ -9,9 +9,11 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/empty_state.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
+import '../../../engine/media_controls.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../library/providers.dart';
 import '../media_player.dart';
+import '../now_playing.dart';
 import '../playback_positions.dart';
 import '../providers.dart';
 import 'audio_view.dart';
@@ -36,6 +38,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   late final PlaybackPositions _positions;
   late final AppLifecycleListener _lifecycle;
   final _videoKey = GlobalKey();
+  NowPlayingSync? _nowPlaying;
+  AppLocalizations? _l10n;
 
   LibraryItem? _item;
   bool _notFound = false;
@@ -50,8 +54,11 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _player.playback.addListener(_onPlayback);
     _lifecycle = AppLifecycleListener(
       onInactive: _save,
-      // The activity is gone but the process may live on: do not play unseen.
-      onDetach: _player.pause,
+      // The activity is gone but the process may live on: do not play unseen,
+      // unless the notification is there to stop it.
+      onDetach: () {
+        if (_nowPlaying == null) _player.pause();
+      },
     );
     ref.listenManual(
       libraryProvider,
@@ -70,7 +77,22 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     });
     if (item != null) {
       unawaited(_player.open(path ?? '', start: _positions.read(item.id)));
+      _attachControls();
     }
+  }
+
+  /// The system's controls need the file and the language of the screen.
+  void _attachControls() {
+    final item = _item;
+    final controls = ref.read(mediaControlsProvider);
+    if (_nowPlaying != null || item == null || controls == null) return;
+    if (_l10n == null) return;
+    _nowPlaying = NowPlayingSync(
+      player: _player,
+      controls: controls,
+      item: item,
+      strings: () => _l10n!,
+    );
   }
 
   void _onPlayback() {
@@ -110,12 +132,20 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     _save();
     _player.playback.removeListener(_onPlayback);
     _lifecycle.dispose();
+    _nowPlaying?.dispose();
     if (_item != null) unawaited(_player.stop());
     if (_fullscreen && defaultTargetPlatform == TargetPlatform.android) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
       SystemChrome.setPreferredOrientations([]);
     }
     super.dispose();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _l10n = AppLocalizations.of(context);
+    _attachControls();
   }
 
   @override

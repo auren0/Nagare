@@ -231,6 +231,23 @@ enum class NoticeActionMessage(val raw: Int) {
   }
 }
 
+enum class PlaybackCommandMessage(val raw: Int) {
+  PLAY(0),
+  PAUSE(1),
+  STOP(2),
+  SEEK(3),
+  REWIND(4),
+  FORWARD(5);
+
+  companion object {
+    private val pigeonValues = values()
+
+    fun ofRaw(raw: Int): PlaybackCommandMessage? {
+      return pigeonValues.getOrNull(raw)
+    }
+  }
+}
+
 /** Generated class from Pigeon that represents data sent in messages. */
 data class ActionButton (
   val action: NoticeActionMessage,
@@ -336,6 +353,87 @@ data class NoticeMessage (
     return "NoticeMessage(taskId=$taskId, kind=$kind, title=$title, text=$text, channel=$channel, buttons=$buttons, percent=$percent, path=$path)"
   }
 }
+
+/** Generated class from Pigeon that represents data sent in messages. */
+data class NowPlayingMessage (
+  val title: String,
+  val artist: String? = null,
+  val artworkUrl: String? = null,
+  val positionMs: Long,
+  val durationMs: Long,
+  val playing: Boolean,
+  val speed: Double,
+  val channel: String,
+  val playLabel: String,
+  val pauseLabel: String,
+  val backLabel: String,
+  val forwardLabel: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): NowPlayingMessage {
+      val title = pigeonVar_list[0] as String
+      val artist = pigeonVar_list[1] as String?
+      val artworkUrl = pigeonVar_list[2] as String?
+      val positionMs = pigeonVar_list[3] as Long
+      val durationMs = pigeonVar_list[4] as Long
+      val playing = pigeonVar_list[5] as Boolean
+      val speed = pigeonVar_list[6] as Double
+      val channel = pigeonVar_list[7] as String
+      val playLabel = pigeonVar_list[8] as String
+      val pauseLabel = pigeonVar_list[9] as String
+      val backLabel = pigeonVar_list[10] as String
+      val forwardLabel = pigeonVar_list[11] as String
+      return NowPlayingMessage(title, artist, artworkUrl, positionMs, durationMs, playing, speed, channel, playLabel, pauseLabel, backLabel, forwardLabel)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      title,
+      artist,
+      artworkUrl,
+      positionMs,
+      durationMs,
+      playing,
+      speed,
+      channel,
+      playLabel,
+      pauseLabel,
+      backLabel,
+      forwardLabel,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as NowPlayingMessage
+    return EnginePigeonUtils.deepEquals(this.title, other.title) && EnginePigeonUtils.deepEquals(this.artist, other.artist) && EnginePigeonUtils.deepEquals(this.artworkUrl, other.artworkUrl) && EnginePigeonUtils.deepEquals(this.positionMs, other.positionMs) && EnginePigeonUtils.deepEquals(this.durationMs, other.durationMs) && EnginePigeonUtils.deepEquals(this.playing, other.playing) && EnginePigeonUtils.deepEquals(this.speed, other.speed) && EnginePigeonUtils.deepEquals(this.channel, other.channel) && EnginePigeonUtils.deepEquals(this.playLabel, other.playLabel) && EnginePigeonUtils.deepEquals(this.pauseLabel, other.pauseLabel) && EnginePigeonUtils.deepEquals(this.backLabel, other.backLabel) && EnginePigeonUtils.deepEquals(this.forwardLabel, other.forwardLabel)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + EnginePigeonUtils.deepHash(this.title)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.artist)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.artworkUrl)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.positionMs)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.durationMs)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.playing)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.speed)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.channel)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.playLabel)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.pauseLabel)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.backLabel)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.forwardLabel)
+    return result
+  }
+  override fun toString(): String {
+    return "NowPlayingMessage(title=$title, artist=$artist, artworkUrl=$artworkUrl, positionMs=$positionMs, durationMs=$durationMs, playing=$playing, speed=$speed, channel=$channel, playLabel=$playLabel, pauseLabel=$pauseLabel, backLabel=$backLabel, forwardLabel=$forwardLabel)"
+  }
+}
 private open class EnginePigeonCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
@@ -350,13 +448,23 @@ private open class EnginePigeonCodec : StandardMessageCodec() {
         }
       }
       131.toByte() -> {
-        (readValue(buffer) as? List<Any?>)?.let {
-          ActionButton.fromList(it)
+        (readValue(buffer) as Long?)?.let {
+          PlaybackCommandMessage.ofRaw(it.toInt())
         }
       }
       132.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
+          ActionButton.fromList(it)
+        }
+      }
+      133.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
           NoticeMessage.fromList(it)
+        }
+      }
+      134.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          NowPlayingMessage.fromList(it)
         }
       }
       else -> super.readValueOfType(type, buffer)
@@ -372,12 +480,20 @@ private open class EnginePigeonCodec : StandardMessageCodec() {
         stream.write(130)
         writeValue(stream, value.raw.toLong())
       }
-      is ActionButton -> {
+      is PlaybackCommandMessage -> {
         stream.write(131)
+        writeValue(stream, value.raw.toLong())
+      }
+      is ActionButton -> {
+        stream.write(132)
         writeValue(stream, value.toList())
       }
       is NoticeMessage -> {
-        stream.write(132)
+        stream.write(133)
+        writeValue(stream, value.toList())
+      }
+      is NowPlayingMessage -> {
+        stream.write(134)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -850,6 +966,89 @@ interface BackgroundHostApi {
         } else {
           channel.setMessageHandler(null)
         }
+      }
+    }
+  }
+}
+/**
+ * The media session, its notification and foreground service.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface PlaybackHostApi {
+  fun update(now: NowPlayingMessage)
+  fun clear()
+
+  companion object {
+    /** The codec used by PlaybackHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      EnginePigeonCodec()
+    }
+    /** Sets up an instance of `PlaybackHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: PlaybackHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.PlaybackHostApi.update$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val nowArg = args[0] as NowPlayingMessage
+            val wrapped: List<Any?> = try {
+              api.update(nowArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.PlaybackHostApi.clear$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.clear()
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class PlaybackEvents(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by PlaybackEvents. */
+    val codec: MessageCodec<Any?> by lazy {
+      EnginePigeonCodec()
+    }
+  }
+  suspend fun onControl(commandArg: PlaybackCommandMessage, positionMsArg: Long)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.nagare.PlaybackEvents.onControl$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(commandArg, positionMsArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(EnginePigeonUtils.createConnectionError(channelName))
+        } 
       }
     }
   }

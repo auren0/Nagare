@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import '../../app/widgets/error_details.dart';
 import '../../core/models/download.dart';
 import '../../engine/background.dart';
 import '../../l10n/app_localizations.dart';
@@ -100,12 +101,15 @@ class NotificationSync {
       ),
       TaskStatus.failed => (
         NoticeKind.failed,
-        '${l10n.statusFailed}: ${task.error}',
+        '${l10n.statusFailed}: ${friendlyError(l10n, task.error ?? '')}',
         {NoticeAction.retry: l10n.retry},
       ),
       _ => (
         NoticeKind.paused,
-        l10n.statusPaused,
+        // The system, not the user, paused it: say why.
+        task.error == null
+            ? l10n.statusPaused
+            : friendlyError(l10n, task.error!),
         {NoticeAction.resume: l10n.resume},
       ),
     };

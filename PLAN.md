@@ -27,7 +27,9 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] P. Polish and delete (2026-12-24: delete from the app or with the file, OLED theme, player controls, 流 on
   home, empty states; main flows run on Windows. On the phone: download, player, delete with the file checked)
 - [ ] H2. Android gallery-dl (after H, verified on a real phone)
-- [ ] I. Player extras
+- [x] I. Background playback, Android subtitles, release build, errors (2026-12-24: checked on the phone with
+  a release APK; the lock screen itself not yet seen)
+- [ ] I2. Player extras: gestures, double-tap seek, mini-player, PiP
 - [ ] J. Playlists, subtitles, library tools
 - [ ] K. Settings, l10n, errors, release
 
@@ -88,7 +90,8 @@ tasks that were running come back as "paused".
 | Area | Choice |
 |---|---|
 | State / routing / db | flutter_riverpod 3, go_router, drift |
-| Player | media_kit 1.2 + audio_service (background audio); one `Player` instance shared with mini-player |
+| Player | media_kit 1.2; one `Player` instance shared with mini-player |
+| Background playback | own MediaSession + `mediaPlayback` service (not audio_service: it destroys the cached Flutter engine when its service ends without an activity, which would kill the download queue) |
 | PiP, share intent, notifications | own Kotlin (small, no extra plugins) |
 | Android channel | pigeon (typed calls and callbacks) |
 | Background | own foreground service (`dataSync`; Android 15 caps it at 6 h per 24 h) |
@@ -104,7 +107,7 @@ tasks that were running come back as "paused".
 ### Android storage
 yt-dlp needs real paths, so download into an app-private work dir, then publish to MediaStore
 (`Movies/Nagare`, `Music/Nagare`) or a user-picked SAF folder. No `MANAGE_EXTERNAL_STORAGE`.
-API 24-28 needs the legacy write permission. Subtitles are embedded on Android, sidecar files on desktop.
+API 24-28 needs the legacy write permission. Chosen subtitles are embedded into the file on every platform.
 
 ### Desktop binaries
 Downloaded on first run into app support dir; SHA-256 verified before first execution; arguments passed as a list
@@ -190,6 +193,21 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Leaving the player stops it. No background audio service yet: Android may stop sound of a hidden app
   (part I).
 
+## Background playback, subtitles, release, errors (part I, checked on the phone 2026-12-24)
+
+- `features/player/now_playing.dart` mirrors the player into `engine/media_controls.dart` while a file is
+  open; Kotlin `playback/` holds the MediaSession, notification, audio focus, noisy receiver and wake lock.
+  Leaving the player stops it; swiping the app away stops it only when paused.
+- `Video(pauseUponEnteringBackgroundMode: false)`: without it media_kit pauses a video in the background.
+- Android 13+ builds the buttons from `PlaybackState` custom actions, older versions from the notification.
+- Subtitles: uploaded ones plus the automatic ones of the spoken language (`parseSubtitles`).
+- Release: R8 keep rules in `android/app/proguard-rules.pro` (youtubedl-android ships none). A fresh
+  install was tried under a temporary `applicationIdSuffix`. Still signed with the debug key (part K).
+- Time limit, tried with `device_config put activity_manager data_sync_fgs_timeout_duration 8000` (delete
+  it afterwards): tasks pause with a reason; a refused `startForeground` no longer crashes.
+- Errors: the raw text is stored; `core/utils/error_kind.dart` picks the sentence shown, the raw text is
+  behind "Details".
+
 ## Sources (part H)
 
 - Names and domains: `core/utils/source_name.dart` (the library stores the name). Logos and brand colors:
@@ -222,14 +240,11 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 
 ## Open items
 
-- A failed card still shows the raw yt-dlp or gallery-dl message (part K).
 - gallery-dl failed on a direct upload.wikimedia.org picture link (a gstatic.com one worked); not examined.
-
-- Subtitles are not offered on Android yet (`parseProbe` returns none).
-- Release build (R8) not checked on a device.
+- Lock screen controls: the media session works from the notification shade; the lock screen itself was not
+  looked at (the phone has a PIN).
+- Audio focus loss and unplugged headphones are handled but were not exercised with a call or a headset.
 - Windows: audio download, cookies import and the update button not yet tried in the real app.
-- Android 15 dataSync time limit (`onTimeout`) is handled but not exercised.
-- Failed-task text is the yt-dlp message, not yet mapped to readable errors (part K).
 ## Risks
 
 1. TikTok may start to require browser impersonation (curl_cffi), which 0.18.1 lacks (upstream issue #326).

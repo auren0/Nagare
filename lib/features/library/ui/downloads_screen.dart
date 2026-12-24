@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/empty_state.dart';
 import '../../../app/widgets/large_title_page.dart';
+import '../../../app/widgets/optional_scrollbar.dart';
 import '../../../app/widgets/tile_group.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
@@ -47,73 +48,78 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     // Only what the filters show can be selected.
     _selected.retainAll({for (final item in shown) item.id});
     final selecting = _selected.isNotEmpty;
-    final page = LargeTitlePage(
-      title: selecting ? l10n.selected(_selected.length) : l10n.downloads,
-      leading: selecting
-          ? IconButton(
-              tooltip: l10n.cancel,
-              icon: const Icon(FluentIcons.dismiss_24_regular),
-              onPressed: () => setState(_selected.clear),
+    final page = OptionalScrollbar(
+      builder: (scroll) => LargeTitlePage(
+        controller: scroll,
+        title: selecting ? l10n.selected(_selected.length) : l10n.downloads,
+        leading: selecting
+            ? IconButton(
+                tooltip: l10n.cancel,
+                icon: const Icon(FluentIcons.dismiss_24_regular),
+                onPressed: () => setState(_selected.clear),
+              )
+            : null,
+        actions: selecting
+            ? [
+                IconButton(
+                  tooltip: l10n.selectAll,
+                  icon: const Icon(FluentIcons.select_all_on_24_regular),
+                  onPressed: () => setState(
+                    () => _selected.addAll([for (final item in shown) item.id]),
+                  ),
+                ),
+                IconButton(
+                  tooltip: l10n.delete,
+                  icon: const Icon(FluentIcons.delete_24_regular),
+                  onPressed: () => confirmDelete(context, ref, {..._selected}),
+                ),
+                const SizedBox(width: 8),
+              ]
+            : null,
+        slivers: [
+          if (items.isNotEmpty)
+            SliverToBoxAdapter(
+              child: FilterBar(
+                kind: kind,
+                source: source,
+                sources: sources,
+                images: images,
+                onKind: (kind) => setState(() => _kind = kind),
+                onSource: (source) => setState(() => _source = source),
+              ),
+            ),
+          if (shown.isEmpty)
+            SliverFillRemaining(
+              hasScrollBody: false,
+              child: Center(
+                child: EmptyState(
+                  icon: items.isEmpty
+                      ? FluentIcons.video_clip_multiple_24_regular
+                      : FluentIcons.filter_24_regular,
+                  text: items.isEmpty ? l10n.libraryEmpty : l10n.filterEmpty,
+                ),
+              ),
             )
-          : null,
-      actions: selecting
-          ? [
-              IconButton(
-                tooltip: l10n.selectAll,
-                icon: const Icon(FluentIcons.select_all_on_24_regular),
-                onPressed: () => setState(
-                  () => _selected.addAll([for (final item in shown) item.id]),
-                ),
-              ),
-              IconButton(
-                tooltip: l10n.delete,
-                icon: const Icon(FluentIcons.delete_24_regular),
-                onPressed: () => confirmDelete(context, ref, {..._selected}),
-              ),
-              const SizedBox(width: 8),
-            ]
-          : null,
-      slivers: [
-        if (items.isNotEmpty)
-          SliverToBoxAdapter(
-            child: FilterBar(
-              kind: kind,
-              source: source,
-              sources: sources,
-              images: images,
-              onKind: (kind) => setState(() => _kind = kind),
-              onSource: (source) => setState(() => _source = source),
-            ),
-          ),
-        if (shown.isEmpty)
-          SliverFillRemaining(
-            hasScrollBody: false,
-            child: Center(
-              child: EmptyState(
-                icon: items.isEmpty
-                    ? FluentIcons.video_clip_multiple_24_regular
-                    : FluentIcons.filter_24_regular,
-                text: items.isEmpty ? l10n.libraryEmpty : l10n.filterEmpty,
-              ),
-            ),
-          )
-        else
-          SliverPadding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            sliver: SliverList.builder(
-              itemCount: shown.length,
-              itemBuilder: (context, i) => GroupItem(
-                first: i == 0,
-                last: i == shown.length - 1,
-                child: VideoRow(
-                  item: shown[i],
-                  selected: selecting ? _selected.contains(shown[i].id) : null,
-                  onSelect: () => _toggle(shown[i].id),
+          else
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: SliverList.builder(
+                itemCount: shown.length,
+                itemBuilder: (context, i) => GroupItem(
+                  first: i == 0,
+                  last: i == shown.length - 1,
+                  child: VideoRow(
+                    item: shown[i],
+                    selected: selecting
+                        ? _selected.contains(shown[i].id)
+                        : null,
+                    onSelect: () => _toggle(shown[i].id),
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
     return PopScope(
       canPop: !selecting,

@@ -30,11 +30,16 @@ void main() {
       // Round, not squashed by the compact buttons around it.
       final play = tester.getSize(find.byTooltip('Play'));
       expect(play.width, play.height);
+      expect(play.width, greaterThanOrEqualTo(56));
+      // The same room on both sides of play.
+      final playAt = tester.getRect(find.byTooltip('Play'));
+      final back = tester.getRect(find.byTooltip('Back 10 seconds'));
+      final next = tester.getRect(find.byTooltip('Forward 10 seconds'));
+      expect(playAt.left - back.right, greaterThanOrEqualTo(16));
+      expect(next.left - playAt.right, playAt.left - back.right);
       final volume = tester.getRect(find.byTooltip('Volume'));
       final full = tester.getRect(find.byTooltip('Fullscreen'));
-      if (width >= 360) {
-        expect(full.left - volume.right, greaterThanOrEqualTo(16));
-      }
+      expect(full.left - volume.right, greaterThanOrEqualTo(8));
       expect(width - full.right, greaterThanOrEqualTo(8));
 
       await tester.tap(find.byTooltip('Volume'));

@@ -37,6 +37,18 @@ class AppearancePage extends ConsumerWidget {
                   value: ref.watch(dynamicColorProvider),
                   onChanged: ref.read(dynamicColorProvider.notifier).set,
                 ),
+                SwitchListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 4,
+                  ),
+                  secondary: const TileIcon(
+                    FluentIcons.arrow_bidirectional_up_down_24_regular,
+                  ),
+                  title: Text(l10n.showScrollbar),
+                  value: ref.watch(scrollbarProvider),
+                  onChanged: ref.read(scrollbarProvider.notifier).set,
+                ),
               ],
             ),
             TileGroup(

@@ -149,6 +149,11 @@
   "errorUnknown": "Something went wrong",
   "pictureInPicture": "Picture-in-picture",
   "stopPlayback": "Stop playback",
+  "showScrollbar": "Show scrollbar",
+  "subtitleSize": "Subtitle size",
+  "sizeSmall": "Small",
+  "sizeMedium": "Medium",
+  "sizeLarge": "Large",
   "setupDownloading": "Downloading {component}… {percent}",
   "@setupDownloading": {"placeholders": {"component": {"type": "String"}, "percent": {"type": "String"}}}
 }

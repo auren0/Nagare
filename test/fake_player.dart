@@ -36,6 +36,23 @@ class FakeMediaPlayer implements MediaPlayer {
   Future<void> seek(Duration position) async =>
       state.value = state.value.copyWith(position: position);
 
+  /// Places scrubbed over while dragging.
+  final scrubbed = <Duration>[];
+
+  @override
+  Future<void> scrub(Duration position) async {
+    scrubbed.add(position);
+    await seek(position);
+  }
+
+  @override
+  Future<void> skip(Duration step) async {
+    var to = state.value.position + step;
+    if (to < Duration.zero) to = Duration.zero;
+    if (to > state.value.duration) to = state.value.duration;
+    await seek(to);
+  }
+
   @override
   Future<void> setRate(double rate) async =>
       state.value = state.value.copyWith(rate: rate);

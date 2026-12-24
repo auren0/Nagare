@@ -69,22 +69,29 @@ class SourceText extends StatelessWidget {
   final int? maxLines;
 
   @override
-  Widget build(BuildContext context) => Text.rich(
-    TextSpan(
+  Widget build(BuildContext context) {
+    final line = Text(
+      text,
+      style: style,
+      maxLines: maxLines,
+      overflow: maxLines == null ? null : TextOverflow.ellipsis,
+    );
+    final source = this.source;
+    if (source == null) return line;
+    // The logo sits in the middle of the first line, however big the font is.
+    final font = DefaultTextStyle.of(context).style.merge(style);
+    final height = MediaQuery.textScalerOf(context)
+        .scale((font.fontSize ?? 14) * (font.height ?? 1.4));
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        if (source case final source?)
-          WidgetSpan(
-            alignment: PlaceholderAlignment.middle,
-            child: Padding(
-              padding: const EdgeInsets.only(right: 8),
-              child: SourceLogo(source, size: 14),
-            ),
-          ),
-        TextSpan(text: text),
+        SizedBox(
+          height: height,
+          child: Center(child: SourceLogo(source, size: 14)),
+        ),
+        const SizedBox(width: 8),
+        Flexible(child: line),
       ],
-    ),
-    style: style,
-    maxLines: maxLines,
-    overflow: maxLines == null ? null : TextOverflow.ellipsis,
-  );
+    );
+  }
 }

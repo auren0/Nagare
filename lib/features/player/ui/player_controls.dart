@@ -9,15 +9,6 @@ import 'volume_button.dart';
 
 const skipStep = Duration(seconds: 10);
 
-/// Seeks by [step], staying inside the file.
-void skip(MediaPlayer player, Duration step) {
-  final playback = player.playback.value;
-  var target = playback.position + step;
-  if (target < Duration.zero) target = Duration.zero;
-  if (target > playback.duration) target = playback.duration;
-  player.seek(target);
-}
-
 void toggleMute(MediaPlayer player) =>
     player.setVolume(player.playback.value.volume == 0 ? 100 : 0);
 
@@ -51,6 +42,7 @@ class PlayerControls extends StatelessWidget {
           SeekBar(
             position: playback.position,
             duration: playback.duration,
+            onScrub: player.scrub,
             onSeek: player.seek,
           ),
           LayoutBuilder(
@@ -58,6 +50,10 @@ class PlayerControls extends StatelessWidget {
               // A phone held upright: smaller buttons, less space around.
               final compact = constraints.maxWidth < 480;
               final gap = SizedBox(width: compact ? 0 : 12);
+              // Play is the one most used: room around it on any width.
+              const around = SizedBox(width: 16);
+              // The narrowest phones have no room for full-size buttons.
+              final tight = constraints.maxWidth < 344;
               // Two equal sides keep the play button in the exact middle.
               final row = Row(
                 children: [
@@ -82,15 +78,20 @@ class PlayerControls extends StatelessWidget {
                   IconButton(
                     tooltip: l10n.skipBack,
                     icon: const Icon(FluentIcons.skip_back_10_24_regular),
-                    onPressed: () => skip(player, -skipStep),
+                    onPressed: () => player.skip(-skipStep),
                   ),
-                  gap,
+                  around,
                   IconButton.filled(
                     tooltip: playback.playing ? l10n.pause : l10n.play,
-                    iconSize: 32,
-                    padding: EdgeInsets.all(compact ? 8 : 12),
-                    // Compact density would squash it into an oval.
+                    iconSize: 38,
+                    padding: EdgeInsets.zero,
+                    // Compact density would squash it into an oval, and the
+                    // narrow buttons' size would shrink it.
                     visualDensity: VisualDensity.standard,
+                    style: IconButton.styleFrom(
+                      fixedSize: Size.square(compact ? 56 : 66),
+                      minimumSize: Size.square(compact ? 56 : 66),
+                    ),
                     icon: Icon(
                       playback.playing
                           ? FluentIcons.pause_32_filled
@@ -98,11 +99,11 @@ class PlayerControls extends StatelessWidget {
                     ),
                     onPressed: player.playOrPause,
                   ),
-                  gap,
+                  around,
                   IconButton(
                     tooltip: l10n.skipForward,
                     icon: const Icon(FluentIcons.skip_forward_10_24_regular),
-                    onPressed: () => skip(player, skipStep),
+                    onPressed: () => player.skip(skipStep),
                   ),
                   gap,
                   Expanded(
@@ -137,6 +138,12 @@ class PlayerControls extends StatelessWidget {
                         data: IconButtonThemeData(
                           style: IconButton.styleFrom(
                             visualDensity: VisualDensity.compact,
+                            padding: tight ? EdgeInsets.zero : null,
+                            fixedSize: tight ? const Size.square(32) : null,
+                            minimumSize: tight ? const Size.square(32) : null,
+                            tapTargetSize: tight
+                                ? MaterialTapTargetSize.shrinkWrap
+                                : null,
                           ),
                         ),
                         child: row,

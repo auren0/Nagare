@@ -198,7 +198,7 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 
 - `features/player/now_playing.dart` mirrors the player into `engine/media_controls.dart` while a file is
   open; Kotlin `playback/` holds the MediaSession, notification, audio focus, noisy receiver and wake lock.
-  Leaving the player stops it; swiping the app away stops it only when paused.
+  Closing the mini-player stops it; swiping the app away stops it only when paused.
 - `Video(pauseUponEnteringBackgroundMode: false)`: without it media_kit pauses a video in the background.
 - Android 13+ builds the buttons from `PlaybackState` custom actions, older versions from the notification.
 - Subtitles: uploaded ones plus the automatic ones of the spoken language (`parseSubtitles`).
@@ -219,6 +219,20 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - PiP: `engine/screen_controls.dart`, Kotlin `playback/ScreenBridge.kt`. Allowed while a video plays
   (automatic on Android 12+, `onUserLeaveHint` before); closing the small window pauses. Android 8-12 get no
   play/pause in the window unless the system shows the media session's (not tried below Android 17).
+
+## Seeking, subtitles, small UI fixes (after I2, 2026-12-24)
+
+- media_kit sets `hr-seek=yes`, so every absolute seek was exact. Taps and drags now seek to keyframes; an
+  exact seek follows on release only on the desktop up to 1080p. Where it does not (phone, 4K), the ±10 s
+  skips land on keyframes too. Position events are ignored until mpv finishes seeking.
+- Measured on a local 60 s H.264 file with a keyframe every 250 frames, median, exact → keyframe: Windows 4K
+  786 → 58 ms, 1080p 287 → 25 ms; phone 4K 4327 → 361 ms, 1080p 1484 → 134 ms. `hr-seek-framedrop` did not help.
+- Subtitles are drawn by `ui/subtitle_overlay.dart`, not media_kit: size follows the picture (floor 14 px),
+  setting `subtitleSize` (small, medium, large).
+- Setting `scrollbar` (default on): `app/widgets/optional_scrollbar.dart`, home and Downloads.
+- `ic_notification.xml` scales the glyph to 0.72: at full size the system clipped it in the media card.
+- The source line of a card is a `Row` (`SourceText`), not a `WidgetSpan`. A logo touching the card's left
+  edge was not reproduced on the test phone.
 
 ## Sources (part H)
 

@@ -487,6 +487,21 @@ class AppLocalizationsDe extends AppLocalizations {
   String get stopPlayback => 'Wiedergabe beenden';
 
   @override
+  String get showScrollbar => 'Bildlaufleiste anzeigen';
+
+  @override
+  String get subtitleSize => 'Untertitelgröße';
+
+  @override
+  String get sizeSmall => 'Klein';
+
+  @override
+  String get sizeMedium => 'Mittel';
+
+  @override
+  String get sizeLarge => 'Groß';
+
+  @override
   String setupDownloading(String component, String percent) {
     return '$component wird geladen… $percent';
   }

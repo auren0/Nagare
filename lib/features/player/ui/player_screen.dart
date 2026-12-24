@@ -68,6 +68,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
       });
     }
   }
+
   void _setFullscreen(bool value) {
     if (value == _fullscreen) return;
     setState(() => _fullscreen = value);
@@ -98,6 +99,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     }
     super.dispose();
   }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);

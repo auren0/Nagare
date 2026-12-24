@@ -83,7 +83,15 @@ abstract interface class MediaPlayer {
 
   Future<void> playOrPause();
   Future<void> pause();
+
+  /// Goes to a place; the playback value shows it at once.
   Future<void> seek(Duration position);
+
+  /// A rough but quick [seek] for a finger that is still moving.
+  Future<void> scrub(Duration position);
+
+  /// Jumps forward or back.
+  Future<void> skip(Duration step);
   Future<void> setRate(double rate);
   Future<void> setVolume(double volume);
 

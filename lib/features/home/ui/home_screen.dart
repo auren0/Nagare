@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/empty_state.dart';
 import '../../../app/widgets/large_title_page.dart';
+import '../../../app/widgets/optional_scrollbar.dart';
 import '../../../app/widgets/setup_banner.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../core/utils/source_name.dart';
@@ -97,42 +98,45 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: maxContentWidth),
-          child: ListView(
-            // The bottom space keeps the last card clear of the buttons.
-            padding: const EdgeInsets.fromLTRB(24, 8, 24, 176),
-            children: [
-              const HomeHeader(),
-              const SizedBox(height: 8),
-              ValueListenableBuilder(
-                valueListenable: _controller,
-                builder: (context, value, _) {
-                  final source = sourceName(value.text.trim());
-                  return TextField(
-                    controller: _controller,
-                    keyboardType: TextInputType.url,
-                    autocorrect: false,
-                    onSubmitted: (_) => _open(),
-                    decoration: InputDecoration(
-                      labelText: l10n.videoLink,
-                      errorText: _invalid ? l10n.invalidLink : null,
-                      errorMaxLines: 2,
-                      prefixIcon: sourceBrands.containsKey(source)
-                          ? Center(widthFactor: 1, child: SourceLogo(source!))
-                          : const Icon(FluentIcons.link_24_regular),
-                    ),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              const SetupBanner(),
-              if (tasks.isEmpty)
-                EmptyState(
-                  icon: FluentIcons.arrow_download_24_regular,
-                  text: l10n.homeHint,
-                )
-              else
-                TaskGrid(tasks: tasks),
-            ],
+          child: OptionalScrollbar(
+            builder: (scroll) => ListView(
+              controller: scroll,
+              // The bottom space keeps the last card clear of the buttons.
+              padding: const EdgeInsets.fromLTRB(24, 8, 24, 176),
+              children: [
+                const HomeHeader(),
+                const SizedBox(height: 8),
+                ValueListenableBuilder(
+                  valueListenable: _controller,
+                  builder: (context, value, _) {
+                    final source = sourceName(value.text.trim());
+                    return TextField(
+                      controller: _controller,
+                      keyboardType: TextInputType.url,
+                      autocorrect: false,
+                      onSubmitted: (_) => _open(),
+                      decoration: InputDecoration(
+                        labelText: l10n.videoLink,
+                        errorText: _invalid ? l10n.invalidLink : null,
+                        errorMaxLines: 2,
+                        prefixIcon: sourceBrands.containsKey(source)
+                            ? Center(widthFactor: 1, child: SourceLogo(source!))
+                            : const Icon(FluentIcons.link_24_regular),
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 16),
+                const SetupBanner(),
+                if (tasks.isEmpty)
+                  EmptyState(
+                    icon: FluentIcons.arrow_download_24_regular,
+                    text: l10n.homeHint,
+                  )
+                else
+                  TaskGrid(tasks: tasks),
+              ],
+            ),
           ),
         ),
       ),

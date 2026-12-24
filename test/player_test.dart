@@ -117,10 +117,12 @@ void main() {
     expect(player.state.value.playing, isFalse);
 
     // A tap on the bar goes back without starting over.
-    await tester.tap(find.descendant(
-      of: find.byType(MiniPlayer),
-      matching: find.text('Mountain river at dawn'),
-    ));
+    await tester.tap(
+      find.descendant(
+        of: find.byType(MiniPlayer),
+        matching: find.text('Mountain river at dawn'),
+      ),
+    );
     await tester.pumpAndSettle();
     expect(find.byTooltip('Fullscreen'), findsOneWidget);
     expect(player.state.value.position, const Duration(seconds: 20));

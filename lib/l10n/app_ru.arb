@@ -139,5 +139,10 @@
   "errorUnknown": "Что-то пошло не так",
   "pictureInPicture": "Картинка в картинке",
   "stopPlayback": "Остановить воспроизведение",
+  "showScrollbar": "Показывать полосу прокрутки",
+  "subtitleSize": "Размер субтитров",
+  "sizeSmall": "Мелкие",
+  "sizeMedium": "Средние",
+  "sizeLarge": "Крупные",
   "setupDownloading": "Загрузка {component}… {percent}"
 }

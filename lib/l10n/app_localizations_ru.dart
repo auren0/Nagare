@@ -486,6 +486,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get stopPlayback => 'Остановить воспроизведение';
 
   @override
+  String get showScrollbar => 'Показывать полосу прокрутки';
+
+  @override
+  String get subtitleSize => 'Размер субтитров';
+
+  @override
+  String get sizeSmall => 'Мелкие';
+
+  @override
+  String get sizeMedium => 'Средние';
+
+  @override
+  String get sizeLarge => 'Крупные';
+
+  @override
   String setupDownloading(String component, String percent) {
     return 'Загрузка $component… $percent';
   }

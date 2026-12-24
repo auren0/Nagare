@@ -139,5 +139,10 @@
   "errorUnknown": "Etwas ist schiefgelaufen",
   "pictureInPicture": "Bild-in-Bild",
   "stopPlayback": "Wiedergabe beenden",
+  "showScrollbar": "Bildlaufleiste anzeigen",
+  "subtitleSize": "Untertitelgröße",
+  "sizeSmall": "Klein",
+  "sizeMedium": "Mittel",
+  "sizeLarge": "Groß",
   "setupDownloading": "{component} wird geladen… {percent}"
 }

@@ -482,6 +482,21 @@ class AppLocalizationsEn extends AppLocalizations {
   String get stopPlayback => 'Stop playback';
 
   @override
+  String get showScrollbar => 'Show scrollbar';
+
+  @override
+  String get subtitleSize => 'Subtitle size';
+
+  @override
+  String get sizeSmall => 'Small';
+
+  @override
+  String get sizeMedium => 'Medium';
+
+  @override
+  String get sizeLarge => 'Large';
+
+  @override
   String setupDownloading(String component, String percent) {
     return 'Downloading $component… $percent';
   }

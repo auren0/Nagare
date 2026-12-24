@@ -14,7 +14,10 @@ class LargeTitlePage extends StatelessWidget {
     this.bigTitle = false,
     this.leading,
     this.actions,
+    this.controller,
   });
+
+  final ScrollController? controller;
 
   final Widget? leading;
   final List<Widget>? actions;
@@ -50,6 +53,7 @@ class LargeTitlePage extends StatelessWidget {
     );
     return Scaffold(
       body: CustomScrollView(
+        controller: controller,
         slivers: [
           appBar,
           for (final sliver in slivers)

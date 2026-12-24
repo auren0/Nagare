@@ -63,6 +63,23 @@ class _GeneralPageState extends ConsumerState<GeneralPage> {
                     ),
                 ],
               ),
+            TileGroup(
+              label: l10n.subtitleSize,
+              children: [
+                for (final (size, label) in [
+                  (SubtitleSize.small, l10n.sizeSmall),
+                  (SubtitleSize.medium, l10n.sizeMedium),
+                  (SubtitleSize.large, l10n.sizeLarge),
+                ])
+                  ChoiceTile(
+                    icon: FluentIcons.text_font_size_24_regular,
+                    label: label,
+                    selected: ref.watch(subtitleSizeProvider) == size,
+                    onTap: () =>
+                        ref.read(subtitleSizeProvider.notifier).set(size),
+                  ),
+              ],
+            ),
             const ImagesGroup(),
             TileGroup(
               label: l10n.engine,

@@ -57,7 +57,7 @@ class _VideoGesturesState extends ConsumerState<VideoGestures> {
 
   void _doubleTap() {
     final back = _tap.dx < context.size!.width / 2;
-    skip(widget.player, back ? -skipStep : skipStep);
+    widget.player.skip(back ? -skipStep : skipStep);
     _show(
       back
           ? FluentIcons.skip_back_10_24_regular
@@ -82,9 +82,7 @@ class _VideoGesturesState extends ConsumerState<VideoGestures> {
     // The whole height of the picture, but never less than a thumb's sweep.
     final height = context.size!.height.clamp(240.0, double.infinity);
     final next = _level = (level - d.delta.dy / height).clamp(0.0, 1.0);
-    unawaited(
-      _volume ? screen.setVolume(next) : screen.setBrightness(next),
-    );
+    unawaited(_volume ? screen.setVolume(next) : screen.setBrightness(next));
     _show(
       _volume
           ? (next == 0
@@ -108,9 +106,7 @@ class _VideoGesturesState extends ConsumerState<VideoGestures> {
       onTap: widget.onTap,
       onDoubleTapDown: (d) => _tap = d.localPosition,
       onDoubleTap: _doubleTap,
-      onVerticalDragStart: screen == null
-          ? null
-          : (d) => _dragStart(screen, d),
+      onVerticalDragStart: screen == null ? null : (d) => _dragStart(screen, d),
       onVerticalDragUpdate: screen == null
           ? null
           : (d) => _dragUpdate(screen, d),

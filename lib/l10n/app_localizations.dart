@@ -931,6 +931,36 @@ abstract class AppLocalizations {
   /// **'Stop playback'**
   String get stopPlayback;
 
+  /// No description provided for @showScrollbar.
+  ///
+  /// In en, this message translates to:
+  /// **'Show scrollbar'**
+  String get showScrollbar;
+
+  /// No description provided for @subtitleSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Subtitle size'**
+  String get subtitleSize;
+
+  /// No description provided for @sizeSmall.
+  ///
+  /// In en, this message translates to:
+  /// **'Small'**
+  String get sizeSmall;
+
+  /// No description provided for @sizeMedium.
+  ///
+  /// In en, this message translates to:
+  /// **'Medium'**
+  String get sizeMedium;
+
+  /// No description provided for @sizeLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Large'**
+  String get sizeLarge;
+
   /// No description provided for @setupDownloading.
   ///
   /// In en, this message translates to:

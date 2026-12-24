@@ -89,6 +89,50 @@ final imagesProvider = NotifierProvider<ImagesNotifier, bool>(
   ImagesNotifier.new,
 );
 
+/// The scroll bar of the home screen and of Downloads.
+class ScrollbarNotifier extends Notifier<bool> {
+  @override
+  bool build() => ref.watch(settingsStoreProvider).read('scrollbar') != 'false';
+
+  void set(bool value) {
+    ref.read(settingsStoreProvider).write('scrollbar', '$value');
+    state = value;
+  }
+}
+
+final scrollbarProvider = NotifierProvider<ScrollbarNotifier, bool>(
+  ScrollbarNotifier.new,
+);
+
+enum SubtitleSize {
+  small(0.8),
+  medium(1),
+  large(1.35);
+
+  const SubtitleSize(this.factor);
+
+  final double factor;
+}
+
+class SubtitleSizeNotifier extends Notifier<SubtitleSize> {
+  @override
+  SubtitleSize build() =>
+      SubtitleSize.values.asNameMap()[ref
+          .watch(settingsStoreProvider)
+          .read('subtitleSize')] ??
+      SubtitleSize.medium;
+
+  void set(SubtitleSize size) {
+    ref.read(settingsStoreProvider).write('subtitleSize', size.name);
+    state = size;
+  }
+}
+
+final subtitleSizeProvider =
+    NotifierProvider<SubtitleSizeNotifier, SubtitleSize>(
+      SubtitleSizeNotifier.new,
+    );
+
 /// The kinds of files that open in another app instead of the built-in player.
 class ExternalPlayerNotifier extends Notifier<Set<MediaKind>> {
   @override

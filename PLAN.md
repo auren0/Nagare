@@ -41,7 +41,7 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] Motion 2 (2026-12-24: volume popup, filter chips, list transitions, menus, dialogs, fullscreen, fixed time
   labels; tests; Android release APK looked at on the phone with screenshots (chips, sort menu, volume, fullscreen,
   delete dialog cancelled). Motion not judged by eye, removal not tried on the phone, Windows only built)
-- [ ] K. Release 1.0.0 (2026-12-24: full check done, see "Release 1.0.0")
+- [x] K. Release 1.0.0 (2026-12-24: full check done, see "Release 1.0.0")
 
 ## Environment (checked 2026-12-12)
 

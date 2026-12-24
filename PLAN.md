@@ -32,7 +32,7 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   a release APK, lock screen controls included)
 - [x] I2. Player extras (2026-12-24: gestures, double-tap seek, mini-player and picture-in-picture checked on the
   phone with a release APK; mini-player and double tap on Windows covered by tests)
-- [x] J. Playlists and library tools (2026-12-24: covered by tests; see "Playlists and library tools")
+- [x] J. Playlists and library tools (2026-12-24: tests; lists looked at on Windows and the phone with sample data)
 - [ ] K. Settings, l10n, errors, release
 
 ## Environment (checked 2026-12-12)
@@ -283,6 +283,14 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Missing files: `PlatformActions.missingFiles` (Android: `Remover.missing`), checked when the library changes
   and on resume; cleanup removes the entries only. A file that cannot be checked counts as present.
 - A real YouTube playlist has not been downloaded with the new screens yet.
+
+## Equal cards and filled buttons (with part J)
+
+- `IconButton.filled` uses `filledIconStyle`: an ambient `IconTheme` that is not identical to the default (e.g.
+  after a theme change) otherwise repaints its icon white.
+- Card lines sit in `FixedLines` (two for the title, one each for author and source), the bottom row is 48 high,
+  the progress bar and the error are drawn over the picture. Downloads rows do the same.
+- Screenshots with sample data on Windows (520 and 1280 wide) and the phone: cards and rows equal.
 
 ## Open items
 

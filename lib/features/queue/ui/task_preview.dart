@@ -9,6 +9,7 @@ import '../../../core/models/media.dart';
 import '../../../core/utils/format.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../player/open_media.dart';
+import 'error_overlay.dart';
 
 /// Picture of a download card: the duration in a corner and, once the file is
 /// there, a button that plays it.
@@ -50,7 +51,7 @@ class TaskPreview extends ConsumerWidget {
                 ),
               ),
             ),
-          if (request.duration case final duration?)
+          if (request.duration case final duration? when task.error == null)
             Positioned(
               right: 8,
               bottom: 8,
@@ -71,6 +72,16 @@ class TaskPreview extends ConsumerWidget {
                   ),
                 ),
               ),
+            ),
+          if (task.error case final error?) ErrorOverlay(error),
+          // Over the picture: it must not add to the height of the card.
+          if (task.status != TaskStatus.done &&
+              task.status != TaskStatus.failed)
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              child: LinearProgressIndicator(value: task.progress),
             ),
         ],
       ),

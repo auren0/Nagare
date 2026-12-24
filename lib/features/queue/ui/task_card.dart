@@ -2,7 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/widgets/error_details.dart';
+import '../../../app/widgets/fixed_lines.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/download.dart';
 import '../../../core/utils/format.dart';
@@ -56,55 +56,68 @@ class TaskCard extends ConsumerWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           TaskPreview(task: task),
-          if (!done && task.status != TaskStatus.failed)
-            LinearProgressIndicator(value: task.progress),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 14, 8, 8),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  file != null && file.renamed ? file.title : request.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                // Every line keeps its place, so that all cards are equal.
+                FixedLines(
+                  lines: 2,
                   style: theme.textTheme.titleSmall,
-                ),
-                if (request.uploader case final uploader?)
-                  Text(uploader, style: muted),
-                if (facts.isNotEmpty) SourceText(source, facts, style: muted),
-                if (task.error case final error?)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 4, right: 12),
-                    child: ErrorDetails(error),
+                  child: Text(
+                    file != null && file.renamed ? file.title : request.title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.titleSmall,
                   ),
-                Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        taskStatusText(l10n, task),
-                        style: theme.textTheme.labelMedium,
+                ),
+                FixedLines(
+                  style: muted,
+                  child: Text(
+                    request.uploader ?? '',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: muted,
+                  ),
+                ),
+                FixedLines(
+                  style: muted,
+                  child: SourceText(source, facts, style: muted, maxLines: 1),
+                ),
+                SizedBox(
+                  height: 48,
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          taskStatusText(l10n, task),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.labelMedium,
+                        ),
                       ),
-                    ),
-                    if (task.isActive)
-                      action(
-                        l10n.pause,
-                        FluentIcons.pause_24_regular,
-                        () => queue.pause(task.id),
-                      ),
-                    if (task.status == TaskStatus.paused)
-                      action(
-                        l10n.resume,
-                        FluentIcons.play_24_regular,
-                        () => queue.resume(task.id),
-                      ),
-                    if (task.status == TaskStatus.failed)
-                      action(
-                        l10n.retry,
-                        FluentIcons.arrow_clockwise_24_regular,
-                        () => queue.resume(task.id),
-                      ),
-                    TaskMenu(task: task),
-                  ],
+                      if (task.isActive)
+                        action(
+                          l10n.pause,
+                          FluentIcons.pause_24_regular,
+                          () => queue.pause(task.id),
+                        ),
+                      if (task.status == TaskStatus.paused)
+                        action(
+                          l10n.resume,
+                          FluentIcons.play_24_regular,
+                          () => queue.resume(task.id),
+                        ),
+                      if (task.status == TaskStatus.failed)
+                        action(
+                          l10n.retry,
+                          FluentIcons.arrow_clockwise_24_regular,
+                          () => queue.resume(task.id),
+                        ),
+                      TaskMenu(task: task),
+                    ],
+                  ),
                 ),
               ],
             ),

@@ -43,7 +43,7 @@ class PlaylistRow extends ConsumerWidget {
       ),
       title: Text(
         request.title,
-        maxLines: 1,
+        maxLines: 2,
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.bodyMedium,
       ),

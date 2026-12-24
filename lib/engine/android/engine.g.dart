@@ -117,6 +117,61 @@ enum NoticeActionMessage { pause, resume, cancel, retry }
 
 enum PlaybackCommandMessage { play, pause, stop, seek, rewind, forward }
 
+class PythonRuntime {
+  PythonRuntime({
+    required this.python,
+    required this.environment,
+    required this.workRoot,
+  });
+
+  String python;
+
+  Map<String, String> environment;
+
+  /// Each task has a directory here; discarding the task removes it.
+  String workRoot;
+
+  List<Object?> _toList() {
+    return <Object?>[python, environment, workRoot];
+  }
+
+  Object encode() {
+    return _toList();
+  }
+
+  static PythonRuntime decode(Object result) {
+    result as List<Object?>;
+    return PythonRuntime(
+      python: result[0]! as String,
+      environment: (result[1]! as Map<Object?, Object?>).cast<String, String>(),
+      workRoot: result[2]! as String,
+    );
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  bool operator ==(Object other) {
+    if (other is! PythonRuntime || other.runtimeType != runtimeType) {
+      return false;
+    }
+    if (identical(this, other)) {
+      return true;
+    }
+    return _deepEquals(python, other.python) &&
+        _deepEquals(environment, other.environment) &&
+        _deepEquals(workRoot, other.workRoot);
+  }
+
+  @override
+  // ignore: avoid_equals_and_hash_code_on_mutable_classes
+  int get hashCode => _deepHash(<Object?>[runtimeType, ..._toList()]);
+
+  @override
+  String toString() {
+    return 'PythonRuntime(python: $python, environment: $environment, workRoot: $workRoot)';
+  }
+}
+
 class ActionButton {
   ActionButton({required this.action, required this.label});
 
@@ -378,14 +433,17 @@ class _PigeonCodec extends StandardMessageCodec {
     } else if (value is PlaybackCommandMessage) {
       buffer.putUint8(131);
       writeValue(buffer, value.index);
-    } else if (value is ActionButton) {
+    } else if (value is PythonRuntime) {
       buffer.putUint8(132);
       writeValue(buffer, value.encode());
-    } else if (value is NoticeMessage) {
+    } else if (value is ActionButton) {
       buffer.putUint8(133);
       writeValue(buffer, value.encode());
-    } else if (value is NowPlayingMessage) {
+    } else if (value is NoticeMessage) {
       buffer.putUint8(134);
+      writeValue(buffer, value.encode());
+    } else if (value is NowPlayingMessage) {
+      buffer.putUint8(135);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -405,10 +463,12 @@ class _PigeonCodec extends StandardMessageCodec {
         final value = readValue(buffer) as int?;
         return value == null ? null : PlaybackCommandMessage.values[value];
       case 132:
-        return ActionButton.decode(readValue(buffer)!);
+        return PythonRuntime.decode(readValue(buffer)!);
       case 133:
-        return NoticeMessage.decode(readValue(buffer)!);
+        return ActionButton.decode(readValue(buffer)!);
       case 134:
+        return NoticeMessage.decode(readValue(buffer)!);
+      case 135:
         return NowPlayingMessage.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -702,6 +762,86 @@ class EngineHostApi {
       isNullValid: false,
     );
     return (pigeonVar_replyValue! as Map<Object?, Object?>).cast<String, int>();
+  }
+
+  /// The Python of youtubedl-android, to run gallery-dl with.
+  Future<PythonRuntime> pythonRuntime() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.pythonRuntime$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as PythonRuntime;
+  }
+
+  /// Path of a throwaway copy of the cookies; the caller deletes it.
+  Future<String?> copyCookies() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.copyCookies$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
+    return pigeonVar_replyValue as String?;
+  }
+
+  /// Copies a picture into Pictures/Nagare and returns its content URI.
+  Future<String> publishImage(String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.publishImage$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as String;
+  }
+
+  /// The bytes of a published picture.
+  Future<Uint8List> readFile(String uri) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.readFile$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[uri],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as Uint8List;
   }
 }
 

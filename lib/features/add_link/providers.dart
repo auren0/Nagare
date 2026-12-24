@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/media.dart';
+import '../../core/utils/wikimedia.dart';
 import '../../engine/download_engine.dart';
 import '../../engine/engine_provider.dart';
 import '../settings/providers.dart';
@@ -41,7 +42,8 @@ class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
   @override
   AsyncValue<ProbeResult?> build() => const AsyncData(null);
 
-  Future<void> probe(String url) async {
+  Future<void> probe(String link) async {
+    final url = fixWikimediaLink(link);
     state = const AsyncLoading();
     final engine = ref.read(downloadEngineProvider);
     final images = ref.read(imagesProvider)

@@ -51,6 +51,35 @@ abstract class EngineHostApi {
 
   /// Material You colors as ARGB by role name, see SystemColors.kt.
   Map<String, int> systemColors(bool dark);
+
+  /// The Python of youtubedl-android, to run gallery-dl with.
+  @async
+  PythonRuntime pythonRuntime();
+
+  /// Path of a throwaway copy of the cookies; the caller deletes it.
+  String? copyCookies();
+
+  /// Copies a picture into Pictures/Nagare and returns its content URI.
+  @async
+  String publishImage(String path);
+
+  /// The bytes of a published picture.
+  @async
+  Uint8List readFile(String uri);
+}
+
+class PythonRuntime {
+  PythonRuntime({
+    required this.python,
+    required this.environment,
+    required this.workRoot,
+  });
+
+  String python;
+  Map<String, String> environment;
+
+  /// Each task has a directory here; discarding the task removes it.
+  String workRoot;
 }
 
 @FlutterApi()

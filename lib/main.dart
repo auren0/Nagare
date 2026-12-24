@@ -1,18 +1,22 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit/media_kit.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
+import 'app/widgets/local_image.dart';
 import 'data/database.dart';
 import 'data/library_repository.dart';
 import 'data/queue_repository.dart';
 import 'data/settings_store.dart';
 import 'engine/android/android_background.dart';
 import 'engine/android/android_engine.dart';
+import 'engine/android/android_gallery_dl.dart';
 import 'engine/android/android_media_controls.dart';
 import 'engine/background.dart';
 import 'engine/desktop/windows_engine.dart';
@@ -45,6 +49,14 @@ Future<void> main() async {
       ? await createWindowsEngine()
       : (null, null);
   final DownloadEngine engine = android ?? windows!;
+  final androidImages = android == null
+      ? null
+      : AndroidGalleryDl(
+          root: Directory(
+            '${(await getApplicationSupportDirectory()).path}/gallery-dl',
+          ),
+        );
+  android?.images = androidImages;
   // Gets the engine ready in the background; every engine call waits for it.
   // A failure shows up again in the call that needs the engine.
   unawaited(engine.init().catchError((Object _) {}));
@@ -62,8 +74,12 @@ Future<void> main() async {
   final container = ProviderContainer(
     overrides: [
       downloadEngineProvider.overrideWithValue(engine),
-      engineSetupProvider.overrideWithValue(windows?.setup),
-      imageEngineProvider.overrideWithValue(windows?.images),
+      engineSetupProvider.overrideWithValue(
+        windows?.setup ?? androidImages?.setup,
+      ),
+      imageEngineProvider.overrideWithValue(windows?.images ?? androidImages),
+      if (android != null)
+        contentReaderProvider.overrideWithValue(android.readFile),
       platformActionsProvider.overrideWithValue(android ?? windowsActions),
       mediaControlsProvider.overrideWithValue(
         android == null ? null : AndroidMediaControls(),

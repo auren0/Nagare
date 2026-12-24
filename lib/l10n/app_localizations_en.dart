@@ -97,8 +97,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get imagesSwitch => 'Download pictures';
 
   @override
-  String get imagesDescription =>
-      'Pinterest and other picture links. Downloads gallery-dl (22 MB).';
+  String imagesDescription(String size) {
+    return 'Pinterest and other picture links. Downloads gallery-dl ($size).';
+  }
 
   @override
   String get updateGalleryDl => 'Update gallery-dl';

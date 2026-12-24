@@ -238,8 +238,8 @@ abstract class AppLocalizations {
   /// No description provided for @imagesDescription.
   ///
   /// In en, this message translates to:
-  /// **'Pinterest and other picture links. Downloads gallery-dl (22 MB).'**
-  String get imagesDescription;
+  /// **'Pinterest and other picture links. Downloads gallery-dl ({size}).'**
+  String imagesDescription(String size);
 
   /// No description provided for @updateGalleryDl.
   ///

@@ -99,8 +99,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get imagesSwitch => 'Скачивать картинки';
 
   @override
-  String get imagesDescription =>
-      'Pinterest и другие ссылки на картинки. Скачает gallery-dl (22 МБ).';
+  String imagesDescription(String size) {
+    return 'Pinterest и другие ссылки на картинки. Скачает gallery-dl ($size).';
+  }
 
   @override
   String get updateGalleryDl => 'Обновить gallery-dl';

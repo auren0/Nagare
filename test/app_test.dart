@@ -21,6 +21,9 @@ class FakeImageEngine implements ImageEngine {
   bool installed = false;
 
   @override
+  int get megabytes => 1;
+
+  @override
   Future<void> install() async => installed = true;
 
   @override

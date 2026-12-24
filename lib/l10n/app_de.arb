@@ -23,7 +23,7 @@
   "images": "Bilder",
   "imagesAndGifs": "Bilder und GIFs",
   "imagesSwitch": "Bilder herunterladen",
-  "imagesDescription": "Pinterest und andere Bildlinks. Lädt gallery-dl herunter (22 MB).",
+  "imagesDescription": "Pinterest und andere Bildlinks. Lädt gallery-dl herunter ({size}).",
   "updateGalleryDl": "gallery-dl aktualisieren",
   "imagesHint": "Für Bilder unter Einstellungen > Allgemein „Bilder und GIFs“ einschalten.",
   "galleryCredit": "Lädt Bilder herunter. Von Mike Fährmann, läuft als eigenes Programm.",

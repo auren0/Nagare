@@ -19,7 +19,7 @@ class Remover(private val host: EngineHost) {
         // Android 9 and older write into public folders.
         host.ensureStoragePermission()
         if (!location.startsWith("content://")) return deletePlain(File(location))
-        val uri = Uri.parse(location)
+        val uri = mediaUri(location)
         return try {
             withContext(Dispatchers.IO) { context.contentResolver.delete(uri, null, null) }
             true

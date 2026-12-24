@@ -26,9 +26,10 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   not checked on the phone)
 - [x] P. Polish and delete (2026-12-24: delete from the app or with the file, OLED theme, player controls, 流 on
   home, empty states; main flows run on Windows. On the phone: download, player, delete with the file checked)
-- [ ] H2. Android gallery-dl (after H, verified on a real phone)
+- [x] H2. Android gallery-dl (2026-12-24: image and GIF pins downloaded, viewed and opened on the phone with a
+  release APK)
 - [x] I. Background playback, Android subtitles, release build, errors (2026-12-24: checked on the phone with
-  a release APK; the lock screen itself not yet seen)
+  a release APK, lock screen controls included)
 - [ ] I2. Player extras: gestures, double-tap seek, mini-player, PiP
 - [ ] J. Playlists, subtitles, library tools
 - [ ] K. Settings, l10n, errors, release
@@ -225,8 +226,16 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   "Source GIF", also for rows already stored. File names on disk still use yt-dlp's `%(title)s`.
 - Real pins (2026-12-23, no cookies): a JPG pin, two GIF pins (one through each tool) and a 3-picture pin.
   Pinterest search results give obfuscated `e1_…` pin ids that neither tool can open.
-- Android (H2): the wheel (0.9 MB) plus requests and its dependencies (about 0.5 MB) run by the Python of
-  youtubedl-android, outside the wrapper; unverified.
+- Android (H2): `engine/android/wheels.dart` takes the newest gallery-dl, requests, urllib3, idna, certifi and
+  charset-normalizer wheels from PyPI (about 1.4 MB, SHA-256 checked) and unpacks them into app files;
+  `android_gallery_dl.dart` starts them with the `libpython.so` of youtubedl-android and the wrapper's
+  environment (`Python.kt`). Shared logic: `engine/gallerydl/gallery_engine.dart`. Work dirs are the yt-dlp
+  ones, so discard covers both.
+- Android pictures go to `Pictures/Nagare`, also those yt-dlp downloads itself. Their location is a content
+  URI ending in `#.gif` (Dart tells pictures by extension; Kotlin drops the fragment, `mediaUri`). Flutter
+  shows them through `app/widgets/local_image.dart`.
+- Wikimedia refuses thumbnail links of unlisted widths with HTTP 400 (not a User-Agent matter):
+  `core/utils/wikimedia.dart` turns them into the original file.
 
 ## Delete, theme, decoration (part P)
 
@@ -240,9 +249,8 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 
 ## Open items
 
-- gallery-dl failed on a direct upload.wikimedia.org picture link (a gstatic.com one worked); not examined.
-- Lock screen controls: the media session works from the notification shade; the lock screen itself was not
-  looked at (the phone has a PIN).
+- The test phone has "media on lock screen" switched off (`media_controls_lock_screen=0`): no app's controls
+  show there until it is on.
 - Audio focus loss and unplugged headphones are handled but were not exercised with a call or a headset.
 - Windows: audio download, cookies import and the update button not yet tried in the real app.
 ## Risks

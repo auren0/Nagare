@@ -9,6 +9,7 @@ import '../platform_actions.dart';
 import '../ytdlp/args.dart';
 import '../ytdlp/probe_parser.dart';
 import '../ytdlp/progress_parser.dart';
+import 'android_gallery_dl.dart';
 import 'engine.g.dart';
 
 /// youtubedl-android behind a pigeon bridge.
@@ -20,6 +21,9 @@ class AndroidDownloadEngine
   }
 
   final EngineHostApi _host;
+
+  /// Downloads of pictures go to it.
+  AndroidGalleryDl? images;
   final _tasks =
       <
         String,
@@ -43,6 +47,9 @@ class AndroidDownloadEngine
 
   @override
   Stream<DownloadEvent> download(DownloadRequest request) {
+    if (images case final images? when request.kind == MediaKind.image) {
+      return images.download(request);
+    }
     final id = request.id;
     late final StreamController<DownloadEvent> controller;
     controller = StreamController<DownloadEvent>(
@@ -68,6 +75,7 @@ class AndroidDownloadEngine
     final task = _tasks.remove(taskId);
     // Closing a single-subscription stream completes only after it is consumed.
     unawaited(task?.out.close());
+    await images?.cancel(taskId);
     await _call(() => _host.cancel(taskId));
   }
 
@@ -115,6 +123,9 @@ class AndroidDownloadEngine
 
   @override
   Future<void> deleteCookies() => _call(_host.deleteCookies);
+
+  /// The bytes of a published picture.
+  Future<Uint8List> readFile(String uri) => _call(() => _host.readFile(uri));
 
   @override
   Future<bool> deleteFile(String path) => _call(() => _host.deleteFile(path));

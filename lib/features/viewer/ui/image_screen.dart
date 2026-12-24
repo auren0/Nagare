@@ -1,10 +1,9 @@
-import 'dart:io';
-
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/local_image.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
 import '../../../engine/platform_actions.dart';
@@ -82,8 +81,8 @@ class _ImageScreenState extends ConsumerState<ImageScreen> {
                   key: ValueKey(item.id),
                   maxScale: 8,
                   child: SizedBox.expand(
-                    child: Image.file(
-                      File(path),
+                    child: Image(
+                      image: localImage(ref, path),
                       fit: BoxFit.contain,
                       errorBuilder: (_, _, _) => missing,
                     ),

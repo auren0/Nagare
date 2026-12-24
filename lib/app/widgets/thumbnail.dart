@@ -1,12 +1,12 @@
-import 'dart:io';
-
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/media.dart';
+import 'local_image.dart';
 
 /// Remote preview with a placeholder for missing or expired pictures.
-class Thumbnail extends StatelessWidget {
+class Thumbnail extends ConsumerWidget {
   const Thumbnail({
     super.key,
     required this.url,
@@ -21,7 +21,7 @@ class Thumbnail extends StatelessWidget {
   final String? path;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final colors = Theme.of(context).colorScheme;
     final placeholder = ColoredBox(
       color: colors.surfaceContainerHighest,
@@ -34,10 +34,9 @@ class Thumbnail extends StatelessWidget {
       ),
     );
     if (path case final path? when isImagePath(path)) {
-      return Image.file(
-        File(path),
+      return Image(
+        image: ResizeImage(localImage(ref, path), width: 720),
         fit: BoxFit.cover,
-        cacheWidth: 720,
         errorBuilder: (_, _, _) => placeholder,
       );
     }

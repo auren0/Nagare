@@ -6,8 +6,11 @@ import android.content.Intent
 import android.content.IntentSender
 import android.net.Uri
 import app.nagare.downloader.storage.CookieStore
+import app.nagare.downloader.storage.Publisher
+import app.nagare.downloader.storage.mediaUri
 import app.nagare.downloader.storage.Remover
 import io.flutter.plugin.common.BinaryMessenger
+import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -67,7 +70,7 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
     override fun deleteCookies() = cookies.delete()
 
     override fun openFile(uri: String) {
-        val parsed = Uri.parse(uri)
+        val parsed = mediaUri(uri)
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(parsed, context.contentResolver.getType(parsed))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -86,6 +89,21 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
 
     override fun systemColors(dark: Boolean) = SystemColors.read(context, dark)
 
+    override suspend fun pythonRuntime(): PythonRuntime = blocking {
+        YtDlp.ensureReady(context)
+        Python.runtime(context)
+    }
+
+    override fun copyCookies(): String? = cookies.copyForRun()?.path
+
+    override suspend fun publishImage(path: String): String {
+        host.ensureStoragePermission()
+        return blocking { Publisher(context).publish(File(path), false).first }
+    }
+
+    override suspend fun readFile(uri: String): ByteArray = blocking {
+        context.contentResolver.openInputStream(mediaUri(uri))!!.use { it.readBytes() }
+    }
     /** Runs [block] on a background thread and turns failures into Dart errors. */
     private suspend fun <T> blocking(block: () -> T): T = withContext(Dispatchers.IO) {
         try {

@@ -5,6 +5,9 @@ import '../core/models/media.dart';
 abstract interface class ImageEngine {
   bool get installed;
 
+  /// What switching it on downloads, roughly.
+  int get megabytes;
+
   /// Downloads and verifies the program if it is missing.
   Future<void> install();
 

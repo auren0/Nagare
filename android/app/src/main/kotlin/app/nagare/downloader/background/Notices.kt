@@ -13,6 +13,7 @@ import app.nagare.downloader.R
 import app.nagare.downloader.engine.NoticeActionMessage
 import app.nagare.downloader.engine.NoticeKindMessage
 import app.nagare.downloader.engine.NoticeMessage
+import app.nagare.downloader.storage.mediaUri
 
 /** Task notifications and the summary shown by the foreground service. */
 class Notices(private val context: Context) {
@@ -86,7 +87,7 @@ class Notices(private val context: Context) {
         if (notice.kind != NoticeKindMessage.DONE || path?.startsWith("content:") != true) {
             return open()
         }
-        val uri = Uri.parse(path)
+        val uri = mediaUri(path)
         val view = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, context.contentResolver.getType(uri))
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)

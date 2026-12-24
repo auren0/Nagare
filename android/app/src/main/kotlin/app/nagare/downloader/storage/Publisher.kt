@@ -3,6 +3,7 @@ package app.nagare.downloader.storage
 import android.content.ContentValues
 import android.content.Context
 import android.media.MediaScannerConnection
+import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
@@ -11,26 +12,42 @@ import java.io.File
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 
-/** Copies a finished file into Movies/Nagare or Music/Nagare. */
+/**
+ * A published picture's location ends in `#.gif` or the like, because Dart tells
+ * pictures by extension and a content URI has none. This drops it again.
+ */
+fun mediaUri(location: String): Uri = Uri.parse(location.substringBefore('#'))
+
+private val IMAGES = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp")
+
+/** Copies a finished file into Movies, Music or Pictures, each under Nagare. */
 class Publisher(private val context: Context) {
     /** Returns the content URI and the size. Blocks. */
     fun publish(file: File, audio: Boolean): Pair<String, Long> {
         val size = file.length()
-        val folder = if (audio) Environment.DIRECTORY_MUSIC else Environment.DIRECTORY_MOVIES
+        // A picture or GIF can come from yt-dlp too, so the file decides.
+        val image = file.extension.lowercase() in IMAGES
+        val folder = when {
+            image -> Environment.DIRECTORY_PICTURES
+            audio -> Environment.DIRECTORY_MUSIC
+            else -> Environment.DIRECTORY_MOVIES
+        }
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             insert(file, audio, "$folder/Nagare")
         } else {
             copyAndScan(file, audio, folder)
         }
-        return uri to size
+        val mark = if (image && uri.startsWith("content:")) "#.${file.extension.lowercase()}" else ""
+        return uri + mark to size
     }
 
     private fun insert(file: File, audio: Boolean, path: String): String {
         val volume = MediaStore.VOLUME_EXTERNAL_PRIMARY
-        val collection = if (audio) {
-            MediaStore.Audio.Media.getContentUri(volume)
-        } else {
-            MediaStore.Video.Media.getContentUri(volume)
+        val collection = when {
+            path.startsWith(Environment.DIRECTORY_PICTURES) ->
+                MediaStore.Images.Media.getContentUri(volume)
+            audio -> MediaStore.Audio.Media.getContentUri(volume)
+            else -> MediaStore.Video.Media.getContentUri(volume)
         }
         val resolver = context.contentResolver
         val values = ContentValues().apply {
@@ -76,7 +93,7 @@ class Publisher(private val context: Context) {
 
     private fun mimeType(file: File, audio: Boolean): String {
         val extension = file.extension.lowercase()
-        if (audio) {
+        if (audio && extension !in IMAGES) {
             return when (extension) {
                 "m4a", "mp4", "aac" -> "audio/mp4"
                 "mp3" -> "audio/mpeg"

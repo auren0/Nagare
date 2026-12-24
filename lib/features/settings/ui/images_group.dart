@@ -46,7 +46,9 @@ class _ImagesGroupState extends ConsumerState<ImagesGroup> {
               ),
               secondary: const TileIcon(FluentIcons.image_24_regular),
               title: Text(l10n.imagesSwitch),
-              subtitle: Text(l10n.imagesDescription),
+              subtitle: Text(
+                l10n.imagesDescription(l10n.sizeMb('${engine.megabytes}')),
+              ),
               value: enabled,
               onChanged: _busy
                   ? null

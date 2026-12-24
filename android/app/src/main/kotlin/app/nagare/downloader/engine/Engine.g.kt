@@ -249,6 +249,52 @@ enum class PlaybackCommandMessage(val raw: Int) {
 }
 
 /** Generated class from Pigeon that represents data sent in messages. */
+data class PythonRuntime (
+  val python: String,
+  val environment: Map<String, String>,
+  /** Each task has a directory here; discarding the task removes it. */
+  val workRoot: String
+)
+ {
+  companion object {
+    fun fromList(pigeonVar_list: List<Any?>): PythonRuntime {
+      val python = pigeonVar_list[0] as String
+      val environment = pigeonVar_list[1] as Map<String, String>
+      val workRoot = pigeonVar_list[2] as String
+      return PythonRuntime(python, environment, workRoot)
+    }
+  }
+  fun toList(): List<Any?> {
+    return listOf(
+      python,
+      environment,
+      workRoot,
+    )
+  }
+  override fun equals(other: Any?): Boolean {
+    if (other == null || other.javaClass != javaClass) {
+      return false
+    }
+    if (this === other) {
+      return true
+    }
+    val other = other as PythonRuntime
+    return EnginePigeonUtils.deepEquals(this.python, other.python) && EnginePigeonUtils.deepEquals(this.environment, other.environment) && EnginePigeonUtils.deepEquals(this.workRoot, other.workRoot)
+  }
+
+  override fun hashCode(): Int {
+    var result = javaClass.hashCode()
+    result = 31 * result + EnginePigeonUtils.deepHash(this.python)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.environment)
+    result = 31 * result + EnginePigeonUtils.deepHash(this.workRoot)
+    return result
+  }
+  override fun toString(): String {
+    return "PythonRuntime(python=$python, environment=$environment, workRoot=$workRoot)"
+  }
+}
+
+/** Generated class from Pigeon that represents data sent in messages. */
 data class ActionButton (
   val action: NoticeActionMessage,
   val label: String
@@ -454,15 +500,20 @@ private open class EnginePigeonCodec : StandardMessageCodec() {
       }
       132.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          ActionButton.fromList(it)
+          PythonRuntime.fromList(it)
         }
       }
       133.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
-          NoticeMessage.fromList(it)
+          ActionButton.fromList(it)
         }
       }
       134.toByte() -> {
+        (readValue(buffer) as? List<Any?>)?.let {
+          NoticeMessage.fromList(it)
+        }
+      }
+      135.toByte() -> {
         (readValue(buffer) as? List<Any?>)?.let {
           NowPlayingMessage.fromList(it)
         }
@@ -484,16 +535,20 @@ private open class EnginePigeonCodec : StandardMessageCodec() {
         stream.write(131)
         writeValue(stream, value.raw.toLong())
       }
-      is ActionButton -> {
+      is PythonRuntime -> {
         stream.write(132)
         writeValue(stream, value.toList())
       }
-      is NoticeMessage -> {
+      is ActionButton -> {
         stream.write(133)
         writeValue(stream, value.toList())
       }
-      is NowPlayingMessage -> {
+      is NoticeMessage -> {
         stream.write(134)
+        writeValue(stream, value.toList())
+      }
+      is NowPlayingMessage -> {
+        stream.write(135)
         writeValue(stream, value.toList())
       }
       else -> super.writeValue(stream, value)
@@ -524,6 +579,14 @@ interface EngineHostApi {
   suspend fun deleteFile(uri: String): Boolean
   /** Material You colors as ARGB by role name, see SystemColors.kt. */
   fun systemColors(dark: Boolean): Map<String, Long>
+  /** The Python of youtubedl-android, to run gallery-dl with. */
+  suspend fun pythonRuntime(): PythonRuntime
+  /** Path of a throwaway copy of the cookies; the caller deletes it. */
+  fun copyCookies(): String?
+  /** Copies a picture into Pictures/Nagare and returns its content URI. */
+  suspend fun publishImage(path: String): String
+  /** The bytes of a published picture. */
+  suspend fun readFile(uri: String): ByteArray
 
   companion object {
     /** The codec used by EngineHostApi. */
@@ -779,6 +842,76 @@ interface EngineHostApi {
               EnginePigeonUtils.wrapError(exception)
             }
             reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.pythonRuntime$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.pythonRuntime())
+              } catch (exception: Throwable) {
+                EnginePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.copyCookies$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.copyCookies())
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.publishImage$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.publishImage(pathArg))
+              } catch (exception: Throwable) {
+                EnginePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.readFile$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val uriArg = args[0] as String
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.readFile(uriArg))
+              } catch (exception: Throwable) {
+                EnginePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
           }
         } else {
           channel.setMessageHandler(null)

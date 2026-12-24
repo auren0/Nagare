@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/motion.dart';
 import '../../../app/widgets/media_text.dart';
 import '../../../app/widgets/menu_item.dart';
 import '../../../app/widgets/source_logo.dart';
@@ -47,24 +48,58 @@ class VideoRow extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final canOpen = actions != null && item.path != null && !missing;
-    return ListTile(
-      contentPadding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
-      selected: selected ?? false,
-      horizontalTitleGap: 12,
-      leading: ClipRRect(
-        borderRadius: BorderRadius.circular(10),
-        child: SizedBox(
-          width: 80,
-          height: 45,
-          child: Opacity(
-            opacity: missing ? 0.4 : 1,
-            child: Thumbnail(
-              url: item.thumbnailUrl,
-              kind: item.kind,
-              path: item.path,
-            ),
+    final selecting = selected != null;
+    final checked = selected ?? false;
+    final duration = motion(context);
+    final thumbnail = ClipRRect(
+      borderRadius: BorderRadius.circular(10),
+      child: SizedBox(
+        width: 80,
+        height: 45,
+        child: Opacity(
+          opacity: missing ? 0.4 : 1,
+          child: Thumbnail(
+            url: item.thumbnailUrl,
+            kind: item.kind,
+            path: item.path,
           ),
         ),
+      ),
+    );
+    final highlight = theme.colorScheme.secondaryContainer;
+    Widget tile(Color? color) => ListTile(
+      contentPadding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
+      selected: checked,
+      tileColor: color,
+      selectedTileColor: color,
+      horizontalTitleGap: 12,
+      leading: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          // The box comes out of the edge and pushes the picture along.
+          _Reveal(
+            open: selecting,
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: AnimatedSwitcher(
+                duration: duration,
+                transitionBuilder: (child, animation) => ScaleTransition(
+                  scale: animation,
+                  child: FadeTransition(opacity: animation, child: child),
+                ),
+                child: Icon(
+                  checked
+                      ? FluentIcons.checkbox_checked_24_filled
+                      : FluentIcons.checkbox_unchecked_24_regular,
+                  key: ValueKey(checked),
+                  color: checked ? theme.colorScheme.primary : null,
+                ),
+              ),
+            ),
+          ),
+          thumbnail,
+        ],
       ),
       // One height, so that all rows are equal.
       title: MediaText(
@@ -105,17 +140,10 @@ class VideoRow extends ConsumerWidget {
           if (item.sizeBytes case final size?)
             Text(formatSize(l10n, size), style: theme.textTheme.labelLarge),
           const SizedBox(width: 8),
-          if (selected case final selected?)
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Icon(
-                selected
-                    ? FluentIcons.checkbox_checked_24_filled
-                    : FluentIcons.checkbox_unchecked_24_regular,
-              ),
-            )
-          else
-            PopupMenuButton<void>(
+          _Reveal(
+            open: !selecting,
+            alignment: AlignmentDirectional.centerEnd,
+            child: PopupMenuButton<void>(
               tooltip: l10n.more,
               icon: const Icon(FluentIcons.more_vertical_20_regular),
               itemBuilder: (_) => [
@@ -143,10 +171,11 @@ class VideoRow extends ConsumerWidget {
                 ),
               ],
             ),
+          ),
         ],
       ),
       onLongPress: onSelect,
-      onTap: selected != null
+      onTap: selecting
           ? onSelect
           : () => openMedia(
               context,
@@ -156,5 +185,47 @@ class VideoRow extends ConsumerWidget {
               path: item.path,
             ),
     );
+    return TweenAnimationBuilder(
+      tween: ColorTween(
+        end: checked
+            ? highlight.withValues(alpha: 0.5)
+            : highlight.withValues(alpha: 0),
+      ),
+      duration: duration,
+      builder: (context, color, _) => tile(color),
+    );
   }
+}
+
+/// Grows from nothing to the width of [child] and back.
+class _Reveal extends StatelessWidget {
+  const _Reveal({
+    required this.open,
+    required this.alignment,
+    required this.child,
+  });
+
+  final bool open;
+  final AlignmentGeometry alignment;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    tween: Tween<double>(end: open ? 1 : 0),
+    duration: motion(context),
+    curve: Curves.easeInOutCubic,
+    builder: (context, value, _) => value == 0
+        ? const SizedBox.shrink()
+        : ClipRect(
+            child: Align(
+              alignment: alignment,
+              widthFactor: value,
+              heightFactor: 1,
+              child: IgnorePointer(
+                ignoring: !open,
+                child: Opacity(opacity: value, child: child),
+              ),
+            ),
+          ),
+  );
 }

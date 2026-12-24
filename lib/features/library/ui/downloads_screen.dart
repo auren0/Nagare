@@ -2,6 +2,8 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/motion.dart';
+import '../../../app/widgets/collapsible.dart';
 import '../../../app/widgets/empty_state.dart';
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/optional_scrollbar.dart';
@@ -29,6 +31,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
   MediaKind? _kind;
   String? _source;
   final _selected = <String>{};
+  var _count = 0;
   final _search = TextEditingController();
   late final _lifecycle = AppLifecycleListener(
     // Files may have been deleted by another app meanwhile.
@@ -76,34 +79,77 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     // Only what the filters show can be selected.
     _selected.retainAll({for (final item in shown) item.id});
     final selecting = _selected.isNotEmpty;
+    // The count stays while its title fades out.
+    if (selecting) _count = _selected.length;
+    final duration = motion(context);
+    Widget fade(
+      Widget child, {
+      AlignmentGeometry alignment = Alignment.center,
+    }) => AnimatedSwitcher(
+      duration: duration,
+      layoutBuilder: (current, previous) =>
+          Stack(alignment: alignment, children: [...previous, ?current]),
+      child: child,
+    );
     final page = OptionalScrollbar(
       builder: (scroll) => LargeTitlePage(
         controller: scroll,
-        title: selecting ? l10n.selected(_selected.length) : l10n.downloads,
-        leading: selecting
-            ? IconButton(
-                tooltip: l10n.cancel,
-                icon: const Icon(FluentIcons.dismiss_24_regular),
-                onPressed: () => setState(_selected.clear),
-              )
-            : null,
-        actions: selecting
-            ? [
-                IconButton(
-                  tooltip: l10n.selectAll,
-                  icon: const Icon(FluentIcons.select_all_on_24_regular),
-                  onPressed: () => setState(
-                    () => _selected.addAll([for (final item in shown) item.id]),
+        title: selecting ? l10n.selected(_count) : l10n.downloads,
+        titleWidget: fade(
+          Text(
+            selecting ? l10n.selected(_count) : l10n.downloads,
+            key: ValueKey(selecting),
+          ),
+          alignment: AlignmentDirectional.centerStart,
+        ),
+        leading: fade(
+          selecting
+              ? IconButton(
+                  key: const ValueKey('close'),
+                  tooltip: l10n.cancel,
+                  icon: const Icon(FluentIcons.dismiss_24_regular),
+                  onPressed: () => setState(_selected.clear),
+                )
+              : const BackButton(key: ValueKey('back')),
+        ),
+        actions: [
+          // The selection's buttons slide in from the side.
+          AnimatedSwitcher(
+            duration: duration,
+            switchInCurve: Curves.easeOutCubic,
+            switchOutCurve: Curves.easeInCubic,
+            transitionBuilder: (child, animation) => SlideTransition(
+              position: Tween(
+                begin: const Offset(1, 0),
+                end: Offset.zero,
+              ).animate(animation),
+              child: FadeTransition(opacity: animation, child: child),
+            ),
+            child: !selecting
+                ? const SizedBox.shrink()
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        tooltip: l10n.selectAll,
+                        icon: const Icon(FluentIcons.select_all_on_24_regular),
+                        onPressed: () => setState(
+                          () => _selected.addAll([
+                            for (final item in shown) item.id,
+                          ]),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: l10n.delete,
+                        icon: const Icon(FluentIcons.delete_24_regular),
+                        onPressed: () =>
+                            confirmDelete(context, ref, {..._selected}),
+                      ),
+                      const SizedBox(width: 8),
+                    ],
                   ),
-                ),
-                IconButton(
-                  tooltip: l10n.delete,
-                  icon: const Icon(FluentIcons.delete_24_regular),
-                  onPressed: () => confirmDelete(context, ref, {..._selected}),
-                ),
-                const SizedBox(width: 8),
-              ]
-            : null,
+          ),
+        ],
         slivers: [
           if (items.isNotEmpty)
             SliverToBoxAdapter(child: LibrarySearchBar(controller: _search)),
@@ -118,10 +164,22 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 onSource: (source) => setState(() => _source = source),
               ),
             ),
-          if (!selecting && _search.text.isEmpty)
-            const SliverToBoxAdapter(child: ActiveDownloads()),
-          if (missing.isNotEmpty && !selecting)
-            SliverToBoxAdapter(child: MissingBanner(ids: missing)),
+          // These two always have their sliver: the list below keeps its
+          // place, and the rows their animations.
+          SliverToBoxAdapter(
+            child: Collapsible(
+              open: !selecting && _search.text.isEmpty,
+              child: const ActiveDownloads(),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Collapsible(
+              open: !selecting && missing.isNotEmpty,
+              child: missing.isEmpty
+                  ? const SizedBox.shrink()
+                  : MissingBanner(ids: missing),
+            ),
+          ),
           if (shown.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,

@@ -15,6 +15,7 @@ class LargeTitlePage extends StatelessWidget {
     this.leading,
     this.actions,
     this.controller,
+    this.titleWidget,
   });
 
   final ScrollController? controller;
@@ -23,6 +24,9 @@ class LargeTitlePage extends StatelessWidget {
   final List<Widget>? actions;
 
   final String title;
+
+  /// Shown instead of a plain [title], for one that changes with a transition.
+  final Widget? titleWidget;
   final List<Widget> slivers;
 
   /// The settings root uses a bigger, taller title.
@@ -32,7 +36,7 @@ class LargeTitlePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     Widget appBar = SliverAppBar.large(
-      title: Text(title),
+      title: titleWidget ?? Text(title),
       leading: leading,
       actions: actions,
       expandedHeight: bigTitle ? 176 : null,

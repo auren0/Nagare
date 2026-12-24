@@ -333,6 +333,10 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Checked (2026-12-24): phone: YouTube, 3 playlist entries with the app removed from recents, player, delete
   with the file, cancel and network error of a probe. Windows release with `USERPROFILE` pointed at an empty
   folder: video, audio, player, delete, engine update button.
+- Release files (outside git): `%USERPROFILE%\Nagare-release\1.0.0`. The installer was run, used and removed on
+  the dev PC (2026-12-24); the release-signed arm64 APK downloads on the test phone.
+- History was rewritten before the first push (a personal e-mail and a local path removed).
+- README screenshots are still placeholders (`docs/screenshots/README.txt`).
 - Not done: GitHub Actions release workflow (releases are published by hand).
 
 ## Open items

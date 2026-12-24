@@ -12,8 +12,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows-lightgrey" alt="Platform: Android | Windows">
   <img src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter" alt="Flutter 3.50">
-  <a href="https://github.com/OWNER/REPO/releases/latest"><img src="https://img.shields.io/github/v/release/OWNER/REPO" alt="Latest release"></a>
-  <a href="https://github.com/OWNER/REPO/stargazers"><img src="https://img.shields.io/github/stars/OWNER/REPO" alt="Stars"></a>
+  <a href="https://github.com/auren0/Nagare/releases/latest"><img src="https://img.shields.io/github/v/release/auren0/Nagare" alt="Latest release"></a>
+  <a href="https://github.com/auren0/Nagare/stargazers"><img src="https://img.shields.io/github/stars/auren0/Nagare" alt="Stars"></a>
 </p>
 
 ---
@@ -71,7 +71,7 @@ Nagare downloads video, audio and pictures from links and plays them in the same
 
 Requires 64-bit Windows 10 (1809) or later.
 
-1. Download `Nagare-Setup.exe` from [Releases](https://github.com/OWNER/REPO/releases).
+1. Download `Nagare-Setup.exe` from [Releases](https://github.com/auren0/Nagare/releases).
 2. Run it. It installs for the current user and needs no administrator rights.
 
 The installer is not code-signed, so SmartScreen may warn you: choose **More info**, then **Run anyway**.
@@ -80,7 +80,7 @@ The installer is not code-signed, so SmartScreen may warn you: choose **More inf
 
 Requires Android 7.0 or later.
 
-1. Download the APK from [Releases](https://github.com/OWNER/REPO/releases) on the phone.
+1. Download an APK from [Releases](https://github.com/auren0/Nagare/releases) on the phone: `Nagare-<version>-android-arm64.apk` for almost every phone from recent years, `...-android-universal.apk` (larger) if that one does not install.
 2. Open it. If Android blocks it, tap **Settings** in the dialog and turn on **Allow from this source** for the browser or file manager you used. On Android 7, turn on **Unknown sources** in the security settings.
 3. Go back and tap **Install**. You can turn the permission off afterwards.
 
@@ -109,7 +109,7 @@ Uninstalling on Windows removes the tools and cookies; the library, settings and
 You need Flutter 3.50.3 (stable). For Android: the Android SDK. For Windows: Visual Studio with the "Desktop development with C++" workload, and [Inno Setup 6](https://jrsoftware.org/isinfo.php) for the installer.
 
 ```sh
-git clone https://github.com/OWNER/REPO.git nagare
+git clone https://github.com/auren0/Nagare.git nagare
 cd nagare
 flutter pub get
 ```
@@ -120,7 +120,15 @@ Android (the result is `build/app/outputs/flutter-apk/app-release.apk`):
 flutter build apk --release
 ```
 
-Release builds are currently signed with the debug key.
+The released APKs are signed with the project's own key. SHA-256 of the signing certificate, as shown by `apksigner verify --print-certs`:
+
+```
+1ce0fe5bdd9424ad9ed986271cb158d223644cf2c09a8e7181c262a8ae2e5a4b
+```
+
+To sign your own build, create `android/key.properties` (never commit it) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Without it a release build is signed with the debug key, and such a build cannot be installed over a released one.
+
+Every release has a `SHA256SUMS.txt` with the checksums of its files.
 
 Windows (the installer is `build\installer\Nagare-Setup.exe`):
 

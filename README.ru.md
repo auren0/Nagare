@@ -12,8 +12,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
   <img src="https://img.shields.io/badge/platform-Android%20%7C%20Windows-lightgrey" alt="Platform: Android | Windows">
   <img src="https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter" alt="Flutter 3.50">
-  <a href="https://github.com/OWNER/REPO/releases/latest"><img src="https://img.shields.io/github/v/release/OWNER/REPO" alt="Latest release"></a>
-  <a href="https://github.com/OWNER/REPO/stargazers"><img src="https://img.shields.io/github/stars/OWNER/REPO" alt="Stars"></a>
+  <a href="https://github.com/auren0/Nagare/releases/latest"><img src="https://img.shields.io/github/v/release/auren0/Nagare" alt="Latest release"></a>
+  <a href="https://github.com/auren0/Nagare/stargazers"><img src="https://img.shields.io/github/stars/auren0/Nagare" alt="Stars"></a>
 </p>
 
 ---
@@ -71,7 +71,7 @@ Nagare скачивает видео, аудио и картинки по ссы
 
 Нужна 64-битная Windows 10 (1809) или новее.
 
-1. Скачайте `Nagare-Setup.exe` из [Releases](https://github.com/OWNER/REPO/releases).
+1. Скачайте `Nagare-Setup.exe` из [Releases](https://github.com/auren0/Nagare/releases).
 2. Запустите его. Приложение ставится для текущего пользователя, права администратора не нужны.
 
 Установщик не подписан, поэтому SmartScreen может показать предупреждение: нажмите **Подробнее**, затем **Выполнить в любом случае**.
@@ -80,7 +80,7 @@ Nagare скачивает видео, аудио и картинки по ссы
 
 Нужен Android 7.0 или новее.
 
-1. Скачайте APK из [Releases](https://github.com/OWNER/REPO/releases) на телефон.
+1. Скачайте APK из [Releases](https://github.com/auren0/Nagare/releases) на телефон: `Nagare-<версия>-android-arm64.apk` подходит почти всем телефонам последних лет, `...-android-universal.apk` (больше по размеру) нужен, если первый не устанавливается.
 2. Откройте его. Если Android блокирует установку, нажмите **Настройки** в окне и включите **Разрешить установку из этого источника** для браузера или файлового менеджера, которым открыли файл. На Android 7 включите **Неизвестные источники** в настройках безопасности.
 3. Вернитесь и нажмите **Установить**. Разрешение потом можно выключить.
 
@@ -109,7 +109,7 @@ yt-dlp и gallery-dl можно обновить в настройках.
 Нужен Flutter 3.50.3 (stable). Для Android: Android SDK. Для Windows: Visual Studio с компонентом «Разработка классических приложений на C++», а для установщика [Inno Setup 6](https://jrsoftware.org/isinfo.php).
 
 ```sh
-git clone https://github.com/OWNER/REPO.git nagare
+git clone https://github.com/auren0/Nagare.git nagare
 cd nagare
 flutter pub get
 ```
@@ -120,7 +120,15 @@ Android (результат: `build/app/outputs/flutter-apk/app-release.apk`):
 flutter build apk --release
 ```
 
-Релизные сборки пока подписываются отладочным ключом.
+APK из релизов подписаны ключом проекта. SHA-256 сертификата подписи, как его показывает `apksigner verify --print-certs`:
+
+```
+1ce0fe5bdd9424ad9ed986271cb158d223644cf2c09a8e7181c262a8ae2e5a4b
+```
+
+Чтобы подписывать свою сборку, создайте `android/key.properties` (не коммитьте его) со строками `storeFile`, `storePassword`, `keyAlias` и `keyPassword`. Без него release-сборка подписывается отладочным ключом, и её нельзя поставить поверх версии из релиза.
+
+В каждом релизе есть `SHA256SUMS.txt` с контрольными суммами файлов.
 
 Windows (установщик: `build\installer\Nagare-Setup.exe`):
 

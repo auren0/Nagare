@@ -211,7 +211,7 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Android 13+ builds the buttons from `PlaybackState` custom actions, older versions from the notification.
 - Subtitles: uploaded ones plus the automatic ones of the spoken language (`parseSubtitles`).
 - Release: R8 keep rules in `android/app/proguard-rules.pro` (youtubedl-android ships none). A fresh
-  install was tried under a temporary `applicationIdSuffix`. Still signed with the debug key (part K).
+  install was tried under a temporary `applicationIdSuffix`. Signed with the release key since 1.0.0.
 - Time limit, tried with `device_config put activity_manager data_sync_fgs_timeout_duration 8000` (delete
   it afterwards): tasks pause with a reason; a refused `startForeground` no longer crashes.
 - Errors: the raw text is stored; `core/utils/error_kind.dart` picks the sentence shown, the raw text is
@@ -322,6 +322,10 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 ## Release 1.0.0
 
 - Git: one branch, `main`.
+- Android signing: keystore outside the repo (`%USERPROFILE%\Keys\nagare`), passwords in the untracked
+  `android/key.properties`; without that file a release build is signed with the debug key.
+  `flutter build apk --release -P force-version-code-ignoring-abi=true` (universal), plus
+  `--split-per-abi --target-platform android-arm64` for the arm64 APK; both keep versionCode = build number.
 - Reading a link: 45 s limit (`probeTimeout`; it starts over while first-run tools are downloading), yt-dlp
   `--socket-timeout 15`, `cancelProbe` kills the process when the sheet is closed. About 20 s for a YouTube
   link on the test phone. The old "90 s, then the sheet closed" was not reproduced: there was no overall

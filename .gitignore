@@ -49,3 +49,9 @@ app.*.map.json
 
 # Local visual references
 /design_ref/
+
+# Signing keys and release files
+key.properties
+*.jks
+*.keystore
+/dist/

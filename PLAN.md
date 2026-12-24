@@ -41,7 +41,7 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] Motion 2 (2026-12-24: volume popup, filter chips, list transitions, menus, dialogs, fullscreen, fixed time
   labels; tests; Android release APK looked at on the phone with screenshots (chips, sort menu, volume, fullscreen,
   delete dialog cancelled). Motion not judged by eye, removal not tried on the phone, Windows only built)
-- [ ] K. Settings, l10n, errors, release
+- [ ] K. Release 1.0.0 (2026-12-24: full check done, see "Release 1.0.0")
 
 ## Environment (checked 2026-12-12)
 
@@ -319,6 +319,18 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Menus: `AppMenuButton` in `app/widgets/menu_item.dart` (not `PopupMenuButton`). Dialogs: `showAppDialog`.
 - `player_stage.dart` is one layout for windowed and fullscreen video.
 
+## Release 1.0.0
+
+- Git: one branch, `main`.
+- Reading a link: 45 s limit (`probeTimeout`; it starts over while first-run tools are downloading), yt-dlp
+  `--socket-timeout 15`, `cancelProbe` kills the process when the sheet is closed. About 20 s for a YouTube
+  link on the test phone. The old "90 s, then the sheet closed" was not reproduced: there was no overall
+  limit, and a sheet closed by the user kept probing unseen.
+- Checked (2026-12-24): phone: YouTube, 3 playlist entries with the app removed from recents, player, delete
+  with the file, cancel and network error of a probe. Windows release with `USERPROFILE` pointed at an empty
+  folder: video, audio, player, delete, engine update button.
+- Not done: GitHub Actions release workflow (releases are published by hand).
+
 ## Open items
 
 - Windows regression check after the gallery-dl refactor (2026-12-24, release build, separate data folder):
@@ -328,7 +340,9 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - The test phone has "media on lock screen" switched off (`media_controls_lock_screen=0`): no app's controls
   show there until it is on.
 - Audio focus loss and unplugged headphones are handled but were not exercised with a call or a headset.
-- Windows: audio download, cookies import and the update button not yet tried in the real app.
+- Windows: cookies import not tried in the real app (the Open dialog on the dev PC is a third-party
+  replacement, which scripts should not drive).
+
 ## Risks
 
 1. TikTok may start to require browser impersonation (curl_cffi), which 0.18.1 lacks (upstream issue #326).

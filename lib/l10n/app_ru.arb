@@ -102,6 +102,7 @@
   "themeDark": "Тёмная",
   "language": "Язык",
   "languageSystem": "Системный",
+  "engineUpToDate": "Установлена последняя версия yt-dlp",
   "engineVersion": "Версия движка",
   "updateEngine": "Обновить yt-dlp",
   "cookies": "Cookies",

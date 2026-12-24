@@ -377,6 +377,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get languageSystem => 'System';
 
   @override
+  String get engineUpToDate => 'yt-dlp ist auf dem neuesten Stand';
+
+  @override
   String get engineVersion => 'Engine-Version';
 
   @override

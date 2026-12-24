@@ -116,6 +116,7 @@
   "themeDark": "Dark",
   "language": "Language",
   "languageSystem": "System",
+  "engineUpToDate": "yt-dlp is up to date",
   "engineVersion": "Engine version",
   "updateEngine": "Update yt-dlp",
   "cookies": "Cookies",

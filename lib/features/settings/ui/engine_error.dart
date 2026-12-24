@@ -4,16 +4,17 @@ import '../../../app/widgets/app_dialog.dart';
 import '../../../app/widgets/error_details.dart';
 import '../../../engine/download_engine.dart';
 
-/// Runs an engine call and says what went wrong.
-Future<void> runEngineCall(
+/// Runs an engine call and says what went wrong; true if nothing did.
+Future<bool> runEngineCall(
   BuildContext context,
   Future<Object?> Function() call,
 ) async {
   try {
     await call();
+    return true;
   } on EngineException catch (e) {
-    if (!context.mounted) return;
-    await showEngineError(context, e.message);
+    if (context.mounted) await showEngineError(context, e.message);
+    return false;
   }
 }
 

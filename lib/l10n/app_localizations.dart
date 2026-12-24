@@ -709,6 +709,12 @@ abstract class AppLocalizations {
   /// **'System'**
   String get languageSystem;
 
+  /// No description provided for @engineUpToDate.
+  ///
+  /// In en, this message translates to:
+  /// **'yt-dlp is up to date'**
+  String get engineUpToDate;
+
   /// No description provided for @engineVersion.
   ///
   /// In en, this message translates to:

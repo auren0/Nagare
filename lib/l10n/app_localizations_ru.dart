@@ -382,6 +382,9 @@ class AppLocalizationsRu extends AppLocalizations {
   String get languageSystem => 'Системный';
 
   @override
+  String get engineUpToDate => 'Установлена последняя версия yt-dlp';
+
+  @override
   String get engineVersion => 'Версия движка';
 
   @override

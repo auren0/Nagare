@@ -102,6 +102,7 @@
   "themeDark": "Dunkel",
   "language": "Sprache",
   "languageSystem": "System",
+  "engineUpToDate": "yt-dlp ist auf dem neuesten Stand",
   "engineVersion": "Engine-Version",
   "updateEngine": "yt-dlp aktualisieren",
   "cookies": "Cookies",

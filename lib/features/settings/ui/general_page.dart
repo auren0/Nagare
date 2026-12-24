@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/tile_group.dart';
+import '../../../app/widgets/toast.dart';
 import '../../../core/models/media.dart';
 import '../../../engine/engine_provider.dart';
 import '../../../l10n/app_localizations.dart';
@@ -25,10 +26,21 @@ class _GeneralPageState extends ConsumerState<GeneralPage> {
 
   Future<void> _update() async {
     setState(() => _updating = true);
-    await runEngineCall(context, ref.read(downloadEngineProvider).update);
+    final updated = await runEngineCall(
+      context,
+      ref.read(downloadEngineProvider).update,
+    );
     if (!mounted) return;
     ref.invalidate(engineVersionProvider);
     setState(() => _updating = false);
+    // Already the newest version looks like nothing happened otherwise.
+    if (updated) {
+      showToast(
+        ScaffoldMessenger.of(context),
+        AppLocalizations.of(context).engineUpToDate,
+        icon: FluentIcons.checkmark_circle_24_regular,
+      );
+    }
   }
 
   @override

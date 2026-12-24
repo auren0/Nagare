@@ -170,6 +170,29 @@ void main() {
     expect(engine.kept, {'a', 'c'});
   });
 
+  test('the time left is in the notification', () {
+    final notices = _Notices();
+    var time = DateTime(2026);
+    final sync = NotificationSync(
+      notices,
+      () => lookupAppLocalizations(const Locale('en')),
+      now: () => time,
+    );
+    final task = DownloadTask(
+      request: _request('a'),
+      status: TaskStatus.running,
+      progress: 0.5,
+    );
+    sync.apply(const [], [task]);
+    expect(notices.shown.last.text, 'Downloading · 50%');
+    time = time.add(const Duration(seconds: 2));
+    // The percentage is the same: the estimate alone is news too.
+    final known = task.copyWith(eta: () => const Duration(minutes: 2));
+    sync.apply([task], [known]);
+    expect(notices.shown.last.text, 'Downloading · 50% · about 2 min left');
+    expect(known.copyWith(status: TaskStatus.paused).eta, isNull);
+  });
+
   test('notifications follow the queue', () async {
     final c = create([
       DownloadTask(request: _request('old'), status: TaskStatus.done),

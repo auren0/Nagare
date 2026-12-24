@@ -33,6 +33,9 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] I2. Player extras (2026-12-24: gestures, double-tap seek, mini-player and picture-in-picture checked on the
   phone with a release APK; mini-player and double tap on Windows covered by tests)
 - [x] J. Playlists and library tools (2026-12-24: tests; lists looked at on Windows and the phone with sample data)
+- [x] UI motion and polish (2026-12-24: time left, animated mini-player and selection, line spacing, one toast
+  helper, volume popup. Tests; spacing, toast, selection, volume drag and time left checked on the phone; Windows
+  not run, the notification's time left only tested)
 - [ ] K. Settings, l10n, errors, release
 
 ## Environment (checked 2026-12-12)
@@ -291,6 +294,16 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Card lines sit in `FixedLines` (two for the title, one each for author and source), the bottom row is 48 high,
   the progress bar and the error are drawn over the picture. Downloads rows do the same.
 - Screenshots with sample data on Windows (520 and 1280 wide) and the phone: cards and rows equal.
+
+## Time left, motion, toasts
+
+- `core/utils/eta.dart`: smoothed speed of the done fraction, silent for 5 s, whole steps with hysteresis.
+  `features/queue/queue_eta.dart` holds one per task and per playlist (entries taken as equal in size) and drops
+  an estimate after 15 s without progress. `DownloadTask.eta` lives only while running.
+- Downloads lists unfinished tasks above the files (`library/ui/active_downloads.dart`).
+- Transitions take their duration from `app/motion.dart` (zero when the system removes animations).
+- Snackbars only through `app/widgets/toast.dart`. Text blocks of cards and rows: `app/widgets/media_text.dart`.
+- Volume popup: the Slider only draws; its own gesture area covers the ends of the track.
 
 ## Open items
 

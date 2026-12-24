@@ -222,11 +222,11 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 
 ## Seeking, subtitles, small UI fixes (after I2, 2026-12-24)
 
-- media_kit sets `hr-seek=yes`, so every absolute seek was exact. Taps and drags now seek to keyframes; an
-  exact seek follows on release only on the desktop up to 1080p. Where it does not (phone, 4K), the ±10 s
-  skips land on keyframes too. Position events are ignored until mpv finishes seeking.
-- Measured on a local 60 s H.264 file with a keyframe every 250 frames, median, exact → keyframe: Windows 4K
-  786 → 58 ms, 1080p 287 → 25 ms; phone 4K 4327 → 361 ms, 1080p 1484 → 134 ms. `hr-seek-framedrop` did not help.
+- media_kit sets `hr-seek=yes`, so every absolute seek is exact. Taps and drags on the bar seek to keyframes
+  (an exact seek follows on release on the desktop up to 1080p). The ±10 s skips (buttons, double tap, keys,
+  media notification) are always exact (part J). Position events are ignored until mpv finishes seeking.
+- Exact ±10 s on a local 90 s H.264 file, keyframe every 250 frames, median (2026-12-24): Windows 4K 402 ms,
+  1080p 147 ms; phone 4K 1.9 s, 1080p 0.7 s (backwards is usually several times faster than forwards).
 - Subtitles are drawn by `ui/subtitle_overlay.dart`, not media_kit: size follows the picture (floor 14 px),
   setting `subtitleSize` (small, medium, large).
 - Setting `scrollbar` (default on): `app/widgets/optional_scrollbar.dart`, home and Downloads.

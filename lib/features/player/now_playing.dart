@@ -97,9 +97,9 @@ class NowPlayingSync {
       case MediaCommand.seek:
         _seek(position);
       case MediaCommand.rewind:
-        _seek(now.position - _skip);
+        unawaited(player.skip(-_skip));
       case MediaCommand.forward:
-        _seek(now.position + _skip);
+        unawaited(player.skip(_skip));
       case MediaCommand.stop:
         unawaited(player.pause());
         _hide();

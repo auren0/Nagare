@@ -105,9 +105,9 @@ class MediaKitPlayer implements MediaPlayer {
   @override
   Future<void> pause() => _player.pause();
 
-  /// An exact jump decodes everything from the last keyframe on. That is quick
-  /// enough only on a computer and up to 1080p (measured: a 4K file takes
-  /// 0.8 s there and 4 s on a phone, a keyframe jump 0.06 and 0.4 s).
+  /// An exact jump decodes everything from the last keyframe on. After a drag
+  /// that is quick enough only on a computer and up to 1080p (measured: a 4K
+  /// file takes 0.8 s there and 4 s on a phone, a keyframe jump 0.06 and 0.4 s).
   bool get _exact => _side == 0 || (!Platform.isAndroid && _side <= 1080);
 
   @override
@@ -116,16 +116,17 @@ class MediaKitPlayer implements MediaPlayer {
   @override
   Future<void> scrub(Duration position) => _jump(position, exact: false);
 
+  /// Always exact: ten seconds must be ten seconds, even if that takes a while.
   @override
   Future<void> skip(Duration step) {
     final now = _playback.value;
     var to = now.position + step;
     if (to < Duration.zero) to = Duration.zero;
     if (to > now.duration) to = now.duration;
-    return _jump(to, exact: _exact, step: step);
+    return _jump(to, exact: true);
   }
 
-  Future<void> _jump(Duration to, {required bool exact, Duration? step}) async {
+  Future<void> _jump(Duration to, {required bool exact}) async {
     final jump = ++_jumps;
     _seeking = true;
     _update((p) => p.copyWith(position: to, completed: false));
@@ -134,12 +135,8 @@ class MediaKitPlayer implements MediaPlayer {
     if (exact || _player.state.completed) {
       await _player.seek(to);
     } else {
-      // By keyframes, "forward" has to be told apart from a place: the frame
-      // before the place may be behind where we are.
-      final (value, mode) = step == null
-          ? (to, 'absolute+keyframes')
-          : (step, 'relative+keyframes');
-      await mpv.command(['seek', '${value.inMilliseconds / 1000}', mode]);
+      final seconds = '${to.inMilliseconds / 1000}';
+      await mpv.command(['seek', seconds, 'absolute+keyframes']);
     }
     await _settle(jump, mpv);
   }

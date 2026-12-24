@@ -36,6 +36,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] UI motion and polish (2026-12-24: time left, animated mini-player and selection, line spacing, one toast
   helper, volume popup. Tests; spacing, toast, selection, volume drag and time left checked on the phone; Windows
   not run, the notification's time left only tested)
+- [x] Missing files banner (2026-12-24: animated banner and row removal, toast with Undo; tests; clean up, toast and
+  Undo checked on the phone with a release APK, motion itself not judged by eye; Windows not run)
 - [ ] K. Settings, l10n, errors, release
 
 ## Environment (checked 2026-12-12)

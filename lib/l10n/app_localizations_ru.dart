@@ -87,6 +87,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cleanUp => 'Убрать';
 
   @override
+  String removedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Убрано $count записей без файлов',
+      few: 'Убрано $count записи без файлов',
+      one: 'Убрана $count запись без файла',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get undo => 'Отменить';
+
+  @override
   String get deleteOneTitle => 'Удалить?';
 
   @override

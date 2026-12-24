@@ -217,6 +217,18 @@ abstract class AppLocalizations {
   /// **'Clean up'**
   String get cleanUp;
 
+  /// No description provided for @removedMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{Removed {count} missing entry} other{Removed {count} missing entries}}'**
+  String removedMissing(int count);
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
   /// No description provided for @deleteOneTitle.
   ///
   /// In en, this message translates to:

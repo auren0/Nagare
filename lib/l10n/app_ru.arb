@@ -20,6 +20,8 @@
   "titleLabel": "Название",
   "missingCount": "{count, plural, one{Не найден {count} файл} few{Не найдено {count} файла} other{Не найдено {count} файлов}}",
   "cleanUp": "Убрать",
+  "removedMissing": "{count, plural, one{Убрана {count} запись без файла} few{Убрано {count} записи без файлов} other{Убрано {count} записей без файлов}}",
+  "undo": "Отменить",
   "deleteOneTitle": "Удалить?",
   "remove": "Убрать",
   "themeOled": "OLED (чёрная)",

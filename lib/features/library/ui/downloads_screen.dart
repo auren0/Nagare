@@ -8,11 +8,14 @@ import '../../../app/widgets/empty_state.dart';
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/optional_scrollbar.dart';
 import '../../../app/widgets/tile_group.dart';
+import '../../../app/widgets/toast.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
+import '../../../data/library_repository.dart';
 import '../../../l10n/app_localizations.dart';
 import '../library_view.dart';
 import '../providers.dart';
+import '../remover.dart';
 import 'active_downloads.dart';
 import 'delete_dialog.dart';
 import 'filter_bar.dart';
@@ -32,6 +35,12 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
   String? _source;
   final _selected = <String>{};
   var _count = 0;
+
+  /// Rows folding away before their entries are removed.
+  final _leaving = <String>{};
+
+  /// What the banner last showed, so that it keeps its text while closing.
+  var _bannerIds = const <String>{};
   final _search = TextEditingController();
   late final _lifecycle = AppLifecycleListener(
     // Files may have been deleted by another app meanwhile.
@@ -56,6 +65,38 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     if (!_selected.remove(id)) _selected.add(id);
   });
 
+  /// Folds the rows away, removes their entries and offers to bring them back.
+  Future<void> _cleanUp(Set<String> ids) async {
+    final l10n = AppLocalizations.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final repository = ref.read(libraryRepositoryProvider);
+    final remover = ref.read(downloadRemoverProvider);
+    final duration = motion(context);
+    setState(() => _leaving.addAll(ids));
+    await Future<void>.delayed(duration);
+    final removed = [
+      for (final item in await repository.all())
+        if (ids.contains(item.id)) item,
+    ];
+    // Only the entries: there is nothing left to delete.
+    await remover.remove(ids, files: false);
+    if (!messenger.mounted) return;
+    showToast(
+      messenger,
+      l10n.removedMissing(removed.length),
+      icon: FluentIcons.broom_24_regular,
+      action: ToastAction(
+        label: l10n.undo,
+        icon: FluentIcons.arrow_undo_20_regular,
+        onPressed: () async {
+          for (final item in removed) {
+            await repository.add(item);
+          }
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -76,6 +117,16 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
       sort: ref.watch(librarySortProvider),
     );
     final missing = ref.watch(missingFilesProvider).value ?? const {};
+    final ids = {for (final item in items) item.id};
+    _leaving.retainAll(ids);
+    // The check lags behind the library: skip what is no longer listed.
+    final gone = missing.intersection(ids).difference(_leaving);
+    if (gone.isNotEmpty) _bannerIds = gone;
+    final index = {for (final (i, item) in shown.indexed) item.id: i};
+    final staying = [
+      for (final item in shown)
+        if (!_leaving.contains(item.id)) item.id,
+    ];
     // Only what the filters show can be selected.
     _selected.retainAll({for (final item in shown) item.id});
     final selecting = _selected.isNotEmpty;
@@ -174,10 +225,13 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
           ),
           SliverToBoxAdapter(
             child: Collapsible(
-              open: !selecting && missing.isNotEmpty,
-              child: missing.isEmpty
+              open: !selecting && gone.isNotEmpty,
+              child: _bannerIds.isEmpty
                   ? const SizedBox.shrink()
-                  : MissingBanner(ids: missing),
+                  : MissingBanner(
+                      count: _bannerIds.length,
+                      onCleanUp: () => _cleanUp(gone),
+                    ),
             ),
           ),
           if (shown.isEmpty)
@@ -197,18 +251,27 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 16),
               sliver: SliverList.builder(
                 itemCount: shown.length,
-                itemBuilder: (context, i) => GroupItem(
-                  first: i == 0,
-                  last: i == shown.length - 1,
-                  child: VideoRow(
-                    item: shown[i],
-                    selected: selecting
-                        ? _selected.contains(shown[i].id)
-                        : null,
-                    onSelect: () => _toggle(shown[i].id),
-                    missing: missing.contains(shown[i].id),
-                  ),
-                ),
+                findChildIndexCallback: (key) =>
+                    index[(key as ValueKey<String>).value],
+                itemBuilder: (context, i) {
+                  final item = shown[i];
+                  return Collapsible(
+                    key: ValueKey(item.id),
+                    open: !_leaving.contains(item.id),
+                    child: GroupItem(
+                      first: item.id == staying.firstOrNull,
+                      last: item.id == staying.lastOrNull,
+                      child: VideoRow(
+                        item: item,
+                        selected: selecting
+                            ? _selected.contains(item.id)
+                            : null,
+                        onSelect: () => _toggle(item.id),
+                        missing: missing.contains(item.id),
+                      ),
+                    ),
+                  );
+                },
               ),
             ),
         ],

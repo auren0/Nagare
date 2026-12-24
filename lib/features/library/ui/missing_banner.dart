@@ -1,19 +1,23 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/motion.dart';
 import '../../../app/widgets/tile_group.dart';
 import '../../../l10n/app_localizations.dart';
-import '../remover.dart';
 
 /// Says how many files are gone and removes their entries in one tap.
-class MissingBanner extends ConsumerWidget {
-  const MissingBanner({super.key, required this.ids});
+class MissingBanner extends StatelessWidget {
+  const MissingBanner({
+    super.key,
+    required this.count,
+    required this.onCleanUp,
+  });
 
-  final Set<String> ids;
+  final int count;
+  final VoidCallback onCleanUp;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return TileGroup(
       children: [
@@ -22,13 +26,18 @@ class MissingBanner extends ConsumerWidget {
             FluentIcons.warning_24_regular,
             color: Theme.of(context).colorScheme.error,
           ),
-          title: Text(l10n.missingCount(ids.length)),
+          title: AnimatedSwitcher(
+            duration: motion(context),
+            layoutBuilder: (current, previous) => Stack(
+              alignment: AlignmentDirectional.centerStart,
+              children: [...previous, ?current],
+            ),
+            child: Text(l10n.missingCount(count), key: ValueKey(count)),
+          ),
           trailing: TextButton.icon(
             icon: const Icon(FluentIcons.broom_20_regular),
             label: Text(l10n.cleanUp),
-            // Only the entries: there is nothing left to delete.
-            onPressed: () =>
-                ref.read(downloadRemoverProvider).remove(ids, files: false),
+            onPressed: onCleanUp,
           ),
         ),
       ],

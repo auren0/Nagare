@@ -86,6 +86,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cleanUp => 'Clean up';
 
   @override
+  String removedMissing(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Removed $count missing entries',
+      one: 'Removed $count missing entry',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get undo => 'Undo';
+
+  @override
   String get deleteOneTitle => 'Delete?';
 
   @override

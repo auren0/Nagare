@@ -140,9 +140,34 @@ void main() {
     expect(find.text('The file no longer exists'), findsOneWidget);
     expect(find.text('1 file is missing'), findsOneWidget);
     await tester.tap(find.text('Clean up'));
+    // The row and the banner are still there while they fold away.
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Lost'), findsOneWidget);
+    expect(find.text('1 file is missing'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.text('Lost'), findsNothing);
     expect(find.text('Kept'), findsOneWidget);
+    expect(find.text('1 file is missing'), findsNothing);
+    expect(find.text('Removed 1 missing entry'), findsOneWidget);
     expect((await library.all()).single.id, 'here');
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Removed 1 missing entry'), findsNothing);
+    expect(find.text('Lost'), findsOneWidget);
+    expect(find.text('1 file is missing'), findsOneWidget);
+    expect(await library.all(), hasLength(2));
+
+    // A second one is counted, and the close button closes the toast.
+    await library.add(_item('gone2', title: 'Also lost'));
+    await tester.pumpAndSettle();
+    expect(find.text('2 files are missing'), findsOneWidget);
+    await tester.tap(find.text('Clean up'));
+    await tester.pumpAndSettle();
+    expect(find.text('Removed 2 missing entries'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Removed 2 missing entries'), findsNothing);
   });
 }

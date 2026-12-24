@@ -20,6 +20,8 @@
   "titleLabel": "Titel",
   "missingCount": "{count, plural, one{{count} Datei fehlt} other{{count} Dateien fehlen}}",
   "cleanUp": "Aufräumen",
+  "removedMissing": "{count, plural, one{{count} Eintrag ohne Datei entfernt} other{{count} Einträge ohne Datei entfernt}}",
+  "undo": "Rückgängig",
   "deleteOneTitle": "Löschen?",
   "remove": "Entfernen",
   "themeOled": "OLED (reines Schwarz)",

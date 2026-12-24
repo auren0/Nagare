@@ -29,12 +29,18 @@ void main() {
     testWidgets('the slider keeps its place in a file of $length', (
       tester,
     ) async {
-      Rect? first;
-      for (final time in times.where((time) => time <= length)) {
-        await tester.pumpWidget(_bar(Duration.zero, length));
-        first ??= tester.getRect(find.byType(Slider));
-        await tester.pumpWidget(_bar(time, length));
-        expect(tester.getRect(find.byType(Slider)), first, reason: '$time');
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      // A phone upright and the narrowest and widest Windows windows.
+      for (final width in [360.0, 480.0, 1280.0]) {
+        tester.view.physicalSize = Size(width, 600);
+        Rect? first;
+        for (final time in times.where((time) => time <= length)) {
+          await tester.pumpWidget(_bar(Duration.zero, length));
+          first ??= tester.getRect(find.byType(Slider));
+          await tester.pumpWidget(_bar(time, length));
+          expect(tester.getRect(find.byType(Slider)), first, reason: '$time');
+        }
       }
     });
   }

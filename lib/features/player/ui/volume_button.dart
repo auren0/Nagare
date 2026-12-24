@@ -1,11 +1,77 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
+import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../l10n/app_localizations.dart';
 import '../media_player.dart';
 import 'player_controls.dart';
 
-const _height = 232.0;
+const _height = 280.0;
+
+/// Room past both ends of the track, so that the thumb is whole and can be
+/// taken from any side at 0 and at 100.
+const _end = 24.0;
+
+/// A vertical [Slider] for the looks; the pointers are handled here. With a
+/// padding the slider itself only feels its track, half a thumb short.
+class _VolumeSlider extends StatelessWidget {
+  const _VolumeSlider({
+    required this.value,
+    required this.onChanged,
+    required this.current,
+  });
+
+  /// Several wheel steps can come before the next frame.
+  final double Function() current;
+
+  final double value;
+  final ValueChanged<double> onChanged;
+
+  void _set(double value) => onChanged(value.clamp(0, 100));
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      void at(Offset position) =>
+          _set(100 * (1 - (position.dy - _end) / (box.maxHeight - 2 * _end)));
+      return Listener(
+        onPointerSignal: (event) {
+          if (event is! PointerScrollEvent) return;
+          GestureBinding.instance.pointerSignalResolver.register(
+            event,
+            (_) => _set(current() - 5 * event.scrollDelta.dy.sign),
+          );
+        },
+        child: Semantics(
+          slider: true,
+          value: '${value.round()}',
+          increasedValue: '${(value + 5).clamp(0, 100).round()}',
+          decreasedValue: '${(value - 5).clamp(0, 100).round()}',
+          onIncrease: () => _set(value + 5),
+          onDecrease: () => _set(value - 5),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTapUp: (details) => at(details.localPosition),
+            onVerticalDragStart: (details) => at(details.localPosition),
+            onVerticalDragUpdate: (details) => at(details.localPosition),
+            child: IgnorePointer(
+              child: RotatedBox(
+                quarterTurns: 3,
+                // The keyboard still works on it.
+                child: Slider(
+                  max: 100,
+                  padding: const EdgeInsets.symmetric(horizontal: _end),
+                  value: value,
+                  onChanged: onChanged,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+    },
+  );
+}
 
 /// A speaker icon; the slider comes in a popup above it, so it takes no room
 /// in the row.
@@ -43,22 +109,19 @@ class VolumeButton extends StatelessWidget {
             valueListenable: player.playback,
             builder: (context, playback, _) => SizedBox(
               width: 48,
-              height: _height - 16,
+              height: _height,
               child: Column(
                 children: [
+                  const SizedBox(height: 4),
                   Text(
                     '${playback.volume.round()}',
                     style: Theme.of(context).textTheme.labelMedium,
                   ),
                   Expanded(
-                    child: RotatedBox(
-                      quarterTurns: 3,
-                      child: Slider(
-                        max: 100,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        value: playback.volume.clamp(0, 100),
-                        onChanged: player.setVolume,
-                      ),
+                    child: _VolumeSlider(
+                      value: playback.volume.clamp(0, 100),
+                      onChanged: player.setVolume,
+                      current: () => player.playback.value.volume,
                     ),
                   ),
                   IconButton(

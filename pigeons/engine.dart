@@ -26,6 +26,9 @@ abstract class EngineHostApi {
   @async
   String probe(List<String> args, String url);
 
+  /// Kills the yt-dlp of every probe in progress.
+  void cancelProbe();
+
   void start(String taskId, List<String> args, String url, bool audio);
 
   /// Stops the task and keeps partial files.

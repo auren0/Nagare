@@ -161,6 +161,7 @@
   "errorForbidden": "Die Seite hat die Anfrage abgelehnt. Versuche es erneut oder aktualisiere yt-dlp unter Einstellungen \u003e Allgemein.",
   "errorNotStarted": "Der Livestream läuft noch nicht oder ist beendet",
   "errorUnavailable": "Nicht gefunden: vielleicht gelöscht oder der Link ist falsch",
+  "errorProbeTimeout": "Die Seite hat 45 Sekunden lang nicht geantwortet. Prüfe die Verbindung und versuche es erneut.",
   "errorNetwork": "Keine Verbindung zur Seite. Prüfe das Internet und versuche es erneut.",
   "errorNoPictures": "Unter diesem Link sind keine Bilder",
   "errorNoMedia": "Unter diesem Link wurde kein Video oder Audio gefunden",

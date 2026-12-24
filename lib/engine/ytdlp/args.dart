@@ -3,7 +3,14 @@ import '../../core/models/media.dart';
 
 /// yt-dlp options shared by the engines. Paths, cookies and the URL are added
 /// by the engine that runs the process.
-const probeArgs = ['-J', '--flat-playlist', '--no-playlist'];
+const probeArgs = [
+  '-J',
+  '--flat-playlist',
+  '--no-playlist',
+  // A silent server must not use up the whole time limit of a probe.
+  '--socket-timeout',
+  '15',
+];
 
 /// Prefix of the output lines our templates produce, see `ProgressParser`.
 const outputPrefix = 'NGR|';

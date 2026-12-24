@@ -7,9 +7,13 @@ import 'package:nagare/core/models/media.dart';
 import 'package:nagare/engine/image_engine.dart';
 import 'package:nagare/core/utils/source_name.dart';
 import 'package:nagare/data/library_repository.dart';
-import 'package:nagare/data/sample_library.dart';
+
+import 'sample_library.dart';
+
 import 'package:nagare/engine/engine_provider.dart';
-import 'package:nagare/engine/fake/fake_engine.dart';
+
+import 'fake_engine.dart';
+
 import 'package:nagare/features/player/providers.dart';
 
 import 'fake_player.dart';
@@ -32,6 +36,9 @@ class FakeImageEngine implements ImageEngine {
   @override
   Future<ImageSet> probeImages(String url) async =>
       ImageSet(url: url, title: 'Cat', count: 2);
+
+  @override
+  Future<void> cancelProbe() async {}
 }
 
 Future<void> pumpApp(

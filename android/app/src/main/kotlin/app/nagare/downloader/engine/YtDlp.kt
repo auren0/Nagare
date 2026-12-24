@@ -59,6 +59,11 @@ object YtDlp {
         }
     }
 
+    /** Kills a run that has no work dir, such as a probe. */
+    fun stop(processId: String) {
+        dl.destroyProcessById(processId)
+    }
+
     /**
      * The wrapper's own kill misses child processes such as ffmpeg, so also kill
      * every process of ours that has [dir] on its command line.
@@ -78,7 +83,6 @@ object YtDlp {
 
     /** The `ERROR:` line of yt-dlp output, without warnings and tracebacks. */
     fun errorLine(error: Throwable): String {
-        Log.d(TAG, "raw error: ${error.message.orEmpty().take(800)}")
         val lines = error.message.orEmpty().lines().filter { it.isNotBlank() }
         val start = lines.indexOfLast { it.startsWith("ERROR:") }
         // Some errors put the text on the lines after the prefix.

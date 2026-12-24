@@ -1063,6 +1063,12 @@ abstract class AppLocalizations {
   /// **'Not found: it may have been removed or the link is wrong'**
   String get errorUnavailable;
 
+  /// No description provided for @errorProbeTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'The site did not answer in 45 seconds. Check the connection and try again.'**
+  String get errorProbeTimeout;
+
   /// No description provided for @errorNetwork.
   ///
   /// In en, this message translates to:

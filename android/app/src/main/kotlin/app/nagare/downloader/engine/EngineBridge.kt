@@ -11,6 +11,8 @@ import app.nagare.downloader.storage.mediaUri
 import app.nagare.downloader.storage.Remover
 import io.flutter.plugin.common.BinaryMessenger
 import java.io.File
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -30,6 +32,7 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
     private val downloads = Downloads(context, EngineEvents(messenger))
     private val cookies = CookieStore(context)
     private val remover = Remover(host)
+    private val probes = ConcurrentHashMap.newKeySet<String>()
 
     override suspend fun init() = blocking { YtDlp.ensureReady(context) }
 
@@ -44,8 +47,20 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
     }
 
     override suspend fun probe(args: List<String>, url: String): String = blocking {
-        YtDlp.ensureReady(context)
-        YtDlp.run(context, args, url)
+        val id = "probe-${UUID.randomUUID()}"
+        probes += id
+        try {
+            YtDlp.ensureReady(context)
+            check(id in probes) { "Cancelled" }
+            YtDlp.run(context, args, url, id)
+        } finally {
+            probes -= id
+        }
+    }
+
+    override fun cancelProbe() = probes.toList().forEach {
+        probes -= it
+        YtDlp.stop(it)
     }
 
     override fun start(taskId: String, args: List<String>, url: String, audio: Boolean) {

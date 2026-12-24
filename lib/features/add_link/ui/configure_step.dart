@@ -125,7 +125,10 @@ class ConfigureStep extends StatelessWidget {
             ),
         ],
         SheetActions(
-          confirmLabel: l10n.startDownload,
+          confirmLabel: probe.hasError ? l10n.retry : l10n.startDownload,
+          confirmIcon: probe.hasError
+              ? FluentIcons.arrow_clockwise_20_regular
+              : FluentIcons.arrow_download_20_regular,
           onConfirm: probe.isLoading ? null : onStart,
         ),
       ],

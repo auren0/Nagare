@@ -9,7 +9,10 @@ class SheetActions extends StatelessWidget {
     super.key,
     required this.confirmLabel,
     required this.onConfirm,
+    this.confirmIcon = FluentIcons.arrow_download_20_regular,
   });
+
+  final IconData confirmIcon;
 
   final String confirmLabel;
 
@@ -33,7 +36,7 @@ class SheetActions extends StatelessWidget {
             onPressed: () => Navigator.of(context).pop(),
           ),
           FilledButton.icon(
-            icon: const Icon(FluentIcons.arrow_download_20_regular),
+            icon: Icon(confirmIcon),
             label: Text(confirmLabel),
             onPressed: onConfirm,
           ),

@@ -2,7 +2,8 @@
 ;   flutter build windows --release
 ;   ISCC.exe installer.iss        -> build\installer\Nagare-Setup.exe
 #define SourceDir "build\windows\x64\runner\Release"
-#define AppVersion GetVersionNumbersString(SourceDir + "\Nagare.exe")
+; The same as in pubspec.yaml (checked by a test).
+#define AppVersion "1.0.0"
 ; Must match the names in windows_notifications.dart and runner\main.cpp.
 #define Aumid "app.nagare.downloader"
 #define ToastGuid "3f0c8a4e-7d51-4b8a-9c2e-6a1f5d0b7e93"
@@ -11,6 +12,7 @@
 AppId={{9B6E2C41-5A0D-4F5B-9E57-2D8C1A7F4B36}
 AppName=Nagare
 AppVersion={#AppVersion}
+VersionInfoVersion={#AppVersion}
 AppPublisher=Nagare
 ; Per user, no administrator rights.
 PrivilegesRequired=lowest

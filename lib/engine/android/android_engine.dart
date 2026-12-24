@@ -46,6 +46,9 @@ class AndroidDownloadEngine
   }
 
   @override
+  Future<void> cancelProbe() => _call(_host.cancelProbe);
+
+  @override
   Stream<DownloadEvent> download(DownloadRequest request) {
     if (images case final images? when request.kind == MediaKind.image) {
       return images.download(request);

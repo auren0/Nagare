@@ -43,7 +43,8 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
 
   Future<void> _start() async {
     await ref.read(probeProvider.notifier).probe(widget.url);
-    if (!mounted) return;
+    // Also not while the sheet is on its way out.
+    if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final result = ref.read(probeProvider).value;
     if (result == null) return;
     // Pictures have nothing to choose.

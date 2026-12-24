@@ -26,6 +26,9 @@ abstract interface class DownloadEngine {
   /// Throws [EngineException] if the link cannot be read.
   Future<ProbeResult> probe(String url);
 
+  /// Stops every [probe] in progress; they end with an error.
+  Future<void> cancelProbe();
+
   /// The stream ends after [DownloadCompleted], [DownloadFailed] or [cancel].
   Stream<DownloadEvent> download(DownloadRequest request);
 

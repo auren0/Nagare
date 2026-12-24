@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../app/version.dart';
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/tile_group.dart';
 import '../../../engine/engine_provider.dart';
@@ -24,7 +25,7 @@ class AboutPage extends ConsumerWidget {
               children: [
                 SettingTile(
                   icon: FluentIcons.info_24_regular,
-                  title: 'Nagare',
+                  title: 'Nagare $appVersion',
                   description: l10n.license,
                 ),
                 SettingTile(
@@ -51,6 +52,7 @@ class AboutPage extends ConsumerWidget {
                   onTap: () => showLicensePage(
                     context: context,
                     applicationName: 'Nagare',
+                    applicationVersion: appVersion,
                   ),
                 ),
               ],

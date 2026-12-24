@@ -1,10 +1,10 @@
 import 'dart:async';
 
-import '../../core/models/download.dart';
-import '../../core/models/media.dart';
-import '../download_engine.dart';
+import 'package:nagare/core/models/download.dart';
+import 'package:nagare/core/models/media.dart';
+import 'package:nagare/engine/download_engine.dart';
 
-/// In-memory engine with made-up data, for UI work and tests.
+/// In-memory engine with made-up data.
 /// A link containing "list" is a playlist, one containing "fail" fails and one
 /// containing "picture" has no video. A picture download gives two files.
 class FakeDownloadEngine implements DownloadEngine {
@@ -18,6 +18,9 @@ class FakeDownloadEngine implements DownloadEngine {
 
   @override
   Future<void> init() async {}
+
+  @override
+  Future<void> cancelProbe() async {}
 
   @override
   Future<ProbeResult> probe(String url) async {

@@ -179,6 +179,7 @@
   "errorForbidden": "The site refused the request. Try again, or update yt-dlp in Settings \u003e General.",
   "errorNotStarted": "The stream is not live yet or has ended",
   "errorUnavailable": "Not found: it may have been removed or the link is wrong",
+  "errorProbeTimeout": "The site did not answer in 45 seconds. Check the connection and try again.",
   "errorNetwork": "No connection to the site. Check the internet and try again.",
   "errorNoPictures": "No pictures at this link",
   "errorNoMedia": "No video or audio found at this link",

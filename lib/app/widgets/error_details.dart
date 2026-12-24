@@ -10,6 +10,7 @@ String friendlyError(AppLocalizations l10n, String error) =>
       ErrorKind.timeLimit => l10n.errorTimeLimit,
       ErrorKind.noSpace => l10n.errorNoSpace,
       ErrorKind.unsupported => l10n.errorUnsupported,
+      ErrorKind.probeTimeout => l10n.errorProbeTimeout,
       ErrorKind.badCookies => l10n.errorBadCookies,
       ErrorKind.noApp => l10n.errorNoApp,
       ErrorKind.fileGone => l10n.fileMissing,

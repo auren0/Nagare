@@ -1,6 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/media.dart';
+import '../../core/utils/error_kind.dart';
+import '../../core/utils/time_limit.dart';
 import '../../core/utils/wikimedia.dart';
 import '../../engine/download_engine.dart';
 import '../../engine/engine_provider.dart';
@@ -37,10 +41,20 @@ final sharedLinkProvider = NotifierProvider<SharedLinkNotifier, String?>(
   SharedLinkNotifier.new,
 );
 
+/// How long reading a link may take before it is given up.
+const probeTimeout = Duration(seconds: 45);
+
 /// Null data means nothing has been probed yet.
 class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
+  /// Stops the programs of the read in progress.
+  void Function()? _abandon;
+
   @override
-  AsyncValue<ProbeResult?> build() => const AsyncData(null);
+  AsyncValue<ProbeResult?> build() {
+    // The sheet was closed: nobody waits for the answer any more.
+    ref.onDispose(() => _abandon?.call());
+    return const AsyncData(null);
+  }
 
   Future<void> probe(String link) async {
     final url = fixWikimediaLink(link);
@@ -49,11 +63,21 @@ class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
     final images = ref.read(imagesProvider)
         ? ref.read(imageEngineProvider)
         : null;
-    final result = await AsyncValue.guard<ProbeResult?>(() async {
+    final setup = ref.read(engineSetupProvider);
+    var abandoned = false;
+    void abandon() {
+      abandoned = true;
+      unawaited(engine.cancelProbe().onError((_, _) {}));
+      if (images != null) {
+        unawaited(images.cancelProbe().onError((_, _) {}));
+      }
+    }
+
+    Future<ProbeResult?> read() async {
       try {
         return await engine.probe(url);
       } on EngineException catch (e) {
-        if (images == null) rethrow;
+        if (images == null || abandoned) rethrow;
         // yt-dlp found no video; there may be pictures.
         try {
           return await images.probeImages(url);
@@ -61,7 +85,21 @@ class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
           throw e;
         }
       }
-    });
+    }
+
+    _abandon = abandon;
+    final result = await AsyncValue.guard<ProbeResult?>(
+      () => withTimeLimit(
+        read(),
+        limit: probeTimeout,
+        busy: () => setup?.value != null,
+        onTimeout: () {
+          abandon();
+          return const EngineException(probeTimeoutError);
+        },
+      ),
+    );
+    if (_abandon == abandon) _abandon = null;
     if (ref.mounted) state = result;
   }
 }

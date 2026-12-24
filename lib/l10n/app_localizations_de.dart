@@ -579,6 +579,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Nicht gefunden: vielleicht gelöscht oder der Link ist falsch';
 
   @override
+  String get errorProbeTimeout =>
+      'Die Seite hat 45 Sekunden lang nicht geantwortet. Prüfe die Verbindung und versuche es erneut.';
+
+  @override
   String get errorNetwork =>
       'Keine Verbindung zur Seite. Prüfe das Internet und versuche es erneut.';
 

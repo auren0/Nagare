@@ -125,6 +125,11 @@ class DesktopDownloadEngine implements DownloadEngine {
     }
   }
 
+  @override
+  Future<void> cancelProbe() async {
+    await Future.wait([for (final process in _probes.toList()) kill(process)]);
+  }
+
   /// Starts yt-dlp; [url] always goes after `--`. The second value removes
   /// what was made for this run.
   Future<(Process, Future<void> Function())> _run(

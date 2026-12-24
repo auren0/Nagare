@@ -80,6 +80,11 @@ abstract class GalleryEngine implements ImageEngine {
     }
   }
 
+  @override
+  Future<void> cancelProbe() async {
+    await Future.wait([for (final process in _probes.toList()) stop(process)]);
+  }
+
   Stream<DownloadEvent> download(DownloadRequest request) {
     final id = request.id;
     final controller = StreamController<DownloadEvent>();

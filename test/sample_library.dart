@@ -1,7 +1,7 @@
-import '../core/models/library_item.dart';
-import '../core/models/media.dart';
+import 'package:nagare/core/models/library_item.dart';
+import 'package:nagare/core/models/media.dart';
 
-/// Made-up content shown until real downloads exist (stage 3).
+/// Made-up content of the library.
 final sampleLibrary = [
   LibraryItem(
     id: 'sample-1',

@@ -4,6 +4,7 @@ enum ErrorKind {
   timeLimit,
   noSpace,
   unsupported,
+  probeTimeout,
   badCookies,
   noApp,
   fileGone,
@@ -24,11 +25,15 @@ enum ErrorKind {
 /// Stored for a task that Android's limit on background work paused.
 const timeLimitError = 'Android: foreground service time limit reached';
 
+/// The link was not read within the time limit.
+const probeTimeoutError = 'Reading the link took too long';
+
 /// Lower-case fragments, checked in the order of [ErrorKind].
 const _signs = <ErrorKind, List<String>>{
   ErrorKind.timeLimit: ['foreground service time limit'],
   ErrorKind.noSpace: ['no space left', 'enospc', 'errno 28'],
   ErrorKind.unsupported: ['unsupported url'],
+  ErrorKind.probeTimeout: ['reading the link took too long'],
   ErrorKind.badCookies: ['not a netscape', 'invalid netscape'],
   ErrorKind.noApp: ['no app can open'],
   ErrorKind.fileGone: ['file no longer exists'],

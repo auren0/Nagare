@@ -565,6 +565,8 @@ interface EngineHostApi {
   suspend fun update()
   /** Runs yt-dlp and returns stdout. [args] are options only. */
   suspend fun probe(args: List<String>, url: String): String
+  /** Kills the yt-dlp of every probe in progress. */
+  fun cancelProbe()
   fun start(taskId: String, args: List<String>, url: String, audio: Boolean)
   /** Stops the task and keeps partial files. */
   fun cancel(taskId: String)
@@ -667,6 +669,22 @@ interface EngineHostApi {
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.cancelProbe$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.cancelProbe()
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

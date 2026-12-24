@@ -581,6 +581,10 @@ class AppLocalizationsRu extends AppLocalizations {
       'Не найдено: возможно, удалено или ссылка неверна';
 
   @override
+  String get errorProbeTimeout =>
+      'Сайт не ответил за 45 секунд. Проверьте соединение и повторите.';
+
+  @override
   String get errorNetwork =>
       'Нет связи с сайтом. Проверьте интернет и попробуйте ещё раз.';
 

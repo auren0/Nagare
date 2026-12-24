@@ -16,4 +16,7 @@ abstract interface class ImageEngine {
 
   /// Throws `EngineException` if the link has no pictures.
   Future<ImageSet> probeImages(String url);
+
+  /// Stops every [probeImages] in progress.
+  Future<void> cancelProbe();
 }

@@ -8,13 +8,17 @@ import 'package:nagare/app/app.dart';
 import 'package:nagare/core/models/library_item.dart';
 import 'package:nagare/data/database.dart';
 import 'package:nagare/data/library_repository.dart';
-import 'package:nagare/data/sample_library.dart';
+
+import 'sample_library.dart';
+
 import 'package:nagare/engine/desktop/cookie_store.dart';
 import 'package:nagare/engine/desktop/desktop_actions.dart';
 import 'package:nagare/engine/desktop/recycle_bin.dart';
 import 'package:nagare/engine/download_engine.dart';
 import 'package:nagare/engine/engine_provider.dart';
-import 'package:nagare/engine/fake/fake_engine.dart';
+
+import 'fake_engine.dart';
+
 import 'package:nagare/engine/platform_actions.dart';
 import 'package:nagare/features/library/remover.dart';
 import 'package:nagare/features/player/providers.dart';

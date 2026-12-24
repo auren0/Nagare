@@ -3,10 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nagare/app/app.dart';
 import 'package:nagare/data/library_repository.dart';
-import 'package:nagare/data/sample_library.dart';
+
+import 'sample_library.dart';
+
 import 'package:nagare/data/settings_store.dart';
 import 'package:nagare/engine/engine_provider.dart';
-import 'package:nagare/engine/fake/fake_engine.dart';
+
+import 'fake_engine.dart';
+
 import 'package:nagare/engine/screen_controls.dart';
 import 'package:nagare/features/player/providers.dart';
 import 'package:nagare/features/player/ui/video_gestures.dart';

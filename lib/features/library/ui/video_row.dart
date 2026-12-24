@@ -2,7 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/widgets/fixed_lines.dart';
+import '../../../app/widgets/media_text.dart';
 import '../../../app/widgets/menu_item.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../app/widgets/thumbnail.dart';
@@ -66,55 +66,38 @@ class VideoRow extends ConsumerWidget {
           ),
         ),
       ),
-      // Two lines each, filled or not, so that all rows are equal.
-      title: FixedLines(
-        lines: 2,
-        style: theme.textTheme.titleSmall,
-        child: Text(
-          item.title,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.titleSmall,
-        ),
-      ),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          FixedLines(
-            style: muted,
-            child: SourceText(item.source, by, style: muted, maxLines: 1),
-          ),
-          FixedLines(
-            style: muted,
-            child: missing
-                ? Row(
-                    children: [
-                      Icon(
-                        FluentIcons.warning_16_regular,
-                        size: 14,
-                        color: theme.colorScheme.error,
-                      ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          l10n.fileMissing,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: muted?.copyWith(
-                            color: theme.colorScheme.error,
-                          ),
-                        ),
-                      ),
-                    ],
-                  )
-                : Text(
-                    facts,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
+      // One height, so that all rows are equal.
+      title: MediaText(
+        title: item.title,
+        author: by.isEmpty
+            ? null
+            : SourceText(item.source, by, style: muted, maxLines: 1),
+        source: missing
+            ? Row(
+                children: [
+                  Icon(
+                    FluentIcons.warning_16_regular,
+                    size: 14,
+                    color: theme.colorScheme.error,
                   ),
-          ),
-        ],
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      l10n.fileMissing,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: muted?.copyWith(color: theme.colorScheme.error),
+                    ),
+                  ),
+                ],
+              )
+            : Text(
+                facts,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: muted,
+              ),
+        sourceStyle: muted,
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,

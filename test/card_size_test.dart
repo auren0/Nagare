@@ -2,6 +2,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nagare/app/theme.dart';
+import 'package:nagare/app/widgets/media_text.dart';
+import 'package:nagare/app/widgets/source_logo.dart';
 import 'package:nagare/core/models/download.dart';
 import 'package:nagare/core/models/library_item.dart';
 import 'package:nagare/core/models/media.dart';
@@ -64,6 +66,32 @@ void main() {
       expect(sizes, hasLength(1), reason: 'width $width: $sizes');
     }
     addTearDown(tester.view.reset);
+  });
+
+  testWidgets('author and source sit at the bottom of the text', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _app(
+        TaskGrid(
+          tasks: [
+            _task('1'),
+            _task('2', title: _long),
+            _task('3', uploader: null),
+          ],
+        ),
+      ),
+    );
+    final blocks = find.byType(MediaText);
+    Finder inBlock(int i, Finder what) =>
+        find.descendant(of: blocks.at(i), matching: what);
+    for (var i = 0; i < 3; i++) {
+      final source = tester.getRect(inBlock(i, find.byType(SourceText)));
+      expect(source.bottom, tester.getRect(blocks.at(i)).bottom);
+      if (inBlock(i, find.text('Someone')).evaluate().isEmpty) continue;
+      final author = tester.getRect(inBlock(i, find.text('Someone')));
+      expect(source.top - author.bottom, closeTo(lineGap, 0.5));
+    }
   });
 
   testWidgets('all rows of Downloads have the same height', (tester) async {

@@ -2,7 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../app/widgets/fixed_lines.dart';
+import '../../../app/widgets/media_text.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/download.dart';
 import '../../../core/utils/format.dart';
@@ -57,34 +57,27 @@ class TaskCard extends ConsumerWidget {
         children: [
           TaskPreview(task: task),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 14, 8, 8),
+            padding: const EdgeInsets.fromLTRB(20, 14, 8, 4),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Every line keeps its place, so that all cards are equal.
-                FixedLines(
-                  lines: 2,
-                  style: theme.textTheme.titleSmall,
-                  child: Text(
-                    file != null && file.renamed ? file.title : request.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.titleSmall,
-                  ),
+                // One height, so that all cards are equal.
+                MediaText(
+                  title: file != null && file.renamed
+                      ? file.title
+                      : request.title,
+                  author: (request.uploader ?? '').isEmpty
+                      ? null
+                      : Text(
+                          request.uploader!,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: muted,
+                        ),
+                  source: SourceText(source, facts, style: muted, maxLines: 1),
+                  sourceStyle: muted,
                 ),
-                FixedLines(
-                  style: muted,
-                  child: Text(
-                    request.uploader ?? '',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: muted,
-                  ),
-                ),
-                FixedLines(
-                  style: muted,
-                  child: SourceText(source, facts, style: muted, maxLines: 1),
-                ),
+                const SizedBox(height: lineGap),
                 SizedBox(
                   height: 48,
                   child: Row(

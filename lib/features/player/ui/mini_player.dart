@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/media_text.dart';
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
@@ -66,7 +67,8 @@ class MiniPlayer extends ConsumerWidget {
                             overflow: TextOverflow.ellipsis,
                             style: theme.textTheme.titleSmall,
                           ),
-                          if (item.uploader ?? item.source case final by?)
+                          if (item.uploader ?? item.source case final by?) ...[
+                            const SizedBox(height: lineGap),
                             Text(
                               by,
                               maxLines: 1,
@@ -75,6 +77,7 @@ class MiniPlayer extends ConsumerWidget {
                                 color: theme.colorScheme.onSurfaceVariant,
                               ),
                             ),
+                          ],
                         ],
                       ),
                     ),

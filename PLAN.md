@@ -25,7 +25,7 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   Pinterest pins downloaded by a test through the engines; new UI not yet looked at in the running app, part H
   not checked on the phone)
 - [x] P. Polish and delete (2026-12-24: delete from the app or with the file, OLED theme, player controls, 流 on
-  home, empty states; main flows run on Windows. Phone was not connected: nothing checked on Android)
+  home, empty states; main flows run on Windows. On the phone: download, player, delete with the file checked)
 - [ ] H2. Android gallery-dl (after H, verified on a real phone)
 - [ ] I. Player extras
 - [ ] J. Playlists, subtitles, library tools
@@ -216,7 +216,7 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   with the file it first calls `PlatformActions.deleteFile` and keeps the record if that fails or is refused.
   Thumbnails are remote URLs, so there is no thumbnail file to delete.
 - Windows: `engine/desktop/recycle_bin.dart` (SHFileOperationW, Recycle Bin). Android: `storage/Remover.kt`
-  (MediaStore; asks through a system dialog when the app no longer owns the file). Not tried on a phone.
+  (MediaStore; asks through a system dialog when the app no longer owns the file). That dialog not yet seen.
 - Theme setting is `AppThemeMode` (system, light, dark, oled); black overrides go on top of dynamic colors.
 - `assets/fonts/ShipporiMincho-Nagare.ttf` holds only U+6D41 (2 KB, from the Google Fonts `text=` API).
 

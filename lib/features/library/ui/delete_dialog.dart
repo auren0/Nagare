@@ -3,6 +3,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/app_dialog.dart';
+import '../../../app/motion.dart';
 import '../../../app/widgets/toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../remover.dart';
@@ -19,17 +21,11 @@ Future<bool> confirmDelete(
   final l10n = AppLocalizations.of(context);
   final messenger = ScaffoldMessenger.of(context);
   final remover = ref.read(downloadRemoverProvider);
-  final files = await showDialog<bool>(
+  final files = await showAppDialog<bool>(
     context: context,
     builder: (context) {
       Widget choice(bool value, IconData icon, String label, String about) =>
-          ListTile(
-            contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-            leading: Icon(icon),
-            title: Text(label),
-            subtitle: Text(about),
-            onTap: () => Navigator.of(context).pop(value),
-          );
+          _Choice(value: value, icon: icon, label: label, about: about);
       return AlertDialog(
         title: Text(
           ids.length == 1 ? l10n.deleteOneTitle : l10n.deleteTitle(ids.length),
@@ -97,4 +93,53 @@ Future<bool> confirmDelete(
     );
   }
   return true;
+}
+
+/// An option of the dialog; it lights up for a moment before the dialog goes.
+class _Choice extends StatefulWidget {
+  const _Choice({
+    required this.value,
+    required this.icon,
+    required this.label,
+    required this.about,
+  });
+
+  final bool value;
+  final IconData icon;
+  final String label;
+  final String about;
+
+  @override
+  State<_Choice> createState() => _ChoiceState();
+}
+
+class _ChoiceState extends State<_Choice> {
+  var _taken = false;
+
+  Future<void> _take() async {
+    final route = ModalRoute.of(context)!;
+    final wait = motion(context, 130);
+    if (_taken) return;
+    setState(() => _taken = true);
+    if (wait != Duration.zero) await Future<void>.delayed(wait);
+    // The other option, Cancel or a tap outside may have closed it.
+    if (mounted && route.isCurrent) Navigator.of(context).pop(widget.value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = Theme.of(context).colorScheme.secondaryContainer;
+    return TweenAnimationBuilder(
+      tween: ColorTween(end: color.withValues(alpha: _taken ? 1 : 0)),
+      duration: motion(context, 160),
+      builder: (context, color, _) => ListTile(
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+        tileColor: color,
+        leading: Icon(widget.icon),
+        title: Text(widget.label),
+        subtitle: Text(widget.about),
+        onTap: _take,
+      ),
+    );
+  }
 }

@@ -1,6 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/app_dialog.dart';
 import '../../../app/widgets/error_details.dart';
 import '../../../core/utils/error_kind.dart';
 import '../../../l10n/app_localizations.dart';
@@ -49,7 +50,7 @@ class ErrorOverlay extends StatelessWidget {
 
   void _show(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    showDialog<void>(
+    showAppDialog<void>(
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(FluentIcons.error_circle_24_regular),

@@ -30,13 +30,8 @@ AppMenuItem<T> iconMenuItem<T>(
   T? value,
   VoidCallback? onTap,
   bool? selected,
-}) => AppMenuItem<T>(
-  icon,
-  label,
-  value: value,
-  onTap: onTap,
-  selected: selected,
-);
+}) =>
+    AppMenuItem<T>(icon, label, value: value, onTap: onTap, selected: selected);
 
 /// An icon button with a menu that grows out of it.
 class AppMenuButton<T> extends StatelessWidget {
@@ -224,8 +219,7 @@ class _MenuState<T> extends State<_Menu<T>> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                for (final item in widget.items)
-                  _entry(context, item, choice),
+                for (final item in widget.items) _entry(context, item, choice),
               ],
             ),
           ),

@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/app_dialog.dart';
 import '../../../core/models/library_item.dart';
 import '../../../data/library_repository.dart';
 import '../../../l10n/app_localizations.dart';
@@ -13,7 +14,7 @@ Future<void> renameItem(
   LibraryItem item,
 ) async {
   final repository = ref.read(libraryRepositoryProvider);
-  final title = await showDialog<String>(
+  final title = await showAppDialog<String>(
     context: context,
     builder: (_) => _RenameDialog(item.title),
   );

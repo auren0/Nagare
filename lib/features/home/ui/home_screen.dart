@@ -6,7 +6,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/motion.dart';
 import '../../../app/widgets/empty_state.dart';
+import '../../../app/widgets/item_transitions.dart';
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/optional_scrollbar.dart';
 import '../../../app/widgets/setup_banner.dart';
@@ -149,24 +151,39 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 const SizedBox(height: 16),
                 const SetupBanner(),
-                if (tasks.isEmpty)
-                  EmptyState(
-                    icon: FluentIcons.arrow_download_24_regular,
-                    text: l10n.homeHint,
-                  )
-                else ...[
-                  for (final MapEntry(:key, :value) in playlists.entries)
-                    PlaylistGroup(
-                      key: ValueKey(key),
-                      tasks: value.reversed.toList(),
-                    ),
-                  TaskGrid(
-                    tasks: [
-                      for (final task in tasks)
-                        if (task.request.playlistId == null) task,
+                // Both stay when empty, so that the last one can leave.
+                AnimatedItems(
+                  items: playlists.entries.toList(),
+                  id: (playlist) => playlist.key,
+                  builder: (context, entries, list) => Column(
+                    children: [
+                      for (final entry in entries)
+                        list.row(
+                          entry,
+                          PlaylistGroup(
+                            tasks: entry.item.value.reversed.toList(),
+                          ),
+                        ),
                     ],
                   ),
-                ],
+                ),
+                TaskGrid(
+                  tasks: [
+                    for (final task in tasks)
+                      if (task.request.playlistId == null) task,
+                  ],
+                ),
+                if (tasks.isEmpty)
+                  TweenAnimationBuilder(
+                    tween: Tween<double>(begin: 0, end: 1),
+                    duration: motion(context),
+                    builder: (context, value, child) =>
+                        Opacity(opacity: value, child: child),
+                    child: EmptyState(
+                      icon: FluentIcons.arrow_download_24_regular,
+                      text: l10n.homeHint,
+                    ),
+                  ),
               ],
             ),
           ),

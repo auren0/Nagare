@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/item_transitions.dart';
+import '../../../app/widgets/slot_grid.dart';
 import '../../../core/models/download.dart';
 import 'task_card.dart';
 
@@ -14,24 +16,35 @@ class TaskGrid extends StatelessWidget {
   final List<DownloadTask> tasks;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final available = constraints.maxWidth;
-      final two = available >= _minColumn * 2 + _gap;
-      final width = two
-          ? (available - _gap) / 2
-          : available.clamp(0.0, _maxCard);
-      return Wrap(
-        alignment: two ? WrapAlignment.start : WrapAlignment.center,
-        spacing: _gap,
-        children: [
-          for (final task in tasks)
-            SizedBox(
-              key: ValueKey(task.id),
-              width: width,
-              child: TaskCard(task: task),
+  Widget build(BuildContext context) => AnimatedItems(
+    items: tasks,
+    id: (task) => task.id,
+    builder: (context, entries, list) {
+      // Built once here; a frame of the animation only moves them.
+      final cards = [
+        for (final entry in entries)
+          list.track(
+            entry,
+            FadeTransition(
+              opacity: entry.presence,
+              child: ScaleTransition(
+                scale: entry.presence.drive(Tween(begin: 0.85, end: 1)),
+                child: TaskCard(task: entry.item),
+              ),
             ),
-        ],
+          ),
+      ];
+      return AnimatedBuilder(
+        animation: Listenable.merge([
+          for (final entry in entries) entry.presence,
+        ]),
+        builder: (context, _) => SlotGrid(
+          presence: [for (final entry in entries) entry.presence.value],
+          minColumn: _minColumn,
+          maxWidth: _maxCard,
+          gap: _gap,
+          children: cards,
+        ),
       );
     },
   );

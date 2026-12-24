@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nagare/app/app.dart';
 import 'package:nagare/app/widgets/item_transitions.dart';
+import 'package:nagare/app/widgets/slot_grid.dart';
 import 'package:nagare/core/models/library_item.dart';
 import 'package:nagare/core/models/media.dart';
 import 'package:nagare/data/library_repository.dart';
@@ -149,5 +150,34 @@ void main() {
     await tester.pumpAndSettle();
     expect(top('New one'), newest);
     expect(top('A song'), greaterThan(oldest));
+  });
+
+  testWidgets('a card slides over from the other column', (tester) async {
+    Widget grid(List<double> presence) => Directionality(
+      textDirection: TextDirection.ltr,
+      child: Align(
+        alignment: Alignment.topLeft,
+        child: SizedBox(
+          width: 600,
+          child: SlotGrid(
+            presence: presence,
+            minColumn: 280,
+            maxWidth: 420,
+            gap: 12,
+            children: [
+              for (final name in ['a', 'b', 'c'])
+                SizedBox(height: 100, child: Text(name)),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpWidget(grid([1, 1, 1]));
+    expect(tester.getTopLeft(find.text('c')), const Offset(0, 100));
+    await tester.pumpWidget(grid([0.5, 1, 1]));
+    expect(tester.getTopLeft(find.text('c')), const Offset(153, 50));
+    await tester.pumpWidget(grid([0, 1, 1]));
+    expect(tester.getTopLeft(find.text('c')), const Offset(306, 0));
+    expect(tester.getSize(find.byType(SlotGrid)).height, 100);
   });
 }

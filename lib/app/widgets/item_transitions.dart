@@ -23,12 +23,11 @@ class ItemEntry<T> {
   double _shift = 0;
 }
 
-typedef ItemsBuilder<T> =
-    Widget Function(
-      BuildContext context,
-      List<ItemEntry<T>> entries,
-      AnimatedItemsState<T> list,
-    );
+typedef ItemsBuilder<T> = Widget Function(
+  BuildContext context,
+  List<ItemEntry<T>> entries,
+  AnimatedItemsState<T> list,
+);
 
 /// Remembers what [items] were, so that rows can come, go and move smoothly.
 /// The data is not held back: an item that is gone only leaves its picture.
@@ -107,7 +106,11 @@ class AnimatedItemsState<T> extends State<AnimatedItems<T>>
         _enter(entry);
       }
     }
-    var left = 0;
+    // A bulk removal arrives one entry at a time: those that have only just
+    // started count too, so that the rows still go one after another.
+    var left = _entries
+        .where((e) => e.leaving && e._controller!.value > 0.85)
+        .length;
     ItemEntry<T>? previous;
     for (final entry in before) {
       if (gone.containsKey(entry.id)) {
@@ -115,10 +118,7 @@ class AnimatedItemsState<T> extends State<AnimatedItems<T>>
           entry._controller?.dispose();
           continue;
         }
-        next.insert(
-          previous == null ? 0 : next.indexOf(previous) + 1,
-          entry,
-        );
+        next.insert(previous == null ? 0 : next.indexOf(previous) + 1, entry);
         if (!entry.leaving) _leave(entry, min(left++, 8) * _stagger);
       }
       previous = entry;
@@ -238,8 +238,7 @@ class AnimatedItemsState<T> extends State<AnimatedItems<T>>
   );
 
   @override
-  Widget build(BuildContext context) =>
-      widget.builder(context, _entries, this);
+  Widget build(BuildContext context) => widget.builder(context, _entries, this);
 }
 
 class _Tracked extends StatefulWidget {

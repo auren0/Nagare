@@ -2,6 +2,8 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/collapsible.dart';
+import '../../../app/widgets/item_transitions.dart';
 import '../../../app/widgets/media_text.dart';
 import '../../../app/widgets/menu_item.dart';
 import '../../../app/widgets/tile_group.dart';
@@ -88,14 +90,26 @@ class _PlaylistGroupState extends ConsumerState<PlaylistGroup> {
               onTap: () => setState(() => _open = !_open),
             ),
           ),
-          if (_open)
-            for (final (i, task) in tasks.indexed)
-              GroupItem(
-                key: ValueKey(task.id),
-                first: false,
-                last: i == tasks.length - 1,
-                child: PlaylistRow(task: task),
+          Collapsible(
+            open: _open,
+            child: AnimatedItems(
+              items: tasks,
+              id: (task) => task.id,
+              builder: (context, entries, list) => Column(
+                children: [
+                  for (final entry in entries)
+                    list.row(
+                      entry,
+                      GroupItem(
+                        first: false,
+                        last: entry.id == tasks.last.id,
+                        child: PlaylistRow(task: entry.item),
+                      ),
+                    ),
+                ],
               ),
+            ),
+          ),
         ],
       ),
     );

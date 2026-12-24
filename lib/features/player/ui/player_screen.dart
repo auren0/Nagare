@@ -16,10 +16,8 @@ import '../media_player.dart';
 import '../playback_session.dart';
 import '../providers.dart';
 import 'audio_view.dart';
-import 'fullscreen_view.dart';
-import 'player_controls.dart';
 import 'player_shortcuts.dart';
-import 'video_gestures.dart';
+import 'player_stage.dart';
 
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key, required this.itemId});
@@ -162,44 +160,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
         body: AudioView(item: item, player: _player),
       );
     }
-    final picture = _player.videoView(key: _videoKey);
     final size = MediaQuery.sizeOf(context);
-    // A phone on its side has no room for bars around the picture.
-    if (_fullscreen || (size.width > size.height && size.height < 500)) {
-      return FullscreenView(
-        title: item.title,
-        player: _player,
-        video: picture,
-        fullscreen: _fullscreen,
-        onFullscreen: () => _setFullscreen(!_fullscreen),
-      );
-    }
-    return Scaffold(
+    return PlayerStage(
+      title: item.title,
       appBar: appBar,
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
-                  child: VideoGestures(player: _player, child: picture),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            // Keys belong to the shortcuts, not to a focused button.
-            ExcludeFocus(
-              child: PlayerControls(
-                player: _player,
-                onFullscreen: () => _setFullscreen(true),
-              ),
-            ),
-            const SizedBox(height: 12),
-          ],
-        ),
-      ),
+      player: _player,
+      video: _player.videoView(key: _videoKey),
+      // A phone on its side has no room for bars around the picture.
+      overlay: _fullscreen || (size.width > size.height && size.height < 500),
+      fullscreen: _fullscreen,
+      onFullscreen: () => _setFullscreen(!_fullscreen),
     );
   }
 }

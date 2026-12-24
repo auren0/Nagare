@@ -1,6 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/motion.dart';
 import '../../../app/widgets/filled_icon_style.dart';
 import '../../../l10n/app_localizations.dart';
 import '../media_player.dart';
@@ -124,11 +125,7 @@ class PlayerControls extends StatelessWidget {
                             tooltip: fullscreen
                                 ? l10n.exitFullscreen
                                 : l10n.fullscreen,
-                            icon: Icon(
-                              fullscreen
-                                  ? FluentIcons.full_screen_minimize_24_regular
-                                  : FluentIcons.full_screen_maximize_24_regular,
-                            ),
+                            icon: _FullscreenIcon(fullscreen),
                             onPressed: onFullscreen,
                           ),
                       ],
@@ -161,4 +158,29 @@ class PlayerControls extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Turns into place: the layouts on both sides of the change have their own
+/// button, so the new one animates in.
+class _FullscreenIcon extends StatelessWidget {
+  const _FullscreenIcon(this.fullscreen);
+
+  final bool fullscreen;
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder(
+    key: ValueKey(fullscreen),
+    tween: Tween<double>(begin: 0, end: 1),
+    duration: motion(context, 260),
+    curve: Curves.easeOutCubic,
+    builder: (context, value, child) => Opacity(
+      opacity: value,
+      child: Transform.scale(scale: 0.6 + 0.4 * value, child: child),
+    ),
+    child: Icon(
+      fullscreen
+          ? FluentIcons.full_screen_minimize_24_regular
+          : FluentIcons.full_screen_maximize_24_regular,
+    ),
+  );
 }

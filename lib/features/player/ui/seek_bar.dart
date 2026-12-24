@@ -46,14 +46,34 @@ class _SeekBarState extends State<SeekBar> {
       0.0,
       max,
     );
-    final style = Theme.of(context).textTheme.labelMedium;
+    final style = Theme.of(context).textTheme.labelMedium!
+        .copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
+    // Both labels are as wide as the longest time of this file, so the slider
+    // stays where it is while the digits change.
+    final painter = TextPainter(
+      text: TextSpan(
+        text: formatDuration(widget.duration).replaceAll(RegExp(r'\d'), '0'),
+        style: style,
+      ),
+      textDirection: TextDirection.ltr,
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    final width = painter.width.ceilToDouble();
+    painter.dispose();
+    Widget time(Duration value, TextAlign align) => SizedBox(
+      width: width,
+      child: Text(
+        formatDuration(value),
+        maxLines: 1,
+        softWrap: false,
+        textAlign: align,
+        style: style,
+      ),
+    );
     return Row(
       children: [
         const SizedBox(width: 16),
-        Text(
-          formatDuration(Duration(milliseconds: value.round())),
-          style: style,
-        ),
+        time(Duration(milliseconds: value.round()), TextAlign.end),
         Expanded(
           child: Slider(
             max: max,
@@ -66,7 +86,7 @@ class _SeekBarState extends State<SeekBar> {
             },
           ),
         ),
-        Text(formatDuration(widget.duration), style: style),
+        time(widget.duration, TextAlign.start),
         const SizedBox(width: 16),
       ],
     );

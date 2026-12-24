@@ -35,12 +35,17 @@ ProbeResult parseProbe(String url, String output) {
             PlaylistEntry(
               url: entryUrl,
               title: titleFor(entryUrl, title: e['title'], id: e['id']),
+              uploader: (e['uploader'] ?? e['channel'])?.toString(),
+              duration: _duration(e['duration']),
+              // The last thumbnail is the largest.
+              thumbnailUrl:
+                  e['thumbnail']?.toString() ??
+                  _maps(e['thumbnails']).lastOrNull?['url']?.toString(),
             ),
       ],
     );
   }
 
-  final seconds = json['duration'];
   // The smaller side, like yt-dlp's "res" sort, so vertical videos read right.
   final heights = {
     for (final f in _maps(json['formats']))
@@ -53,14 +58,16 @@ ProbeResult parseProbe(String url, String output) {
     url: url,
     title: title,
     uploader: uploader,
-    duration: seconds is num
-        ? Duration(milliseconds: (seconds * 1000).round())
-        : null,
+    duration: _duration(json['duration']),
+
     thumbnailUrl: json['thumbnail'] as String?,
     heights: heights,
     subtitles: parseSubtitles(json),
   );
 }
+
+Duration? _duration(Object? seconds) =>
+    seconds is num ? Duration(milliseconds: (seconds * 1000).round()) : null;
 
 /// Codes go into `--sub-langs`, where a leading `-` would mean "all but".
 final _code = RegExp(r'^[A-Za-z0-9][A-Za-z0-9_-]*$');

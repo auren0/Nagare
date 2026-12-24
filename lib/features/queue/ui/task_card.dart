@@ -12,6 +12,7 @@ import '../../library/providers.dart';
 import '../providers.dart';
 import 'task_menu.dart';
 import 'task_preview.dart';
+import 'task_status.dart';
 
 class TaskCard extends ConsumerWidget {
   const TaskCard({super.key, required this.task});
@@ -33,16 +34,6 @@ class TaskCard extends ConsumerWidget {
               ?.where((item) => item.id == task.id)
               .firstOrNull
         : null;
-    final status = switch (task.status) {
-      TaskStatus.queued => l10n.statusQueued,
-      // Reading the link takes seconds before the first byte arrives.
-      TaskStatus.running when task.progress == 0 => l10n.preparing,
-      TaskStatus.running => l10n.statusRunning,
-      TaskStatus.processing => l10n.statusProcessing,
-      TaskStatus.paused => l10n.statusPaused,
-      TaskStatus.done => l10n.statusDone,
-      TaskStatus.failed => l10n.statusFailed,
-    };
     final source = sourceName(request.url);
     final facts = joinFacts([
       source,
@@ -73,7 +64,7 @@ class TaskCard extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  request.title,
+                  file != null && file.renamed ? file.title : request.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.titleSmall,
@@ -90,9 +81,7 @@ class TaskCard extends ConsumerWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        done || task.status == TaskStatus.failed
-                            ? status
-                            : '$status · ${(task.progress * 100).round()}%',
+                        taskStatusText(l10n, task),
                         style: theme.textTheme.labelMedium,
                       ),
                     ),

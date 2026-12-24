@@ -25,6 +25,12 @@ class DesktopActions implements PlatformActions {
   }
 
   @override
+  Future<Set<String>> missingFiles(List<String> paths) async => {
+    for (final path in paths)
+      if (!await File(path).exists()) path,
+  };
+
+  @override
   Future<bool> importCookies() async {
     final picked = await selector.openFile(
       acceptedTypeGroups: const [

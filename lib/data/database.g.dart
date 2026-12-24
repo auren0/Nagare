@@ -137,6 +137,28 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _playlistIdMeta = const VerificationMeta(
+    'playlistId',
+  );
+  @override
+  late final GeneratedColumn<String> playlistId = GeneratedColumn<String>(
+    'playlist_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _playlistTitleMeta = const VerificationMeta(
+    'playlistTitle',
+  );
+  @override
+  late final GeneratedColumn<String> playlistTitle = GeneratedColumn<String>(
+    'playlist_title',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -152,6 +174,8 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     progress,
     error,
     path,
+    playlistId,
+    playlistTitle,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -241,6 +265,21 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         path.isAcceptableOrUnknown(data['path']!, _pathMeta),
       );
     }
+    if (data.containsKey('playlist_id')) {
+      context.handle(
+        _playlistIdMeta,
+        playlistId.isAcceptableOrUnknown(data['playlist_id']!, _playlistIdMeta),
+      );
+    }
+    if (data.containsKey('playlist_title')) {
+      context.handle(
+        _playlistTitleMeta,
+        playlistTitle.isAcceptableOrUnknown(
+          data['playlist_title']!,
+          _playlistTitleMeta,
+        ),
+      );
+    }
     return context;
   }
 
@@ -306,6 +345,14 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.string,
         data['${effectivePrefix}path'],
       ),
+      playlistId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}playlist_id'],
+      ),
+      playlistTitle: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}playlist_title'],
+      ),
     );
   }
 
@@ -336,6 +383,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   final double progress;
   final String? error;
   final String? path;
+  final String? playlistId;
+  final String? playlistTitle;
   const TaskRow({
     required this.id,
     required this.url,
@@ -350,6 +399,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     required this.progress,
     this.error,
     this.path,
+    this.playlistId,
+    this.playlistTitle,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -385,6 +436,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     if (!nullToAbsent || path != null) {
       map['path'] = Variable<String>(path);
     }
+    if (!nullToAbsent || playlistId != null) {
+      map['playlist_id'] = Variable<String>(playlistId);
+    }
+    if (!nullToAbsent || playlistTitle != null) {
+      map['playlist_title'] = Variable<String>(playlistTitle);
+    }
     return map;
   }
 
@@ -413,6 +470,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ? const Value.absent()
           : Value(error),
       path: path == null && nullToAbsent ? const Value.absent() : Value(path),
+      playlistId: playlistId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(playlistId),
+      playlistTitle: playlistTitle == null && nullToAbsent
+          ? const Value.absent()
+          : Value(playlistTitle),
     );
   }
 
@@ -439,6 +502,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       progress: serializer.fromJson<double>(json['progress']),
       error: serializer.fromJson<String?>(json['error']),
       path: serializer.fromJson<String?>(json['path']),
+      playlistId: serializer.fromJson<String?>(json['playlistId']),
+      playlistTitle: serializer.fromJson<String?>(json['playlistTitle']),
     );
   }
   @override
@@ -462,6 +527,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'progress': serializer.toJson<double>(progress),
       'error': serializer.toJson<String?>(error),
       'path': serializer.toJson<String?>(path),
+      'playlistId': serializer.toJson<String?>(playlistId),
+      'playlistTitle': serializer.toJson<String?>(playlistTitle),
     };
   }
 
@@ -479,6 +546,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     double? progress,
     Value<String?> error = const Value.absent(),
     Value<String?> path = const Value.absent(),
+    Value<String?> playlistId = const Value.absent(),
+    Value<String?> playlistTitle = const Value.absent(),
   }) => TaskRow(
     id: id ?? this.id,
     url: url ?? this.url,
@@ -493,6 +562,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     progress: progress ?? this.progress,
     error: error.present ? error.value : this.error,
     path: path.present ? path.value : this.path,
+    playlistId: playlistId.present ? playlistId.value : this.playlistId,
+    playlistTitle: playlistTitle.present
+        ? playlistTitle.value
+        : this.playlistTitle,
   );
   TaskRow copyWithCompanion(TasksCompanion data) {
     return TaskRow(
@@ -513,6 +586,12 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       progress: data.progress.present ? data.progress.value : this.progress,
       error: data.error.present ? data.error.value : this.error,
       path: data.path.present ? data.path.value : this.path,
+      playlistId: data.playlistId.present
+          ? data.playlistId.value
+          : this.playlistId,
+      playlistTitle: data.playlistTitle.present
+          ? data.playlistTitle.value
+          : this.playlistTitle,
     );
   }
 
@@ -531,7 +610,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('status: $status, ')
           ..write('progress: $progress, ')
           ..write('error: $error, ')
-          ..write('path: $path')
+          ..write('path: $path, ')
+          ..write('playlistId: $playlistId, ')
+          ..write('playlistTitle: $playlistTitle')
           ..write(')'))
         .toString();
   }
@@ -551,6 +632,8 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     progress,
     error,
     path,
+    playlistId,
+    playlistTitle,
   );
   @override
   bool operator ==(Object other) =>
@@ -568,7 +651,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.status == this.status &&
           other.progress == this.progress &&
           other.error == this.error &&
-          other.path == this.path);
+          other.path == this.path &&
+          other.playlistId == this.playlistId &&
+          other.playlistTitle == this.playlistTitle);
 }
 
 class TasksCompanion extends UpdateCompanion<TaskRow> {
@@ -585,6 +670,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<double> progress;
   final Value<String?> error;
   final Value<String?> path;
+  final Value<String?> playlistId;
+  final Value<String?> playlistTitle;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -600,6 +687,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.progress = const Value.absent(),
     this.error = const Value.absent(),
     this.path = const Value.absent(),
+    this.playlistId = const Value.absent(),
+    this.playlistTitle = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -616,6 +705,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     required double progress,
     this.error = const Value.absent(),
     this.path = const Value.absent(),
+    this.playlistId = const Value.absent(),
+    this.playlistTitle = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        url = Value(url),
@@ -638,6 +729,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<double>? progress,
     Expression<String>? error,
     Expression<String>? path,
+    Expression<String>? playlistId,
+    Expression<String>? playlistTitle,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -654,6 +747,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (progress != null) 'progress': progress,
       if (error != null) 'error': error,
       if (path != null) 'path': path,
+      if (playlistId != null) 'playlist_id': playlistId,
+      if (playlistTitle != null) 'playlist_title': playlistTitle,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -672,6 +767,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<double>? progress,
     Value<String?>? error,
     Value<String?>? path,
+    Value<String?>? playlistId,
+    Value<String?>? playlistTitle,
     Value<int>? rowid,
   }) {
     return TasksCompanion(
@@ -688,6 +785,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       progress: progress ?? this.progress,
       error: error ?? this.error,
       path: path ?? this.path,
+      playlistId: playlistId ?? this.playlistId,
+      playlistTitle: playlistTitle ?? this.playlistTitle,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -738,6 +837,12 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (path.present) {
       map['path'] = Variable<String>(path.value);
     }
+    if (playlistId.present) {
+      map['playlist_id'] = Variable<String>(playlistId.value);
+    }
+    if (playlistTitle.present) {
+      map['playlist_title'] = Variable<String>(playlistTitle.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -760,6 +865,8 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('progress: $progress, ')
           ..write('error: $error, ')
           ..write('path: $path, ')
+          ..write('playlistId: $playlistId, ')
+          ..write('playlistTitle: $playlistTitle, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -892,6 +999,21 @@ class $LibraryEntriesTable extends LibraryEntries
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _renamedMeta = const VerificationMeta(
+    'renamed',
+  );
+  @override
+  late final GeneratedColumn<bool> renamed = GeneratedColumn<bool>(
+    'renamed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("renamed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -906,6 +1028,7 @@ class $LibraryEntriesTable extends LibraryEntries
     source,
     resolution,
     format,
+    renamed,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -991,6 +1114,12 @@ class $LibraryEntriesTable extends LibraryEntries
         format.isAcceptableOrUnknown(data['format']!, _formatMeta),
       );
     }
+    if (data.containsKey('renamed')) {
+      context.handle(
+        _renamedMeta,
+        renamed.isAcceptableOrUnknown(data['renamed']!, _renamedMeta),
+      );
+    }
     return context;
   }
 
@@ -1050,6 +1179,10 @@ class $LibraryEntriesTable extends LibraryEntries
         DriftSqlType.string,
         data['${effectivePrefix}format'],
       ),
+      renamed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}renamed'],
+      )!,
     );
   }
 
@@ -1075,6 +1208,9 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
   final String? source;
   final int? resolution;
   final String? format;
+
+  /// The title was typed by the user and is shown as it is.
+  final bool renamed;
   const LibraryRow({
     required this.id,
     required this.title,
@@ -1088,6 +1224,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     this.source,
     this.resolution,
     this.format,
+    required this.renamed,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -1124,6 +1261,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     if (!nullToAbsent || format != null) {
       map['format'] = Variable<String>(format);
     }
+    map['renamed'] = Variable<bool>(renamed);
     return map;
   }
 
@@ -1155,6 +1293,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
       format: format == null && nullToAbsent
           ? const Value.absent()
           : Value(format),
+      renamed: Value(renamed),
     );
   }
 
@@ -1178,6 +1317,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
       source: serializer.fromJson<String?>(json['source']),
       resolution: serializer.fromJson<int?>(json['resolution']),
       format: serializer.fromJson<String?>(json['format']),
+      renamed: serializer.fromJson<bool>(json['renamed']),
     );
   }
   @override
@@ -1198,6 +1338,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
       'source': serializer.toJson<String?>(source),
       'resolution': serializer.toJson<int?>(resolution),
       'format': serializer.toJson<String?>(format),
+      'renamed': serializer.toJson<bool>(renamed),
     };
   }
 
@@ -1214,6 +1355,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     Value<String?> source = const Value.absent(),
     Value<int?> resolution = const Value.absent(),
     Value<String?> format = const Value.absent(),
+    bool? renamed,
   }) => LibraryRow(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -1227,6 +1369,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     source: source.present ? source.value : this.source,
     resolution: resolution.present ? resolution.value : this.resolution,
     format: format.present ? format.value : this.format,
+    renamed: renamed ?? this.renamed,
   );
   LibraryRow copyWithCompanion(LibraryEntriesCompanion data) {
     return LibraryRow(
@@ -1248,6 +1391,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
           ? data.resolution.value
           : this.resolution,
       format: data.format.present ? data.format.value : this.format,
+      renamed: data.renamed.present ? data.renamed.value : this.renamed,
     );
   }
 
@@ -1265,7 +1409,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
           ..write('thumbnailUrl: $thumbnailUrl, ')
           ..write('source: $source, ')
           ..write('resolution: $resolution, ')
-          ..write('format: $format')
+          ..write('format: $format, ')
+          ..write('renamed: $renamed')
           ..write(')'))
         .toString();
   }
@@ -1284,6 +1429,7 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
     source,
     resolution,
     format,
+    renamed,
   );
   @override
   bool operator ==(Object other) =>
@@ -1300,7 +1446,8 @@ class LibraryRow extends DataClass implements Insertable<LibraryRow> {
           other.thumbnailUrl == this.thumbnailUrl &&
           other.source == this.source &&
           other.resolution == this.resolution &&
-          other.format == this.format);
+          other.format == this.format &&
+          other.renamed == this.renamed);
 }
 
 class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
@@ -1316,6 +1463,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
   final Value<String?> source;
   final Value<int?> resolution;
   final Value<String?> format;
+  final Value<bool> renamed;
   final Value<int> rowid;
   const LibraryEntriesCompanion({
     this.id = const Value.absent(),
@@ -1330,6 +1478,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     this.source = const Value.absent(),
     this.resolution = const Value.absent(),
     this.format = const Value.absent(),
+    this.renamed = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   LibraryEntriesCompanion.insert({
@@ -1345,6 +1494,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     this.source = const Value.absent(),
     this.resolution = const Value.absent(),
     this.format = const Value.absent(),
+    this.renamed = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        title = Value(title),
@@ -1363,6 +1513,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     Expression<String>? source,
     Expression<int>? resolution,
     Expression<String>? format,
+    Expression<bool>? renamed,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -1378,6 +1529,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
       if (source != null) 'source': source,
       if (resolution != null) 'resolution': resolution,
       if (format != null) 'format': format,
+      if (renamed != null) 'renamed': renamed,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -1395,6 +1547,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     Value<String?>? source,
     Value<int?>? resolution,
     Value<String?>? format,
+    Value<bool>? renamed,
     Value<int>? rowid,
   }) {
     return LibraryEntriesCompanion(
@@ -1410,6 +1563,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
       source: source ?? this.source,
       resolution: resolution ?? this.resolution,
       format: format ?? this.format,
+      renamed: renamed ?? this.renamed,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -1455,6 +1609,9 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
     if (format.present) {
       map['format'] = Variable<String>(format.value);
     }
+    if (renamed.present) {
+      map['renamed'] = Variable<bool>(renamed.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -1476,6 +1633,7 @@ class LibraryEntriesCompanion extends UpdateCompanion<LibraryRow> {
           ..write('source: $source, ')
           ..write('resolution: $resolution, ')
           ..write('format: $format, ')
+          ..write('renamed: $renamed, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1721,6 +1879,8 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   required double progress,
   Value<String?> error,
   Value<String?> path,
+  Value<String?> playlistId,
+  Value<String?> playlistTitle,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -1737,6 +1897,8 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<double> progress,
   Value<String?> error,
   Value<String?> path,
+  Value<String?> playlistId,
+  Value<String?> playlistTitle,
   Value<int> rowid,
 });
 
@@ -1814,6 +1976,16 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
     column: $table.path,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get playlistId => $composableBuilder(
+    column: $table.playlistId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get playlistTitle => $composableBuilder(
+    column: $table.playlistTitle,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TasksTableOrderingComposer
@@ -1889,6 +2061,16 @@ class $$TasksTableOrderingComposer
     column: $table.path,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get playlistId => $composableBuilder(
+    column: $table.playlistId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get playlistTitle => $composableBuilder(
+    column: $table.playlistTitle,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TasksTableAnnotationComposer
@@ -1942,6 +2124,16 @@ class $$TasksTableAnnotationComposer
 
   GeneratedColumn<String> get path =>
       $composableBuilder(column: $table.path, builder: (column) => column);
+
+  GeneratedColumn<String> get playlistId => $composableBuilder(
+    column: $table.playlistId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get playlistTitle => $composableBuilder(
+    column: $table.playlistTitle,
+    builder: (column) => column,
+  );
 }
 
 class $$TasksTableTableManager
@@ -1985,6 +2177,8 @@ class $$TasksTableTableManager
                 Value<double> progress = const Value.absent(),
                 Value<String?> error = const Value.absent(),
                 Value<String?> path = const Value.absent(),
+                Value<String?> playlistId = const Value.absent(),
+                Value<String?> playlistTitle = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion(
                 id: id,
@@ -2000,6 +2194,8 @@ class $$TasksTableTableManager
                 progress: progress,
                 error: error,
                 path: path,
+                playlistId: playlistId,
+                playlistTitle: playlistTitle,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2017,6 +2213,8 @@ class $$TasksTableTableManager
                 required double progress,
                 Value<String?> error = const Value.absent(),
                 Value<String?> path = const Value.absent(),
+                Value<String?> playlistId = const Value.absent(),
+                Value<String?> playlistTitle = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion.insert(
                 id: id,
@@ -2032,6 +2230,8 @@ class $$TasksTableTableManager
                 progress: progress,
                 error: error,
                 path: path,
+                playlistId: playlistId,
+                playlistTitle: playlistTitle,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0
@@ -2079,6 +2279,7 @@ typedef $$LibraryEntriesTableCreateCompanionBuilder =
       Value<String?> source,
       Value<int?> resolution,
       Value<String?> format,
+      Value<bool> renamed,
       Value<int> rowid,
     });
 typedef $$LibraryEntriesTableUpdateCompanionBuilder =
@@ -2095,6 +2296,7 @@ typedef $$LibraryEntriesTableUpdateCompanionBuilder =
       Value<String?> source,
       Value<int?> resolution,
       Value<String?> format,
+      Value<bool> renamed,
       Value<int> rowid,
     });
 
@@ -2167,6 +2369,11 @@ class $$LibraryEntriesTableFilterComposer
     column: $table.format,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<bool> get renamed => $composableBuilder(
+    column: $table.renamed,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$LibraryEntriesTableOrderingComposer
@@ -2237,6 +2444,11 @@ class $$LibraryEntriesTableOrderingComposer
     column: $table.format,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<bool> get renamed => $composableBuilder(
+    column: $table.renamed,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$LibraryEntriesTableAnnotationComposer
@@ -2289,6 +2501,9 @@ class $$LibraryEntriesTableAnnotationComposer
 
   GeneratedColumn<String> get format =>
       $composableBuilder(column: $table.format, builder: (column) => column);
+
+  GeneratedColumn<bool> get renamed =>
+      $composableBuilder(column: $table.renamed, builder: (column) => column);
 }
 
 class $$LibraryEntriesTableTableManager
@@ -2336,6 +2551,7 @@ class $$LibraryEntriesTableTableManager
                 Value<String?> source = const Value.absent(),
                 Value<int?> resolution = const Value.absent(),
                 Value<String?> format = const Value.absent(),
+                Value<bool> renamed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LibraryEntriesCompanion(
                 id: id,
@@ -2350,6 +2566,7 @@ class $$LibraryEntriesTableTableManager
                 source: source,
                 resolution: resolution,
                 format: format,
+                renamed: renamed,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2366,6 +2583,7 @@ class $$LibraryEntriesTableTableManager
                 Value<String?> source = const Value.absent(),
                 Value<int?> resolution = const Value.absent(),
                 Value<String?> format = const Value.absent(),
+                Value<bool> renamed = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => LibraryEntriesCompanion.insert(
                 id: id,
@@ -2380,6 +2598,7 @@ class $$LibraryEntriesTableTableManager
                 source: source,
                 resolution: resolution,
                 format: format,
+                renamed: renamed,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

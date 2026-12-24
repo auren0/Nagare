@@ -10,6 +10,83 @@ class AppLocalizationsRu extends AppLocalizations {
   AppLocalizationsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String playlistSelected(int selected, int total) {
+    return 'Выбрано $selected из $total';
+  }
+
+  @override
+  String get selectNone => 'Снять всё';
+
+  @override
+  String downloadCount(int count) {
+    return 'Скачать ($count)';
+  }
+
+  @override
+  String playlistDone(int done, int total) {
+    return 'Готово $done из $total';
+  }
+
+  @override
+  String playlistFailed(int count) {
+    return 'Ошибок: $count';
+  }
+
+  @override
+  String get pauseAll => 'Приостановить все';
+
+  @override
+  String get resumeAll => 'Продолжить все';
+
+  @override
+  String get showItems => 'Показать список';
+
+  @override
+  String get hideItems => 'Свернуть';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get clearSearch => 'Очистить';
+
+  @override
+  String get sort => 'Сортировка';
+
+  @override
+  String get sortNewest => 'Сначала новые';
+
+  @override
+  String get sortOldest => 'Сначала старые';
+
+  @override
+  String get sortName => 'По названию';
+
+  @override
+  String get sortSize => 'Сначала большие';
+
+  @override
+  String get rename => 'Переименовать';
+
+  @override
+  String get titleLabel => 'Название';
+
+  @override
+  String missingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Не найдено $count файлов',
+      few: 'Не найдено $count файла',
+      one: 'Не найден $count файл',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cleanUp => 'Убрать';
+
+  @override
   String get deleteOneTitle => 'Удалить?';
 
   @override

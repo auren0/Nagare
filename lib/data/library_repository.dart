@@ -82,6 +82,7 @@ class DriftLibraryRepository implements LibraryRepository {
           source: item.source,
           resolution: item.resolution,
           format: item.format,
+          renamed: item.renamed,
         ),
       );
 
@@ -96,9 +97,11 @@ class DriftLibraryRepository implements LibraryRepository {
   static LibraryItem _fromRow(LibraryRow row) => LibraryItem(
     id: row.id,
     // Rows saved by earlier versions may hold a bare id.
-    title:
-        readableTitle(row.title) ??
-        fallbackTitle(uploader: row.uploader, source: row.source),
+    title: row.renamed
+        ? row.title
+        : readableTitle(row.title) ??
+              fallbackTitle(uploader: row.uploader, source: row.source),
+    renamed: row.renamed,
     kind: row.kind,
     addedAt: row.addedAt,
     uploader: row.uploader,

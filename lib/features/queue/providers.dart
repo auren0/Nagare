@@ -69,10 +69,13 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
   }
 
   /// [reason] is stored with the tasks and shown with them.
-  Future<void> pauseAll({String? reason}) async {
+  Future<void> pauseAll({String? reason}) =>
+      pauseMany({for (final task in state) task.id}, reason: reason);
+
+  Future<void> pauseMany(Set<String> ids, {String? reason}) async {
     final active = [
       for (final task in state)
-        if (task.isActive) task.id,
+        if (task.isActive && ids.contains(task.id)) task.id,
     ];
     // All statuses first, so that a freed slot starts none of them.
     for (final id in active) {
@@ -81,6 +84,7 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
     for (final id in active) {
       await _stop(id);
     }
+    _pump();
   }
 
   Future<void> remove(String id) async {

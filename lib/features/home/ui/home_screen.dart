@@ -15,7 +15,9 @@ import '../../../core/utils/source_name.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../add_link/providers.dart';
 import '../../add_link/ui/download_sheet.dart';
+import '../../../core/models/download.dart';
 import '../../queue/providers.dart';
+import '../../queue/ui/playlist_group.dart';
 import '../../queue/ui/task_grid.dart';
 import 'home_header.dart';
 
@@ -78,6 +80,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final tasks = ref.watch(queueProvider).reversed.toList();
+    // Newest playlist first, like the cards.
+    final playlists = <String, List<DownloadTask>>{};
+    for (final task in tasks) {
+      if (task.request.playlistId case final id?) {
+        (playlists[id] ??= []).add(task);
+      }
+    }
     return Scaffold(
       appBar: AppBar(
         leadingWidth: 64,
@@ -133,8 +142,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     icon: FluentIcons.arrow_download_24_regular,
                     text: l10n.homeHint,
                   )
-                else
-                  TaskGrid(tasks: tasks),
+                else ...[
+                  for (final MapEntry(:key, :value) in playlists.entries)
+                    PlaylistGroup(
+                      key: ValueKey(key),
+                      tasks: value.reversed.toList(),
+                    ),
+                  TaskGrid(
+                    tasks: [
+                      for (final task in tasks)
+                        if (task.request.playlistId == null) task,
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

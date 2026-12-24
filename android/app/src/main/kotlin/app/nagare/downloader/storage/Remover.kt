@@ -7,6 +7,7 @@ import android.os.Build
 import android.provider.MediaStore
 import app.nagare.downloader.engine.EngineHost
 import java.io.File
+import java.io.FileNotFoundException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -26,6 +27,23 @@ class Remover(private val host: EngineHost) {
         } catch (e: SecurityException) {
             // After a reinstall the app no longer owns its files: the system asks.
             askAndDelete(uri, e)
+        }
+    }
+
+    /** A file that cannot be checked, say for lack of access, is not missing. */
+    suspend fun missing(locations: List<String>): List<String> = withContext(Dispatchers.IO) {
+        locations.filter { location ->
+            if (!location.startsWith("content://")) return@filter !File(location).exists()
+            try {
+                context.contentResolver.openAssetFileDescriptor(mediaUri(location), "r")?.close()
+                false
+            } catch (e: FileNotFoundException) {
+                true
+            } catch (e: IllegalArgumentException) {
+                true
+            } catch (e: Exception) {
+                false
+            }
         }
     }
 

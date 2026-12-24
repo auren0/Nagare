@@ -32,7 +32,7 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   a release APK, lock screen controls included)
 - [x] I2. Player extras (2026-12-24: gestures, double-tap seek, mini-player and picture-in-picture checked on the
   phone with a release APK; mini-player and double tap on Windows covered by tests)
-- [ ] J. Playlists, subtitles, library tools
+- [x] J. Playlists and library tools (2026-12-24: covered by tests; see "Playlists and library tools")
 - [ ] K. Settings, l10n, errors, release
 
 ## Environment (checked 2026-12-12)
@@ -271,6 +271,18 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   (MediaStore; asks through a system dialog when the app no longer owns the file). That dialog not yet seen.
 - Theme setting is `AppThemeMode` (system, light, dark, oled); black overrides go on top of dynamic colors.
 - `assets/fonts/ShipporiMincho-Nagare.ttf` holds only U+6D41 (2 KB, from the Google Fonts `text=` API).
+
+## Playlists and library tools (part J)
+
+- `PlaylistStep`: entries with checkboxes, all/none. Entries keep duration, uploader and thumbnail from
+  `--flat-playlist`. Tasks carry `playlistId`/`playlistTitle` (drift schema 3).
+- Home shows one `PlaylistGroup` per playlist (summary, overall progress, pause/resume/hide/delete) with a row
+  per item instead of cards.
+- Downloads: search (title, uploader, site), sort (kept in `librarySort`), rename. Rename changes only the title
+  in the app (`renamed` column), not the file.
+- Missing files: `PlatformActions.missingFiles` (Android: `Remover.missing`), checked when the library changes
+  and on resume; cleanup removes the entries only. A file that cannot be checked counts as present.
+- A real YouTube playlist has not been downloaded with the new screens yet.
 
 ## Open items
 

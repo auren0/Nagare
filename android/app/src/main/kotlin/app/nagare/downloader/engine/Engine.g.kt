@@ -577,6 +577,8 @@ interface EngineHostApi {
   fun openFile(uri: String)
   /** Deletes a published file; true if it is gone. The system may ask first. */
   suspend fun deleteFile(uri: String): Boolean
+  /** Those of [uris] that have no file any more. */
+  suspend fun missingFiles(uris: List<String>): List<String>
   /** Material You colors as ARGB by role name, see SystemColors.kt. */
   fun systemColors(dark: Boolean): Map<String, Long>
   /** The Python of youtubedl-android, to run gallery-dl with. */
@@ -820,6 +822,25 @@ interface EngineHostApi {
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
                 listOf(api.deleteFile(uriArg))
+              } catch (exception: Throwable) {
+                EnginePigeonUtils.wrapError(exception)
+              }
+              reply.reply(wrapped)
+            }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.missingFiles$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val urisArg = args[0] as List<String>
+            CoroutineScope(Dispatchers.Main).launch {
+              val wrapped: List<Any?> = try {
+                listOf(api.missingFiles(urisArg))
               } catch (exception: Throwable) {
                 EnginePigeonUtils.wrapError(exception)
               }

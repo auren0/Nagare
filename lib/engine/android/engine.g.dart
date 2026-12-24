@@ -743,6 +743,27 @@ class EngineHostApi {
     return pigeonVar_replyValue! as bool;
   }
 
+  /// Those of [uris] that have no file any more.
+  Future<List<String>> missingFiles(List<String> uris) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.missingFiles$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[uris],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return (pigeonVar_replyValue! as List<Object?>).cast<String>();
+  }
+
   /// Material You colors as ARGB by role name, see SystemColors.kt.
   Future<Map<String, int>> systemColors(bool dark) async {
     final pigeonVar_channelName =

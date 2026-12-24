@@ -97,6 +97,126 @@ abstract class AppLocalizations {
     Locale('ru'),
   ];
 
+  /// No description provided for @playlistSelected.
+  ///
+  /// In en, this message translates to:
+  /// **'{selected} of {total} selected'**
+  String playlistSelected(int selected, int total);
+
+  /// No description provided for @selectNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Select none'**
+  String get selectNone;
+
+  /// No description provided for @downloadCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Download ({count})'**
+  String downloadCount(int count);
+
+  /// No description provided for @playlistDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{done} of {total} done'**
+  String playlistDone(int done, int total);
+
+  /// No description provided for @playlistFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} failed'**
+  String playlistFailed(int count);
+
+  /// No description provided for @pauseAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause all'**
+  String get pauseAll;
+
+  /// No description provided for @resumeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume all'**
+  String get resumeAll;
+
+  /// No description provided for @showItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Show items'**
+  String get showItems;
+
+  /// No description provided for @hideItems.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide items'**
+  String get hideItems;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @clearSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearSearch;
+
+  /// No description provided for @sort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort'**
+  String get sort;
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortNewest;
+
+  /// No description provided for @sortOldest.
+  ///
+  /// In en, this message translates to:
+  /// **'Oldest first'**
+  String get sortOldest;
+
+  /// No description provided for @sortName.
+  ///
+  /// In en, this message translates to:
+  /// **'By name'**
+  String get sortName;
+
+  /// No description provided for @sortSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Largest first'**
+  String get sortSize;
+
+  /// No description provided for @rename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get rename;
+
+  /// No description provided for @titleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get titleLabel;
+
+  /// No description provided for @missingCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} file is missing} other{{count} files are missing}}'**
+  String missingCount(int count);
+
+  /// No description provided for @cleanUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Clean up'**
+  String get cleanUp;
+
   /// No description provided for @deleteOneTitle.
   ///
   /// In en, this message translates to:

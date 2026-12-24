@@ -73,8 +73,17 @@ class PlaylistInfo extends ProbeResult {
 }
 
 class PlaylistEntry {
-  const PlaylistEntry({required this.url, required this.title});
+  const PlaylistEntry({
+    required this.url,
+    required this.title,
+    this.uploader,
+    this.duration,
+    this.thumbnailUrl,
+  });
 
   final String url;
   final String title;
+  final String? uploader;
+  final Duration? duration;
+  final String? thumbnailUrl;
 }

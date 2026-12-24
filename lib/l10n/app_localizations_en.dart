@@ -10,6 +10,82 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String playlistSelected(int selected, int total) {
+    return '$selected of $total selected';
+  }
+
+  @override
+  String get selectNone => 'Select none';
+
+  @override
+  String downloadCount(int count) {
+    return 'Download ($count)';
+  }
+
+  @override
+  String playlistDone(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String playlistFailed(int count) {
+    return '$count failed';
+  }
+
+  @override
+  String get pauseAll => 'Pause all';
+
+  @override
+  String get resumeAll => 'Resume all';
+
+  @override
+  String get showItems => 'Show items';
+
+  @override
+  String get hideItems => 'Hide items';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get clearSearch => 'Clear';
+
+  @override
+  String get sort => 'Sort';
+
+  @override
+  String get sortNewest => 'Newest first';
+
+  @override
+  String get sortOldest => 'Oldest first';
+
+  @override
+  String get sortName => 'By name';
+
+  @override
+  String get sortSize => 'Largest first';
+
+  @override
+  String get rename => 'Rename';
+
+  @override
+  String get titleLabel => 'Title';
+
+  @override
+  String missingCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count files are missing',
+      one: '$count file is missing',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get cleanUp => 'Clean up';
+
+  @override
   String get deleteOneTitle => 'Delete?';
 
   @override

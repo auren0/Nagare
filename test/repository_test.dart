@@ -80,6 +80,13 @@ void main() {
             "INSERT INTO library_entries (id, title, kind, added_at) "
             "VALUES ('a', 'A', 'video', 0)",
           )
+          ..execute(
+            'CREATE TABLE tasks (id TEXT NOT NULL PRIMARY KEY, url TEXT NOT '
+            'NULL, title TEXT NOT NULL, kind TEXT NOT NULL, max_height INTEGER, '
+            'subtitles TEXT NOT NULL, uploader TEXT, duration_ms INTEGER, '
+            'thumbnail_url TEXT, status TEXT NOT NULL, progress REAL NOT NULL, '
+            'error TEXT, path TEXT)',
+          )
           ..execute('PRAGMA user_version = 1'),
       ),
     );

@@ -194,7 +194,7 @@ void main() {
     await pumpApp(tester, empty: true);
     await openSheet(tester, 'https://example.com/list');
     await tapAndSettle(tester, find.text('Start download'));
-    expect(find.text('3 items'), findsOneWidget);
+    expect(find.text('3 of 3 selected'), findsOneWidget);
   });
 
   testWidgets('invalid link is rejected', (tester) async {

@@ -11,6 +11,7 @@ import '../../player/open_media.dart';
 import '../../../engine/platform_actions.dart';
 import '../../../l10n/app_localizations.dart';
 import 'delete_dialog.dart';
+import 'rename_dialog.dart';
 
 /// A downloaded file: preview, title with details and its size on the right.
 class VideoRow extends ConsumerWidget {
@@ -19,7 +20,11 @@ class VideoRow extends ConsumerWidget {
     required this.item,
     required this.onSelect,
     this.selected,
+    this.missing = false,
   });
+
+  /// The file is gone.
+  final bool missing;
 
   final LibraryItem item;
 
@@ -38,7 +43,7 @@ class VideoRow extends ConsumerWidget {
       formatQuality(item.resolution, item.format),
     ]);
     final details = [by, facts].where((line) => line.isNotEmpty).join('\n');
-    final canOpen = actions != null && item.path != null;
+    final canOpen = actions != null && item.path != null && !missing;
     return ListTile(
       contentPadding: const EdgeInsets.fromLTRB(12, 4, 8, 4),
       selected: selected ?? false,
@@ -48,10 +53,13 @@ class VideoRow extends ConsumerWidget {
         child: SizedBox(
           width: 80,
           height: 52,
-          child: Thumbnail(
-            url: item.thumbnailUrl,
-            kind: item.kind,
-            path: item.path,
+          child: Opacity(
+            opacity: missing ? 0.4 : 1,
+            child: Thumbnail(
+              url: item.thumbnailUrl,
+              kind: item.kind,
+              path: item.path,
+            ),
           ),
         ),
       ),
@@ -61,15 +69,40 @@ class VideoRow extends ConsumerWidget {
         overflow: TextOverflow.ellipsis,
         style: theme.textTheme.titleSmall,
       ),
-      subtitle: details.isEmpty
+      subtitle: details.isEmpty && !missing
           ? null
-          : SourceText(
-              item.source,
-              details,
-              maxLines: 2,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                if (details.isNotEmpty)
+                  SourceText(
+                    item.source,
+                    details,
+                    maxLines: 2,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                if (missing)
+                  Row(
+                    children: [
+                      Icon(
+                        FluentIcons.warning_16_regular,
+                        size: 14,
+                        color: theme.colorScheme.error,
+                      ),
+                      const SizedBox(width: 6),
+                      Flexible(
+                        child: Text(
+                          l10n.fileMissing,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.error,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+              ],
             ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
@@ -97,6 +130,11 @@ class VideoRow extends ConsumerWidget {
                     l10n.openFile,
                     onTap: () => openExternally(context, actions, item.path!),
                   ),
+                iconMenuItem(
+                  FluentIcons.rename_20_regular,
+                  l10n.rename,
+                  onTap: () => renameItem(context, ref, item),
+                ),
                 iconMenuItem(
                   FluentIcons.select_all_on_20_regular,
                   l10n.select,

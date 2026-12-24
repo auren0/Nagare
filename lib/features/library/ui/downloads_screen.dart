@@ -9,9 +9,12 @@ import '../../../app/widgets/tile_group.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
 import '../../../l10n/app_localizations.dart';
+import '../library_view.dart';
 import '../providers.dart';
 import 'delete_dialog.dart';
 import 'filter_bar.dart';
+import 'missing_banner.dart';
+import 'search_bar.dart';
 import 'video_row.dart';
 
 class DownloadsScreen extends ConsumerStatefulWidget {
@@ -25,6 +28,25 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
   MediaKind? _kind;
   String? _source;
   final _selected = <String>{};
+  final _search = TextEditingController();
+  late final _lifecycle = AppLifecycleListener(
+    // Files may have been deleted by another app meanwhile.
+    onResume: () => ref.invalidate(missingFilesProvider),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle;
+    _search.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    _search.dispose();
+    super.dispose();
+  }
 
   void _toggle(String id) => setState(() {
     if (!_selected.remove(id)) _selected.add(id);
@@ -39,12 +61,17 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     final source = sources.contains(_source) ? _source : null;
     final images = items.any((item) => item.kind == MediaKind.image);
     final kind = _kind == MediaKind.image && !images ? null : _kind;
-    final shown = [
-      for (final LibraryItem item in items)
-        if ((kind == null || item.kind == kind) &&
-            (source == null || item.source == source))
-          item,
-    ];
+    final shown = arrangeLibrary(
+      [
+        for (final LibraryItem item in items)
+          if ((kind == null || item.kind == kind) &&
+              (source == null || item.source == source))
+            item,
+      ],
+      query: _search.text,
+      sort: ref.watch(librarySortProvider),
+    );
+    final missing = ref.watch(missingFilesProvider).value ?? const {};
     // Only what the filters show can be selected.
     _selected.retainAll({for (final item in shown) item.id});
     final selecting = _selected.isNotEmpty;
@@ -78,6 +105,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
             : null,
         slivers: [
           if (items.isNotEmpty)
+            SliverToBoxAdapter(child: LibrarySearchBar(controller: _search)),
+          if (items.isNotEmpty)
             SliverToBoxAdapter(
               child: FilterBar(
                 kind: kind,
@@ -88,6 +117,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 onSource: (source) => setState(() => _source = source),
               ),
             ),
+          if (missing.isNotEmpty && !selecting)
+            SliverToBoxAdapter(child: MissingBanner(ids: missing)),
           if (shown.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
@@ -114,6 +145,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                         ? _selected.contains(shown[i].id)
                         : null,
                     onSelect: () => _toggle(shown[i].id),
+                    missing: missing.contains(shown[i].id),
                   ),
                 ),
               ),

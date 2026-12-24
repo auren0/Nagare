@@ -11,6 +11,8 @@ class DownloadRequest {
     this.uploader,
     this.duration,
     this.thumbnailUrl,
+    this.playlistId,
+    this.playlistTitle,
   });
 
   final String id;
@@ -26,6 +28,10 @@ class DownloadRequest {
   final String? uploader;
   final Duration? duration;
   final String? thumbnailUrl;
+
+  /// Set for the entries of one playlist, to show them together.
+  final String? playlistId;
+  final String? playlistTitle;
 }
 
 enum DownloadStage { preparing, downloading, processing }

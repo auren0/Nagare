@@ -7,7 +7,7 @@ import '../../../l10n/app_localizations.dart';
 import '../enqueue.dart';
 import 'sheet_actions.dart';
 
-/// Quality and subtitles of a probed link; also confirms playlists.
+/// Quality and subtitles of a probed link.
 class CustomStep extends ConsumerStatefulWidget {
   const CustomStep({
     super.key,
@@ -48,8 +48,6 @@ class _CustomStepState extends ConsumerState<CustomStep> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(result.title, style: Theme.of(context).textTheme.titleMedium),
-        if (result case PlaylistInfo(:final entries))
-          Text(l10n.playlistCount(entries.length)),
         if (video && result is MediaInfo) ...[
           SectionLabel(l10n.preferredQuality),
           Wrap(

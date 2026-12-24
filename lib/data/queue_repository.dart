@@ -67,6 +67,8 @@ class DriftQueueRepository implements QueueRepository {
         null => null,
       },
       thumbnailUrl: row.thumbnailUrl,
+      playlistId: row.playlistId,
+      playlistTitle: row.playlistTitle,
     ),
     status: row.status,
     progress: row.progress,
@@ -90,6 +92,8 @@ class DriftQueueRepository implements QueueRepository {
       progress: task.progress,
       error: task.error,
       path: task.path,
+      playlistId: request.playlistId,
+      playlistTitle: request.playlistTitle,
     );
   }
 }

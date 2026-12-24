@@ -87,6 +87,8 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
         throw FlutterError("delete", e.message ?: "Cannot delete the file", null)
     }
 
+    override suspend fun missingFiles(uris: List<String>) = remover.missing(uris)
+
     override fun systemColors(dark: Boolean) = SystemColors.read(context, dark)
 
     override suspend fun pythonRuntime(): PythonRuntime = blocking {

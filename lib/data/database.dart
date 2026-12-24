@@ -25,6 +25,8 @@ class Tasks extends Table {
   RealColumn get progress => real()();
   TextColumn get error => text().nullable()();
   TextColumn get path => text().nullable()();
+  TextColumn get playlistId => text().nullable()();
+  TextColumn get playlistTitle => text().nullable()();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -44,6 +46,9 @@ class LibraryEntries extends Table {
   TextColumn get source => text().nullable()();
   IntColumn get resolution => integer().nullable()();
   TextColumn get format => text().nullable()();
+
+  /// The title was typed by the user and is shown as it is.
+  BoolColumn get renamed => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -73,7 +78,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -81,6 +86,11 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.addColumn(libraryEntries, libraryEntries.resolution);
         await m.addColumn(libraryEntries, libraryEntries.format);
+      }
+      if (from < 3) {
+        await m.addColumn(tasks, tasks.playlistId);
+        await m.addColumn(tasks, tasks.playlistTitle);
+        await m.addColumn(libraryEntries, libraryEntries.renamed);
       }
     },
   );

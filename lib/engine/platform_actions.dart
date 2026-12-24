@@ -16,6 +16,9 @@ abstract interface class PlatformActions {
   /// is already gone counts as deleted. False if the user refused.
   Future<bool> deleteFile(String path);
 
+  /// Those of [paths] that have no file any more.
+  Future<Set<String>> missingFiles(List<String> paths);
+
   /// Wallpaper colors as ARGB by role name; empty if the system has none.
   Future<Map<String, int>> systemColors({required bool dark});
 }

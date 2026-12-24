@@ -49,6 +49,10 @@ abstract class EngineHostApi {
   @async
   bool deleteFile(String uri);
 
+  /// Those of [uris] that have no file any more.
+  @async
+  List<String> missingFiles(List<String> uris);
+
   /// Material You colors as ARGB by role name, see SystemColors.kt.
   Map<String, int> systemColors(bool dark);
 

@@ -131,6 +131,10 @@ class AndroidDownloadEngine
   Future<bool> deleteFile(String path) => _call(() => _host.deleteFile(path));
 
   @override
+  Future<Set<String>> missingFiles(List<String> paths) async =>
+      (await _call(() => _host.missingFiles(paths))).toSet();
+
+  @override
   Future<void> openFile(String path) => _call(() => _host.openFile(path));
 
   @override

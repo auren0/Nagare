@@ -26,6 +26,9 @@ class FakeActions implements PlatformActions {
   bool refuse = false;
 
   @override
+  Future<Set<String>> missingFiles(List<String> paths) async => {};
+
+  @override
   Future<bool> deleteFile(String path) async {
     if (refuse) return false;
     deleted.add(path);

@@ -10,6 +10,7 @@ import '../enqueue.dart';
 import '../providers.dart';
 import 'configure_step.dart';
 import 'custom_step.dart';
+import 'playlist_step.dart';
 
 /// True if something was added to the queue.
 Future<bool> showDownloadSheet(BuildContext context, String url) async {
@@ -67,6 +68,11 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
             MediaQuery.viewInsetsOf(context).bottom,
       ),
       child: switch (_review) {
+        final PlaylistInfo playlist => PlaylistStep(
+          playlist: playlist,
+          kind: _kind,
+          height: _custom ? null : _height,
+        ),
         final result? => CustomStep(
           result: result,
           kind: _kind,

@@ -14,6 +14,7 @@ class LibraryItem {
     this.source,
     this.resolution,
     this.format,
+    this.renamed = false,
   });
 
   final String id;
@@ -34,4 +35,23 @@ class LibraryItem {
 
   /// File extension, for example "mp4".
   final String? format;
+
+  /// The user typed the title.
+  final bool renamed;
+
+  LibraryItem renamedTo(String title) => LibraryItem(
+    id: id,
+    title: title,
+    kind: kind,
+    addedAt: addedAt,
+    uploader: uploader,
+    duration: duration,
+    sizeBytes: sizeBytes,
+    path: path,
+    thumbnailUrl: thumbnailUrl,
+    source: source,
+    resolution: resolution,
+    format: format,
+    renamed: true,
+  );
 }

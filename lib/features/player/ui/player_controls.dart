@@ -1,6 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/filled_icon_style.dart';
 import '../../../l10n/app_localizations.dart';
 import '../media_player.dart';
 import 'player_menus.dart';
@@ -88,9 +89,13 @@ class PlayerControls extends StatelessWidget {
                     // Compact density would squash it into an oval, and the
                     // narrow buttons' size would shrink it.
                     visualDensity: VisualDensity.standard,
-                    style: IconButton.styleFrom(
-                      fixedSize: Size.square(compact ? 56 : 66),
-                      minimumSize: Size.square(compact ? 56 : 66),
+                    style: filledIconStyle(context).copyWith(
+                      fixedSize: WidgetStatePropertyAll(
+                        Size.square(compact ? 56 : 66),
+                      ),
+                      minimumSize: WidgetStatePropertyAll(
+                        Size.square(compact ? 56 : 66),
+                      ),
                     ),
                     icon: Icon(
                       playback.playing

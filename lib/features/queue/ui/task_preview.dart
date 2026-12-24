@@ -2,6 +2,7 @@ import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/filled_icon_style.dart';
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/download.dart';
 import '../../../core/models/media.dart';
@@ -34,6 +35,7 @@ class TaskPreview extends ConsumerWidget {
               child: IconButton.filled(
                 tooltip: image ? l10n.viewImage : l10n.play,
                 iconSize: 32,
+                style: filledIconStyle(context),
                 icon: Icon(
                   image
                       ? FluentIcons.eye_32_filled

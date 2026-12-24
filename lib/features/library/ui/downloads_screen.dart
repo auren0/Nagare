@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/motion.dart';
 import '../../../app/widgets/collapsible.dart';
 import '../../../app/widgets/empty_state.dart';
+import '../../../app/widgets/item_transitions.dart';
 import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/optional_scrollbar.dart';
 import '../../../app/widgets/tile_group.dart';
@@ -36,9 +37,6 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
   final _selected = <String>{};
   var _count = 0;
 
-  /// Rows folding away before their entries are removed.
-  final _leaving = <String>{};
-
   /// What the banner last showed, so that it keeps its text while closing.
   var _bannerIds = const <String>{};
   final _search = TextEditingController();
@@ -65,15 +63,12 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     if (!_selected.remove(id)) _selected.add(id);
   });
 
-  /// Folds the rows away, removes their entries and offers to bring them back.
+  /// Removes the entries and offers to bring them back.
   Future<void> _cleanUp(Set<String> ids) async {
     final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final repository = ref.read(libraryRepositoryProvider);
     final remover = ref.read(downloadRemoverProvider);
-    final duration = motion(context);
-    setState(() => _leaving.addAll(ids));
-    await Future<void>.delayed(duration);
     final removed = [
       for (final item in await repository.all())
         if (ids.contains(item.id)) item,
@@ -100,7 +95,8 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final items = ref.watch(libraryProvider).value ?? const [];
+    final library = ref.watch(libraryProvider);
+    final items = library.value ?? const <LibraryItem>[];
     final sources = {for (final item in items) ?item.source}.toList();
     // A site whose last file is gone has no chip to switch its filter off.
     final source = sources.contains(_source) ? _source : null;
@@ -118,15 +114,9 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     );
     final missing = ref.watch(missingFilesProvider).value ?? const {};
     final ids = {for (final item in items) item.id};
-    _leaving.retainAll(ids);
     // The check lags behind the library: skip what is no longer listed.
-    final gone = missing.intersection(ids).difference(_leaving);
+    final gone = missing.intersection(ids);
     if (gone.isNotEmpty) _bannerIds = gone;
-    final index = {for (final (i, item) in shown.indexed) item.id: i};
-    final staying = [
-      for (final item in shown)
-        if (!_leaving.contains(item.id)) item.id,
-    ];
     // Only what the filters show can be selected.
     _selected.retainAll({for (final item in shown) item.id});
     final selecting = _selected.isNotEmpty;
@@ -202,10 +192,15 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
           ),
         ],
         slivers: [
-          if (items.isNotEmpty)
-            SliverToBoxAdapter(child: LibrarySearchBar(controller: _search)),
-          if (items.isNotEmpty)
-            SliverToBoxAdapter(
+          SliverToBoxAdapter(
+            child: Collapsible(
+              open: items.isNotEmpty,
+              child: LibrarySearchBar(controller: _search),
+            ),
+          ),
+          SliverToBoxAdapter(
+            child: Collapsible(
+              open: items.isNotEmpty,
               child: FilterBar(
                 kind: kind,
                 source: source,
@@ -215,6 +210,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 onSource: (source) => setState(() => _source = source),
               ),
             ),
+          ),
           // These two always have their sliver: the list below keeps its
           // place, and the rows their animations.
           SliverToBoxAdapter(
@@ -234,44 +230,58 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                     ),
             ),
           ),
+          // Not before the library is read: its files would all unfold.
+          if (library.hasValue)
+            SliverPadding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              sliver: AnimatedItems(
+                lazy: true,
+                items: shown,
+                id: (item) => item.id,
+                builder: (context, entries, list) {
+                  final index = {
+                    for (final (i, entry) in entries.indexed) entry.id: i,
+                  };
+                  return SliverList.builder(
+                    itemCount: entries.length,
+                    findChildIndexCallback: (key) =>
+                        index[(key as ValueKey<String>).value],
+                    itemBuilder: (context, i) {
+                      final ItemEntry(:id, :item) = entries[i];
+                      return list.row(
+                        entries[i],
+                        GroupItem(
+                          first: id == shown.firstOrNull?.id,
+                          last: id == shown.lastOrNull?.id,
+                          child: VideoRow(
+                            item: item,
+                            selected: selecting ? _selected.contains(id) : null,
+                            onSelect: () => _toggle(id),
+                            missing: missing.contains(id),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ),
           if (shown.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
               child: Center(
-                child: EmptyState(
-                  icon: items.isEmpty
-                      ? FluentIcons.video_clip_multiple_24_regular
-                      : FluentIcons.filter_24_regular,
-                  text: items.isEmpty ? l10n.libraryEmpty : l10n.filterEmpty,
+                child: TweenAnimationBuilder(
+                  tween: Tween<double>(begin: 0, end: 1),
+                  duration: duration,
+                  builder: (context, value, child) =>
+                      Opacity(opacity: value, child: child),
+                  child: EmptyState(
+                    icon: items.isEmpty
+                        ? FluentIcons.video_clip_multiple_24_regular
+                        : FluentIcons.filter_24_regular,
+                    text: items.isEmpty ? l10n.libraryEmpty : l10n.filterEmpty,
+                  ),
                 ),
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              sliver: SliverList.builder(
-                itemCount: shown.length,
-                findChildIndexCallback: (key) =>
-                    index[(key as ValueKey<String>).value],
-                itemBuilder: (context, i) {
-                  final item = shown[i];
-                  return Collapsible(
-                    key: ValueKey(item.id),
-                    open: !_leaving.contains(item.id),
-                    child: GroupItem(
-                      first: item.id == staying.firstOrNull,
-                      last: item.id == staying.lastOrNull,
-                      child: VideoRow(
-                        item: item,
-                        selected: selecting
-                            ? _selected.contains(item.id)
-                            : null,
-                        onSelect: () => _toggle(item.id),
-                        missing: missing.contains(item.id),
-                      ),
-                    ),
-                  );
-                },
               ),
             ),
         ],

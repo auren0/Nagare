@@ -1,6 +1,7 @@
 import 'package:fluentui_system_icons/fluentui_system_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/motion.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/media.dart';
 import '../../../l10n/app_localizations.dart';
@@ -36,11 +37,9 @@ class FilterBar extends StatelessWidget {
       ValueChanged<bool> onSelected,
     ) => Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
+      child: _Chip(
+        label: label,
         avatar: avatar,
-        label: Text(label),
-        // The checkmark would cover the logo; the fill shows the choice.
-        showCheckmark: false,
         selected: selected,
         onSelected: onSelected,
       ),
@@ -74,6 +73,92 @@ class FilterBar extends StatelessWidget {
               ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+/// A [FilterChip] that rounds off and gains a check mark when chosen, and
+/// gives way a little under the finger.
+class _Chip extends StatefulWidget {
+  const _Chip({
+    required this.label,
+    required this.avatar,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final String label;
+  final Widget avatar;
+  final bool selected;
+  final ValueChanged<bool> onSelected;
+
+  @override
+  State<_Chip> createState() => _ChipState();
+}
+
+class _ChipState extends State<_Chip> {
+  var _pressed = false;
+
+  void _press(bool value) => setState(() => _pressed = value);
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = motion(context, 200);
+    final animation = AnimationStyle(
+      duration: duration,
+      reverseDuration: duration,
+    );
+    return Listener(
+      onPointerDown: (_) => _press(true),
+      onPointerUp: (_) => _press(false),
+      onPointerCancel: (_) => _press(false),
+      child: AnimatedScale(
+        scale: _pressed ? 0.95 : 1,
+        duration: motion(context, 100),
+        curve: Curves.easeOut,
+        child: TweenAnimationBuilder(
+          tween: Tween<double>(end: widget.selected ? 1 : 0),
+          duration: duration,
+          curve: Curves.easeInOutCubic,
+          builder: (context, value, _) => FilterChip(
+            avatar: widget.avatar,
+            label: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(widget.label),
+                // Widens with the mark, so nothing jumps.
+                if (value > 0)
+                  ClipRect(
+                    child: Align(
+                      widthFactor: value,
+                      child: Opacity(
+                        opacity: value,
+                        child: const Padding(
+                          padding: EdgeInsetsDirectional.only(start: 6),
+                          child: Icon(
+                            FluentIcons.checkmark_16_filled,
+                            size: 16,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(8 + 12 * value),
+            ),
+            // The logo stays; the mark comes after the name.
+            showCheckmark: false,
+            chipAnimationStyle: ChipAnimationStyle(
+              selectAnimation: animation,
+              enableAnimation: animation,
+            ),
+            selected: widget.selected,
+            onSelected: widget.onSelected,
+          ),
+        ),
       ),
     );
   }

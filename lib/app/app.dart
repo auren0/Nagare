@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/player/ui/pip_view.dart';
 import '../features/settings/providers.dart';
 import '../l10n/app_localizations.dart';
 import 'router.dart';
@@ -37,6 +38,7 @@ class _NagareAppState extends ConsumerState<NagareApp> {
     return MaterialApp.router(
       title: 'Nagare',
       routerConfig: ref.watch(routerProvider),
+      builder: (_, child) => PipView(child: child!),
       theme: ref.watch(appThemeProvider(Brightness.light)),
       darkTheme: ref.watch(appThemeProvider(Brightness.dark)),
       themeMode: ref.watch(themeModeProvider).material,

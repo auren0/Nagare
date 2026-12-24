@@ -137,5 +137,7 @@
   "errorNoPictures": "Unter diesem Link sind keine Bilder",
   "errorNoMedia": "Unter diesem Link wurde kein Video oder Audio gefunden",
   "errorUnknown": "Etwas ist schiefgelaufen",
+  "pictureInPicture": "Bild-in-Bild",
+  "stopPlayback": "Wiedergabe beenden",
   "setupDownloading": "{component} wird geladen… {percent}"
 }

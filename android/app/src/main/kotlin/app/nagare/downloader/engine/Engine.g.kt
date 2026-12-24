@@ -1252,3 +1252,181 @@ class BackgroundEvents(private val binaryMessenger: BinaryMessenger, private val
     }
   }
 }
+/**
+ * The activity on screen: brightness, media volume and picture-in-picture.
+ *
+ * Generated interface from Pigeon that represents a handler of messages from Flutter.
+ */
+interface ScreenHostApi {
+  /** 0..1, as the screen looks now. */
+  fun brightness(): Double
+  /** For this window only; null gives the choice back to the system. */
+  fun setBrightness(value: Double?)
+  /** The system's media volume, 0..1. */
+  fun volume(): Double
+  fun setVolume(value: Double)
+  /** While allowed, leaving the app shrinks it into a small window. */
+  fun setPip(allowed: Boolean, aspectRatio: Double)
+  fun enterPip()
+
+  companion object {
+    /** The codec used by ScreenHostApi. */
+    val codec: MessageCodec<Any?> by lazy {
+      EnginePigeonCodec()
+    }
+    /** Sets up an instance of `ScreenHostApi` to handle messages through the `binaryMessenger`. */
+    @JvmOverloads
+    fun setUp(binaryMessenger: BinaryMessenger, api: ScreenHostApi?, messageChannelSuffix: String = "") {
+      val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.ScreenHostApi.brightness$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.brightness())
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.ScreenHostApi.setBrightness$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val valueArg = args[0] as Double?
+            val wrapped: List<Any?> = try {
+              api.setBrightness(valueArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.ScreenHostApi.volume$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              listOf(api.volume())
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.ScreenHostApi.setVolume$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val valueArg = args[0] as Double
+            val wrapped: List<Any?> = try {
+              api.setVolume(valueArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.ScreenHostApi.setPip$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val allowedArg = args[0] as Boolean
+            val aspectRatioArg = args[1] as Double
+            val wrapped: List<Any?> = try {
+              api.setPip(allowedArg, aspectRatioArg)
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.ScreenHostApi.enterPip$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.enterPip()
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+    }
+  }
+}
+/** Generated class from Pigeon that represents Flutter messages that can be called from Kotlin. */
+class ScreenEvents(private val binaryMessenger: BinaryMessenger, private val messageChannelSuffix: String = "") {
+  companion object {
+    /** The codec used by ScreenEvents. */
+    val codec: MessageCodec<Any?> by lazy {
+      EnginePigeonCodec()
+    }
+  }
+  suspend fun onPipChanged(inPipArg: Boolean)
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.nagare.ScreenEvents.onPipChanged$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(listOf(inPipArg)) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(EnginePigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+  /** The small window was closed, not opened back into the app. */
+  suspend fun onPipDismissed()
+{
+    val separatedMessageChannelSuffix = if (messageChannelSuffix.isNotEmpty()) ".$messageChannelSuffix" else ""
+    return suspendCancellableCoroutine { continuation ->
+      val channelName = "dev.flutter.pigeon.nagare.ScreenEvents.onPipDismissed$separatedMessageChannelSuffix"
+      val channel = BasicMessageChannel<Any?>(binaryMessenger, channelName, codec)
+      channel.send(null) {
+        if (it is List<*>) {
+          if (it.size > 1) {
+            continuation.resumeWithException(FlutterError(it[0] as String, it[1] as String, it[2] as String?))
+          } else {
+            continuation.resume(Unit)
+          }
+        } else {
+          continuation.resumeWithException(EnginePigeonUtils.createConnectionError(channelName))
+        } 
+      }
+    }
+  }
+}

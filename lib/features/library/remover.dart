@@ -8,6 +8,7 @@ import '../../data/settings_store.dart';
 import '../../engine/download_engine.dart';
 import '../../engine/platform_actions.dart';
 import '../player/playback_positions.dart';
+import '../player/playback_session.dart';
 import '../queue/providers.dart';
 
 /// Removes downloads from the app and, if asked, from the device.
@@ -32,6 +33,10 @@ class DownloadRemover {
           .where((task) => task.id == id)
           .firstOrNull;
       final path = item?.path ?? task?.path;
+      // Windows cannot recycle a file the player still holds.
+      if (_ref.read(playbackSessionProvider)?.id == id) {
+        await _ref.read(playbackSessionProvider.notifier).close();
+      }
       if (files && path != null && actions != null) {
         try {
           if (!await actions.deleteFile(path)) {

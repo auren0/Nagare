@@ -147,6 +147,8 @@
   "errorNoPictures": "No pictures at this link",
   "errorNoMedia": "No video or audio found at this link",
   "errorUnknown": "Something went wrong",
+  "pictureInPicture": "Picture-in-picture",
+  "stopPlayback": "Stop playback",
   "setupDownloading": "Downloading {component}… {percent}",
   "@setupDownloading": {"placeholders": {"component": {"type": "String"}, "percent": {"type": "String"}}}
 }

@@ -9,6 +9,7 @@ import 'package:media_kit/media_kit.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'app/app.dart';
+import 'app/strings.dart';
 import 'app/widgets/local_image.dart';
 import 'data/database.dart';
 import 'data/library_repository.dart';
@@ -18,6 +19,7 @@ import 'engine/android/android_background.dart';
 import 'engine/android/android_engine.dart';
 import 'engine/android/android_gallery_dl.dart';
 import 'engine/android/android_media_controls.dart';
+import 'engine/android/android_screen_controls.dart';
 import 'engine/background.dart';
 import 'engine/desktop/windows_engine.dart';
 import 'engine/desktop/windows_notifications.dart';
@@ -25,11 +27,11 @@ import 'engine/engine_provider.dart';
 import 'engine/download_engine.dart';
 import 'engine/media_controls.dart';
 import 'engine/platform_actions.dart';
+import 'engine/screen_controls.dart';
 import 'features/queue/background_controller.dart';
 import 'features/queue/notification_sync.dart';
 import 'features/queue/providers.dart';
 import 'features/settings/providers.dart';
-import 'l10n/app_localizations.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -84,6 +86,9 @@ Future<void> main() async {
       mediaControlsProvider.overrideWithValue(
         android == null ? null : AndroidMediaControls(),
       ),
+      screenControlsProvider.overrideWithValue(
+        android == null ? null : AndroidScreenControls(),
+      ),
       settingsStoreProvider.overrideWithValue(settings),
       queueRepositoryProvider.overrideWithValue(queue),
       libraryRepositoryProvider.overrideWithValue(
@@ -95,7 +100,7 @@ Future<void> main() async {
   if (notifications != null) {
     final sync = NotificationSync(
       notifications,
-      () => _strings(container.read(localeProvider)),
+      () => appStrings(container.read(localeProvider)),
     );
     container.listen(queueProvider, sync.apply, fireImmediately: true);
   }
@@ -103,13 +108,4 @@ Future<void> main() async {
     UncontrolledProviderScope(container: container, child: const NagareApp()),
   );
   unawaited(background?.listen(BackgroundController(container)));
-}
-
-/// Texts for notifications, in the language chosen in the app.
-AppLocalizations _strings(Locale? chosen) {
-  final locale = chosen ?? PlatformDispatcher.instance.locale;
-  final supported = AppLocalizations.supportedLocales.any(
-    (l) => l.languageCode == locale.languageCode,
-  );
-  return lookupAppLocalizations(Locale(supported ? locale.languageCode : 'en'));
 }

@@ -30,7 +30,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   release APK)
 - [x] I. Background playback, Android subtitles, release build, errors (2026-12-24: checked on the phone with
   a release APK, lock screen controls included)
-- [ ] I2. Player extras: gestures, double-tap seek, mini-player, PiP
+- [x] I2. Player extras (2026-12-24: gestures, double-tap seek, mini-player and picture-in-picture checked on the
+  phone with a release APK; mini-player and double tap on Windows covered by tests)
 - [ ] J. Playlists, subtitles, library tools
 - [ ] K. Settings, l10n, errors, release
 
@@ -191,8 +192,7 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Sidecar subtitles next to the file are loaded by mpv; the first track is switched on. Downloads do not
   fetch subtitles yet (part J).
 - A phone on its side gets the overlay layout; the fullscreen button also hides the system bars.
-- Leaving the player stops it. No background audio service yet: Android may stop sound of a hidden app
-  (part I).
+- Leaving the player keeps playing in the mini-player (part I2).
 
 ## Background playback, subtitles, release, errors (part I, checked on the phone 2026-12-24)
 
@@ -208,6 +208,17 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   it afterwards): tasks pause with a reason; a refused `startForeground` no longer crashes.
 - Errors: the raw text is stored; `core/utils/error_kind.dart` picks the sentence shown, the raw text is
   behind "Details".
+
+## Gestures, mini-player, picture-in-picture (part I2)
+
+- `features/player/playback_session.dart` owns what the one player has open (resume position, media
+  controls, PiP permission); the player screen only shows it. `app/shell.dart` (a go_router ShellRoute) puts
+  the mini-player under every screen but the player. Stop: the close button or deleting the file.
+- `ui/video_gestures.dart`: double tap on a side jumps 10 s; on Android a vertical drag sets the window's
+  brightness (left) or the system media volume (right). Brightness is given back on leaving the player.
+- PiP: `engine/screen_controls.dart`, Kotlin `playback/ScreenBridge.kt`. Allowed while a video plays
+  (automatic on Android 12+, `onUserLeaveHint` before); closing the small window pauses. Android 8-12 get no
+  play/pause in the window unless the system shows the media session's (not tried below Android 17).
 
 ## Sources (part H)
 

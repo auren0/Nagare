@@ -481,6 +481,12 @@ class AppLocalizationsDe extends AppLocalizations {
   String get errorUnknown => 'Etwas ist schiefgelaufen';
 
   @override
+  String get pictureInPicture => 'Bild-in-Bild';
+
+  @override
+  String get stopPlayback => 'Wiedergabe beenden';
+
+  @override
   String setupDownloading(String component, String percent) {
     return '$component wird geladen… $percent';
   }

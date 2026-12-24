@@ -13,7 +13,9 @@ import app.nagare.downloader.engine.EngineBridge
 import app.nagare.downloader.engine.EngineHost
 import app.nagare.downloader.engine.EngineHostApi
 import app.nagare.downloader.engine.PlaybackHostApi
+import app.nagare.downloader.engine.ScreenHostApi
 import app.nagare.downloader.playback.PlaybackBridge
+import app.nagare.downloader.playback.ScreenBridge
 import io.flutter.embedding.engine.FlutterEngine
 
 /**
@@ -26,6 +28,9 @@ object AppEngine {
     /** The activity on screen, for what only an activity can do. */
     var activity: MainActivity? = null
 
+    lateinit var screen: ScreenBridge
+        private set
+
     fun obtain(context: Context): FlutterEngine = engine ?: create(context.applicationContext)
 
     private fun create(context: Context): FlutterEngine {
@@ -34,6 +39,8 @@ object AppEngine {
         val host = Host(context)
         EngineHostApi.setUp(messenger, EngineBridge(host, messenger))
         PlaybackHostApi.setUp(messenger, PlaybackBridge(context, messenger))
+        screen = ScreenBridge(context, messenger) { activity }
+        ScreenHostApi.setUp(messenger, screen)
         BackgroundHostApi.setUp(
             messenger,
             BackgroundBridge(context, messenger) { host.askNotifications() },

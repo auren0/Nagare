@@ -46,9 +46,10 @@ class MediaKitPlayer implements MediaPlayer {
     final width = params.dw;
     final height = params.dh;
     if (width == null || height == null) return;
+    if (width == 0 || height == 0) return;
     final turned = (params.rotate ?? 0) % 180 != 0;
     _update(
-      (p) => p.copyWith(landscape: turned ? height > width : width >= height),
+      (p) => p.copyWith(aspect: turned ? height / width : width / height),
     );
   }
 
@@ -113,10 +114,11 @@ class MediaKitPlayer implements MediaPlayer {
   Future<void> stop() => _player.stop();
 
   @override
-  Widget videoView({Key? key}) => Video(
+  Widget videoView({Key? key, bool subtitles = true}) => Video(
     key: key,
     controller: _video,
     controls: NoVideoControls,
+    subtitleViewConfiguration: SubtitleViewConfiguration(visible: subtitles),
     // It plays on in the background; the notification stops it.
     pauseUponEnteringBackgroundMode: false,
   );

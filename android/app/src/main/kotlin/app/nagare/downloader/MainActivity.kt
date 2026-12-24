@@ -4,8 +4,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
+import androidx.lifecycle.Lifecycle
 import app.nagare.downloader.background.Inbox
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
@@ -32,6 +34,18 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         Inbox.offer(intent)
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        AppEngine.screen.onUserLeave()
+    }
+
+    override fun onPictureInPictureModeChanged(inPip: Boolean, config: Configuration) {
+        super.onPictureInPictureModeChanged(inPip, config)
+        // Closing the small window stops the activity first; expanding it does not.
+        val closed = !inPip && lifecycle.currentState == Lifecycle.State.CREATED
+        AppEngine.screen.onPipChanged(inPip, closed)
     }
 
     override fun onDestroy() {

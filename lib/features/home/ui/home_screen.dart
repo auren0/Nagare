@@ -46,6 +46,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     ref.read(sharedLinkProvider.notifier).clear();
     // Back to this screen from settings, the list or an earlier sheet.
     Navigator.of(context, rootNavigator: true).popUntil((r) => r.isFirst);
+    Navigator.of(context).popUntil((r) => r.isFirst);
     _controller.text = link;
     unawaited(_open());
   }

@@ -9,20 +9,17 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/empty_state.dart';
 import '../../../core/models/library_item.dart';
 import '../../../core/models/media.dart';
-import '../../../engine/media_controls.dart';
+import '../../../engine/screen_controls.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../library/providers.dart';
 import '../media_player.dart';
-import '../now_playing.dart';
-import '../playback_positions.dart';
+import '../playback_session.dart';
 import '../providers.dart';
 import 'audio_view.dart';
 import 'fullscreen_view.dart';
 import 'player_controls.dart';
 import 'player_shortcuts.dart';
-
-/// How often the place in the file is written down.
-const _saveEvery = Duration(seconds: 5);
+import 'video_gestures.dart';
 
 class PlayerScreen extends ConsumerStatefulWidget {
   const PlayerScreen({super.key, required this.itemId});
@@ -33,33 +30,23 @@ class PlayerScreen extends ConsumerStatefulWidget {
   ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
 }
 
+/// Shows what [PlaybackSession] plays; leaving it goes on in the mini-player.
 class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   late final MediaPlayer _player;
-  late final PlaybackPositions _positions;
-  late final AppLifecycleListener _lifecycle;
+  late final PlaybackSession _session;
+  late final ScreenControls? _screen;
   final _videoKey = GlobalKey();
-  NowPlayingSync? _nowPlaying;
-  AppLocalizations? _l10n;
 
   LibraryItem? _item;
   bool _notFound = false;
   bool _fullscreen = false;
-  Duration _saved = Duration.zero;
 
   @override
   void initState() {
     super.initState();
     _player = ref.read(mediaPlayerProvider);
-    _positions = ref.read(playbackPositionsProvider);
-    _player.playback.addListener(_onPlayback);
-    _lifecycle = AppLifecycleListener(
-      onInactive: _save,
-      // The activity is gone but the process may live on: do not play unseen,
-      // unless the notification is there to stop it.
-      onDetach: () {
-        if (_nowPlaying == null) _player.pause();
-      },
-    );
+    _session = ref.read(playbackSessionProvider.notifier);
+    _screen = ref.read(screenControlsProvider);
     ref.listenManual(
       libraryProvider,
       (_, next) => _open(next.value),
@@ -70,47 +57,17 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
   void _open(List<LibraryItem>? items) {
     if (_item != null || items == null) return;
     final item = items.where((item) => item.id == widget.itemId).firstOrNull;
-    final path = item?.path;
     setState(() {
       _item = item;
       _notFound = item == null;
     });
+    // A provider must not change while the widgets are being built.
     if (item != null) {
-      unawaited(_player.open(path ?? '', start: _positions.read(item.id)));
-      _attachControls();
+      Future.microtask(() {
+        if (mounted) _session.open(item);
+      });
     }
   }
-
-  /// The system's controls need the file and the language of the screen.
-  void _attachControls() {
-    final item = _item;
-    final controls = ref.read(mediaControlsProvider);
-    if (_nowPlaying != null || item == null || controls == null) return;
-    if (_l10n == null) return;
-    _nowPlaying = NowPlayingSync(
-      player: _player,
-      controls: controls,
-      item: item,
-      strings: () => _l10n!,
-    );
-  }
-
-  void _onPlayback() {
-    final playback = _player.playback.value;
-    if (playback.completed) {
-      _positions.clear(widget.itemId);
-    } else if ((playback.position - _saved).abs() >= _saveEvery) {
-      _save();
-    }
-  }
-
-  void _save() {
-    final playback = _player.playback.value;
-    if (_item == null || playback.completed) return;
-    _saved = playback.position;
-    _positions.save(widget.itemId, playback.position, playback.duration);
-  }
-
   void _setFullscreen(bool value) {
     if (value == _fullscreen) return;
     setState(() => _fullscreen = value);
@@ -129,25 +86,18 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
 
   @override
   void dispose() {
-    _save();
-    _player.playback.removeListener(_onPlayback);
-    _lifecycle.dispose();
-    _nowPlaying?.dispose();
-    if (_item != null) unawaited(_player.stop());
+    // A file that could not be played is not worth a mini-player.
+    if (_player.playback.value.error != null) {
+      Future.microtask(_session.close);
+    }
+    // The brightness was set for watching, not for the rest of the app.
+    unawaited(_screen?.setBrightness(null));
     if (_fullscreen && defaultTargetPlatform == TargetPlatform.android) {
       SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
       SystemChrome.setPreferredOrientations([]);
     }
     super.dispose();
   }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    _l10n = AppLocalizations.of(context);
-    _attachControls();
-  }
-
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -182,6 +132,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
     final l10n = AppLocalizations.of(context);
     final appBar = AppBar(
       title: Text(item.title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      actions: [
+        if (_screen case final screen? when item.kind == MediaKind.video)
+          IconButton(
+            tooltip: l10n.pictureInPicture,
+            icon: const Icon(FluentIcons.picture_in_picture_24_regular),
+            onPressed: screen.enterPip,
+          ),
+      ],
     );
     if (error != null) {
       return Scaffold(
@@ -224,7 +182,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> {
                 padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(20),
-                  child: picture,
+                  child: VideoGestures(player: _player, child: picture),
                 ),
               ),
             ),

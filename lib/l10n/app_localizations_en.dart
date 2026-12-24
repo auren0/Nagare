@@ -476,6 +476,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Something went wrong';
 
   @override
+  String get pictureInPicture => 'Picture-in-picture';
+
+  @override
+  String get stopPlayback => 'Stop playback';
+
+  @override
   String setupDownloading(String component, String percent) {
     return 'Downloading $component… $percent';
   }

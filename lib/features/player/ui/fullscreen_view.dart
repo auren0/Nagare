@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/theme_provider.dart';
 import '../media_player.dart';
 import 'player_controls.dart';
+import 'video_gestures.dart';
 
 /// The picture over the whole window; controls come on tap or mouse move and
 /// leave while the video plays.
@@ -87,10 +88,10 @@ class _FullscreenViewState extends ConsumerState<FullscreenView> {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          GestureDetector(
-            behavior: HitTestBehavior.opaque,
+          VideoGestures(
+            player: widget.player,
             onTap: _toggle,
-            child: IgnorePointer(child: widget.video),
+            child: widget.video,
           ),
           // Kept in the tree when hidden, so that an open menu still works.
           IgnorePointer(

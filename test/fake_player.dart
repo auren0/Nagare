@@ -52,7 +52,7 @@ class FakeMediaPlayer implements MediaPlayer {
   Future<void> stop() async => path = null;
 
   @override
-  Widget videoView({Key? key}) => SizedBox(key: key);
+  Widget videoView({Key? key, bool subtitles = true}) => SizedBox(key: key);
 
   @override
   Future<void> dispose() async {}

@@ -480,6 +480,12 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorUnknown => 'Что-то пошло не так';
 
   @override
+  String get pictureInPicture => 'Картинка в картинке';
+
+  @override
+  String get stopPlayback => 'Остановить воспроизведение';
+
+  @override
   String setupDownloading(String component, String percent) {
     return 'Загрузка $component… $percent';
   }

@@ -5,6 +5,17 @@ import '../media_player.dart';
 import 'player_controls.dart';
 import 'player_menus.dart';
 
+/// The keys of keyboards and headsets that are there only for media.
+Map<LogicalKeyboardKey, VoidCallback> mediaKeys(MediaPlayer player) => {
+  LogicalKeyboardKey.mediaPlayPause: player.playOrPause,
+  // Some headsets and keyboards send these apart from play/pause.
+  LogicalKeyboardKey.mediaPlay: () {
+    if (!player.playback.value.playing) player.playOrPause();
+  },
+  LogicalKeyboardKey.mediaPause: player.pause,
+  LogicalKeyboardKey.mediaStop: player.pause,
+};
+
 /// Keyboard: Space/K play, arrows and J/L seek and volume, M mute,
 /// F fullscreen, [ ] speed, Esc back.
 class PlayerShortcuts extends StatelessWidget {
@@ -36,13 +47,7 @@ class PlayerShortcuts extends StatelessWidget {
     final keys = <LogicalKeyboardKey, VoidCallback>{
       LogicalKeyboardKey.space: player.playOrPause,
       LogicalKeyboardKey.keyK: player.playOrPause,
-      LogicalKeyboardKey.mediaPlayPause: player.playOrPause,
-      // Some headsets and keyboards send these apart from play/pause.
-      LogicalKeyboardKey.mediaPlay: () {
-        if (!player.playback.value.playing) player.playOrPause();
-      },
-      LogicalKeyboardKey.mediaPause: player.pause,
-      LogicalKeyboardKey.mediaStop: player.pause,
+      ...mediaKeys(player),
       LogicalKeyboardKey.arrowLeft: () => skip(player, -skipStep),
       LogicalKeyboardKey.keyJ: () => skip(player, -skipStep),
       LogicalKeyboardKey.arrowRight: () => skip(player, skipStep),

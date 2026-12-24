@@ -137,5 +137,7 @@
   "errorNoPictures": "По этой ссылке нет картинок",
   "errorNoMedia": "По этой ссылке не найдено видео или аудио",
   "errorUnknown": "Что-то пошло не так",
+  "pictureInPicture": "Картинка в картинке",
+  "stopPlayback": "Остановить воспроизведение",
   "setupDownloading": "Загрузка {component}… {percent}"
 }

@@ -194,3 +194,31 @@ abstract class BackgroundEvents {
 
   void onTimeLimit();
 }
+
+/// The activity on screen: brightness, media volume and picture-in-picture.
+@HostApi()
+abstract class ScreenHostApi {
+  /// 0..1, as the screen looks now.
+  double brightness();
+
+  /// For this window only; null gives the choice back to the system.
+  void setBrightness(double? value);
+
+  /// The system's media volume, 0..1.
+  double volume();
+
+  void setVolume(double value);
+
+  /// While allowed, leaving the app shrinks it into a small window.
+  void setPip(bool allowed, double aspectRatio);
+
+  void enterPip();
+}
+
+@FlutterApi()
+abstract class ScreenEvents {
+  void onPipChanged(bool inPip);
+
+  /// The small window was closed, not opened back into the app.
+  void onPipDismissed();
+}

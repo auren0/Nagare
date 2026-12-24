@@ -172,6 +172,8 @@ void main() {
     await tapAndSettle(tester, find.byTooltip('Play'));
     expect(find.byTooltip('Pause'), findsOneWidget);
     await tapAndSettle(tester, find.byType(BackButton));
+    // It plays on under the other screens until it is stopped.
+    await tapAndSettle(tester, find.byTooltip('Stop playback'));
     await tapAndSettle(tester, find.byTooltip('Downloads'));
     expect(find.text('Sample video'), findsOneWidget);
     expect(find.widgetWithText(FilterChip, 'example.com'), findsOneWidget);

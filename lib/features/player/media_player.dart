@@ -20,7 +20,7 @@ class Playback {
     this.playing = false,
     this.buffering = false,
     this.completed = false,
-    this.landscape = true,
+    this.aspect = 16 / 9,
     this.rate = 1,
     this.volume = 100,
     this.subtitles = const [],
@@ -34,8 +34,9 @@ class Playback {
   final bool buffering;
   final bool completed;
 
-  /// The picture is wider than tall.
-  final bool landscape;
+  /// Width of the picture over its height.
+  final double aspect;
+  bool get landscape => aspect >= 1;
   final double rate;
 
   /// 0..100
@@ -52,7 +53,7 @@ class Playback {
     bool? playing,
     bool? buffering,
     bool? completed,
-    bool? landscape,
+    double? aspect,
     double? rate,
     double? volume,
     List<SubtitleOption>? subtitles,
@@ -64,7 +65,7 @@ class Playback {
     playing: playing ?? this.playing,
     buffering: buffering ?? this.buffering,
     completed: completed ?? this.completed,
-    landscape: landscape ?? this.landscape,
+    aspect: aspect ?? this.aspect,
     rate: rate ?? this.rate,
     volume: volume ?? this.volume,
     subtitles: subtitles ?? this.subtitles,
@@ -91,8 +92,8 @@ abstract interface class MediaPlayer {
 
   Future<void> stop();
 
-  /// The picture with its subtitles, without controls.
-  Widget videoView({Key? key});
+  /// The picture without controls.
+  Widget videoView({Key? key, bool subtitles = true});
 
   Future<void> dispose();
 }

@@ -120,6 +120,24 @@ void main() {
     expect(find.text('A film'), findsOneWidget);
   });
 
+  testWidgets('a sort order is marked in the menu and the rows slide', (
+    tester,
+  ) async {
+    await _downloads(tester);
+    double top(String title) => tester.getTopLeft(find.text(title)).dy;
+    // Newest first: "Another song", "A film", "A song".
+    final first = top('Another song');
+    await tester.tap(find.byTooltip('Sort'));
+    await tester.pumpAndSettle();
+    // Its own icon stays; the mark is apart from it.
+    expect(find.byIcon(FluentIcons.clock_20_regular), findsOneWidget);
+    await tester.tap(find.text('Oldest first'));
+    await tester.pumpAndSettle();
+    expect(find.text('Oldest first'), findsNothing);
+    expect(top('A song'), first);
+    expect(top('Another song'), greaterThan(first));
+  });
+
   testWidgets('rows slide to their place and new ones unfold', (tester) async {
     final library = await _downloads(tester);
     double top(String title) => tester.getTopLeft(find.text(title)).dy;

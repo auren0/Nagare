@@ -182,8 +182,10 @@ class AnimatedItemsState<T> extends State<AnimatedItems<T>>
   void _reorder(List<ItemEntry<T>> before, List<ItemEntry<T>> after) {
     final was = {for (final (i, entry) in before.indexed) entry.id: i};
     if (after.indexed.every((e) => was[e.$2.id] == e.$1)) return;
-    final height = _built.values.firstOrNull?.size?.height;
-    if (height == null) return;
+    // Of the frame on screen; context.size may not be asked while building.
+    final box = _built.values.firstOrNull?.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize) return;
+    final height = box.size.height;
     for (final (i, entry) in after.indexed) {
       entry._shift = ((was[entry.id]! - i) * height).clamp(-600.0, 600.0);
     }

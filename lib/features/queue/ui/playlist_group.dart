@@ -115,7 +115,7 @@ class _PlaylistGroupState extends ConsumerState<PlaylistGroup> {
       for (final task in tasks)
         if (task.status == TaskStatus.done) task.id,
     ];
-    return PopupMenuButton<void>(
+    return AppMenuButton<void>(
       tooltip: l10n.more,
       icon: const Icon(FluentIcons.more_vertical_20_regular),
       itemBuilder: (_) => [

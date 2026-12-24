@@ -41,7 +41,7 @@ class TaskMenu extends ConsumerWidget {
       );
     }
 
-    return PopupMenuButton<void>(
+    return AppMenuButton<void>(
       tooltip: l10n.more,
       icon: const Icon(FluentIcons.more_vertical_20_regular),
       itemBuilder: (_) => [

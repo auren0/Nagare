@@ -61,17 +61,17 @@ class LibrarySearchBar extends ConsumerWidget {
               ),
             ),
           ),
-          PopupMenuButton<LibrarySort>(
+          AppMenuButton<LibrarySort>(
             tooltip: l10n.sort,
             icon: const Icon(FluentIcons.arrow_sort_24_regular),
             onSelected: ref.read(librarySortProvider.notifier).set,
             itemBuilder: (_) => [
               for (final value in LibrarySort.values)
                 iconMenuItem(
-                  // The chosen order gets the check mark.
-                  value == sort ? FluentIcons.checkmark_20_filled : icon(value),
+                  icon(value),
                   label(value),
                   value: value,
+                  selected: value == sort,
                 ),
             ],
           ),

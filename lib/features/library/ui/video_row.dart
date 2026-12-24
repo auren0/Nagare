@@ -143,7 +143,7 @@ class VideoRow extends ConsumerWidget {
           _Reveal(
             open: !selecting,
             alignment: AlignmentDirectional.centerEnd,
-            child: PopupMenuButton<void>(
+            child: AppMenuButton<void>(
               tooltip: l10n.more,
               icon: const Icon(FluentIcons.more_vertical_20_regular),
               itemBuilder: (_) => [

@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../app/widgets/toast.dart';
 import '../../../l10n/app_localizations.dart';
 import '../remover.dart';
 
@@ -89,7 +90,11 @@ Future<bool> confirmDelete(
   if (files == null) return false;
   final failed = await remover.remove(ids, files: files);
   if (failed > 0) {
-    messenger.showSnackBar(SnackBar(content: Text(l10n.deleteFailed(failed))));
+    showToast(
+      messenger,
+      l10n.deleteFailed(failed),
+      icon: FluentIcons.error_circle_24_regular,
+    );
   }
   return true;
 }

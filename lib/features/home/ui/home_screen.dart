@@ -11,6 +11,7 @@ import '../../../app/widgets/large_title_page.dart';
 import '../../../app/widgets/optional_scrollbar.dart';
 import '../../../app/widgets/setup_banner.dart';
 import '../../../app/widgets/source_logo.dart';
+import '../../../app/widgets/toast.dart';
 import '../../../core/utils/source_name.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../add_link/providers.dart';
@@ -62,8 +63,19 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
   Future<void> _paste() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (!mounted || data?.text == null) return;
-    _controller.text = data!.text!.trim();
+    if (!mounted) return;
+    final text = data?.text?.trim() ?? '';
+    final link = extractLink(text);
+    if (link == null) {
+      final l10n = AppLocalizations.of(context);
+      showToast(
+        ScaffoldMessenger.of(context),
+        text.isEmpty ? l10n.clipboardEmpty : l10n.noLinkInClipboard,
+        icon: FluentIcons.clipboard_error_24_regular,
+      );
+      return;
+    }
+    _controller.text = link;
     setState(() => _invalid = false);
   }
 

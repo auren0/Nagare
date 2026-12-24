@@ -37,6 +37,12 @@ class PlayerShortcuts extends StatelessWidget {
       LogicalKeyboardKey.space: player.playOrPause,
       LogicalKeyboardKey.keyK: player.playOrPause,
       LogicalKeyboardKey.mediaPlayPause: player.playOrPause,
+      // Some headsets and keyboards send these apart from play/pause.
+      LogicalKeyboardKey.mediaPlay: () {
+        if (!player.playback.value.playing) player.playOrPause();
+      },
+      LogicalKeyboardKey.mediaPause: player.pause,
+      LogicalKeyboardKey.mediaStop: player.pause,
       LogicalKeyboardKey.arrowLeft: () => skip(player, -skipStep),
       LogicalKeyboardKey.keyJ: () => skip(player, -skipStep),
       LogicalKeyboardKey.arrowRight: () => skip(player, skipStep),

@@ -1,4 +1,4 @@
-﻿import 'package:flutter/services.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nagare/app/app.dart';
@@ -79,6 +79,19 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.space);
     await tester.pump();
     expect(player.state.value.playing, isTrue);
+
+    for (final (key, physical, playing) in [
+      (LogicalKeyboardKey.mediaPause, PhysicalKeyboardKey.mediaPause, false),
+      (LogicalKeyboardKey.mediaPlay, PhysicalKeyboardKey.mediaPlay, true),
+      // A second "play" must not pause.
+      (LogicalKeyboardKey.mediaPlay, PhysicalKeyboardKey.mediaPlay, true),
+      (LogicalKeyboardKey.mediaStop, PhysicalKeyboardKey.mediaStop, false),
+    ]) {
+      await tester.sendKeyEvent(key, physicalKey: physical);
+      await tester.pump();
+      expect(player.state.value.playing, playing, reason: key.debugName);
+    }
+    await tester.sendKeyEvent(LogicalKeyboardKey.space);
 
     await tester.sendKeyEvent(LogicalKeyboardKey.keyF);
     await tester.pumpAndSettle();

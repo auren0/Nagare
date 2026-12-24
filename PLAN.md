@@ -249,6 +249,10 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 
 ## Open items
 
+- Windows regression check after the gallery-dl refactor (2026-12-24, release build, separate data folder):
+  YouTube, image pin, GIF pin, viewer, delete to Recycle Bin, player, media keys all worked. Media keys act
+  only while the window has focus (no system media controls on Windows).
+
 - The test phone has "media on lock screen" switched off (`media_controls_lock_screen=0`): no app's controls
   show there until it is on.
 - Audio focus loss and unplugged headphones are handled but were not exercised with a call or a headset.

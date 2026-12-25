@@ -587,8 +587,15 @@ interface EngineHostApi {
   suspend fun pythonRuntime(): PythonRuntime
   /** Path of a throwaway copy of the cookies; the caller deletes it. */
   fun copyCookies(): String?
-  /** Copies a picture into Pictures/Nagare and returns its content URI. */
-  suspend fun publishImage(path: String): String
+  /**
+   * Copies a finished file into Movies, Music, Pictures or Download, by its
+   * type, each under Nagare, and returns its content URI.
+   */
+  suspend fun publishFile(path: String): String
+  /** Bytes free on the storage that holds [path]. */
+  fun freeSpace(path: String): Long
+  /** Shows the system's list of downloads. */
+  fun showDownloads()
   /** The bytes of a published picture. */
   suspend fun readFile(uri: String): ByteArray
 
@@ -919,19 +926,52 @@ interface EngineHostApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.publishImage$separatedMessageChannelSuffix", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.publishFile$separatedMessageChannelSuffix", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
             val pathArg = args[0] as String
             CoroutineScope(Dispatchers.Main).launch {
               val wrapped: List<Any?> = try {
-                listOf(api.publishImage(pathArg))
+                listOf(api.publishFile(pathArg))
               } catch (exception: Throwable) {
                 EnginePigeonUtils.wrapError(exception)
               }
               reply.reply(wrapped)
             }
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.freeSpace$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { message, reply ->
+            val args = message as List<Any?>
+            val pathArg = args[0] as String
+            val wrapped: List<Any?> = try {
+              listOf(api.freeSpace(pathArg))
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
+          }
+        } else {
+          channel.setMessageHandler(null)
+        }
+      }
+      run {
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.nagare.EngineHostApi.showDownloads$separatedMessageChannelSuffix", codec)
+        if (api != null) {
+          channel.setMessageHandler { _, reply ->
+            val wrapped: List<Any?> = try {
+              api.showDownloads()
+              listOf(null)
+            } catch (exception: Throwable) {
+              EnginePigeonUtils.wrapError(exception)
+            }
+            reply.reply(wrapped)
           }
         } else {
           channel.setMessageHandler(null)

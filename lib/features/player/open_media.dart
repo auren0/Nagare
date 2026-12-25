@@ -3,24 +3,32 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/media.dart';
+import '../../core/utils/file_name.dart';
 import '../../engine/download_engine.dart';
 import '../../engine/platform_actions.dart';
 import '../settings/providers.dart';
 import '../settings/ui/engine_error.dart';
 import 'playback_session.dart';
 import 'providers.dart';
+import 'ui/risky_dialog.dart';
 
 /// Plays a finished download in the player chosen in the settings; pictures
-/// open in the built-in viewer.
+/// open in the built-in viewer, other files in another app. [format] is the
+/// file's extension, which not every location shows.
 void openMedia(
   BuildContext context,
   WidgetRef ref, {
   required String id,
   required MediaKind kind,
   required String? path,
+  String? format,
 }) {
   final actions = ref.read(platformActionsProvider);
-  if (kind == MediaKind.image || (path != null && isImagePath(path))) {
+  if (kind == MediaKind.file) {
+    if (path != null && actions != null) {
+      openExternally(context, actions, path, format: format);
+    }
+  } else if (kind == MediaKind.image || (path != null && isImagePath(path))) {
     context.push('/image/$id');
   } else if (path != null &&
       actions != null &&
@@ -38,12 +46,18 @@ void openMedia(
   }
 }
 
+/// Programs and scripts are not opened: the user is shown where they are.
 Future<void> openExternally(
   BuildContext context,
   PlatformActions actions,
-  String path,
-) async {
+  String path, {
+  String? format,
+}) async {
   try {
+    if (isRiskyExtension(format ?? extensionOf(path))) {
+      if (await askAboutRiskyFile(context)) await actions.showInFolder(path);
+      return;
+    }
     await actions.openFile(path);
   } on EngineException catch (e) {
     if (!context.mounted) return;

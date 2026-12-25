@@ -11,6 +11,7 @@ import '../enqueue.dart';
 import '../providers.dart';
 import 'configure_step.dart';
 import 'custom_step.dart';
+import 'file_step.dart';
 import 'playlist_step.dart';
 
 /// True if something was added to the queue.
@@ -48,8 +49,11 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final result = ref.read(probeProvider).value;
     if (result == null) return;
-    // Pictures have nothing to choose.
-    if ((_custom && result is! ImageSet) || result is PlaylistInfo) {
+    // Pictures have nothing to choose. A file is always shown first: its
+    // name, type and size.
+    if ((_custom && result is MediaInfo) ||
+        result is PlaylistInfo ||
+        result is FileInfo) {
       setState(() => _review = result);
       return;
     }
@@ -75,6 +79,7 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
           kind: _kind,
           height: _custom ? null : _height,
         ),
+        final FileInfo file => FileStep(file: file),
         final result? => CustomStep(
           result: result,
           kind: _kind,

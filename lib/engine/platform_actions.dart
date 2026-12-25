@@ -12,6 +12,9 @@ abstract interface class PlatformActions {
   /// Opens a downloaded file in another app.
   Future<void> openFile(String path);
 
+  /// Shows where a file is, without opening it.
+  Future<void> showInFolder(String path);
+
   /// Deletes a downloaded file (to the Recycle Bin on Windows). A file that
   /// is already gone counts as deleted. False if the user refused.
   Future<bool> deleteFile(String path);

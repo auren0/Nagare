@@ -769,6 +769,72 @@ abstract class AppLocalizations {
   /// **'{value} GB'**
   String sizeGb(String value);
 
+  /// No description provided for @sizeKb.
+  ///
+  /// In en, this message translates to:
+  /// **'{value} KB'**
+  String sizeKb(String value);
+
+  /// No description provided for @files.
+  ///
+  /// In en, this message translates to:
+  /// **'Files'**
+  String get files;
+
+  /// No description provided for @fileName.
+  ///
+  /// In en, this message translates to:
+  /// **'File name'**
+  String get fileName;
+
+  /// No description provided for @fileType.
+  ///
+  /// In en, this message translates to:
+  /// **'Type'**
+  String get fileType;
+
+  /// No description provided for @fileSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Size'**
+  String get fileSize;
+
+  /// No description provided for @unknownValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknownValue;
+
+  /// No description provided for @showInFolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Show in folder'**
+  String get showInFolder;
+
+  /// No description provided for @riskyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This file can run programs'**
+  String get riskyTitle;
+
+  /// No description provided for @riskyOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Nagare does not run programs or scripts. Run it yourself only if you trust where it came from.'**
+  String get riskyOpen;
+
+  /// No description provided for @riskySave.
+  ///
+  /// In en, this message translates to:
+  /// **'This is a program, installer or script. It can harm your device. Download it only if you trust the source.'**
+  String get riskySave;
+
+  /// No description provided for @riskyMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Runs programs: show in folder'**
+  String get riskyMenu;
+
   /// No description provided for @videoLink.
   ///
   /// In en, this message translates to:

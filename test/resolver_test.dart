@@ -55,11 +55,7 @@ class _Direct extends FakeDownloadEngine {
 class _NoImages extends Fake implements ImageEngine {}
 
 ResolverChain _chain(List<Resolver> steps, {List<ResolveStep>? seen}) =>
-    ResolverChain(
-      steps,
-      limit: const Duration(seconds: 45),
-      onStep: seen?.add,
-    );
+    ResolverChain(steps, limit: const Duration(seconds: 45), onStep: seen?.add);
 
 Matcher _fails(ErrorKind kind) =>
     throwsA(isA<ResolveException>().having((e) => e.kind, 'kind', kind));
@@ -201,28 +197,24 @@ void main() {
         '{"_type":"playlist","title":"Clips","webpage_url":"$page",'
         '"entries":[${entries.join(',')}]}';
 
-    final one =
-        parseProbe(
-              page,
-              playlist([
-                entry(1, 'https://cdn.example.com/a.mp4'),
-                entry(2, 'https://cdn.example.com/a.mp4'),
-              ]),
-            )
-            as MediaInfo;
+    final one = parseProbe(
+      page,
+      playlist([
+        entry(1, 'https://cdn.example.com/a.mp4'),
+        entry(2, 'https://cdn.example.com/a.mp4'),
+      ]),
+    ) as MediaInfo;
     expect(one.url, 'https://cdn.example.com/a.mp4');
     expect(one.referer, page);
     expect(one.heights, [360]);
 
-    final two =
-        parseProbe(
-              page,
-              playlist([
-                entry(1, 'https://cdn.example.com/a.mp4'),
-                entry(2, 'https://cdn.example.com/b.mp4'),
-              ]),
-            )
-            as PlaylistInfo;
+    final two = parseProbe(
+      page,
+      playlist([
+        entry(1, 'https://cdn.example.com/a.mp4'),
+        entry(2, 'https://cdn.example.com/b.mp4'),
+      ]),
+    ) as PlaylistInfo;
     expect(two.entries.map((e) => e.url), [
       'https://cdn.example.com/a.mp4',
       'https://cdn.example.com/b.mp4',

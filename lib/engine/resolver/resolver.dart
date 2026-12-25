@@ -74,12 +74,7 @@ const _names = {
 
 /// Asks one resolver after the other until one has an answer.
 class ResolverChain {
-  ResolverChain(
-    this.resolvers, {
-    required this.limit,
-    this.busy,
-    this.onStep,
-  });
+  ResolverChain(this.resolvers, {required this.limit, this.busy, this.onStep});
 
   final List<Resolver> resolvers;
 

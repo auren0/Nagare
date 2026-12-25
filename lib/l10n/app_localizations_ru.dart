@@ -416,6 +416,43 @@ class AppLocalizationsRu extends AppLocalizations {
   }
 
   @override
+  String sizeKb(String value) {
+    return '$value КБ';
+  }
+
+  @override
+  String get files => 'Файлы';
+
+  @override
+  String get fileName => 'Имя файла';
+
+  @override
+  String get fileType => 'Тип';
+
+  @override
+  String get fileSize => 'Размер';
+
+  @override
+  String get unknownValue => 'Неизвестно';
+
+  @override
+  String get showInFolder => 'Показать в папке';
+
+  @override
+  String get riskyTitle => 'Этот файл может запускать программы';
+
+  @override
+  String get riskyOpen =>
+      'Nagare не запускает программы и скрипты. Запускайте сами, только если доверяете источнику.';
+
+  @override
+  String get riskySave =>
+      'Это программа, установщик или скрипт. Он может навредить устройству. Скачивайте, только если доверяете источнику.';
+
+  @override
+  String get riskyMenu => 'Программа: показать в папке';
+
+  @override
   String get videoLink => 'Ссылка на видео';
 
   @override

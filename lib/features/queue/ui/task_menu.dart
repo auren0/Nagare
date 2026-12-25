@@ -49,7 +49,12 @@ class TaskMenu extends ConsumerWidget {
           iconMenuItem(
             FluentIcons.open_20_regular,
             l10n.openFile,
-            onTap: () => openExternally(context, actions, path),
+            onTap: () => openExternally(
+              context,
+              actions,
+              path,
+              format: task.request.fileExtension,
+            ),
           ),
         // The file stays in Downloads; only the card goes.
         if (done)

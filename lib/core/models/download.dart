@@ -1,3 +1,4 @@
+import '../utils/file_name.dart';
 import 'media.dart';
 
 class DownloadRequest {
@@ -26,6 +27,15 @@ class DownloadRequest {
 
   /// Fetched as a plain file, not through yt-dlp.
   final bool direct;
+
+  /// The site the download comes from, to name its source.
+  String get page => referer ?? url;
+
+  /// The extension of a direct download, such as "pdf"; null if there is none.
+  String? get fileExtension {
+    final suffix = direct ? extensionSuffix(fileName ?? '') : '';
+    return suffix.isEmpty ? null : suffix.substring(1).toLowerCase();
+  }
 
   final String id;
   final String url;

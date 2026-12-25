@@ -410,6 +410,43 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sizeKb(String value) {
+    return '$value KB';
+  }
+
+  @override
+  String get files => 'Files';
+
+  @override
+  String get fileName => 'File name';
+
+  @override
+  String get fileType => 'Type';
+
+  @override
+  String get fileSize => 'Size';
+
+  @override
+  String get unknownValue => 'Unknown';
+
+  @override
+  String get showInFolder => 'Show in folder';
+
+  @override
+  String get riskyTitle => 'This file can run programs';
+
+  @override
+  String get riskyOpen =>
+      'Nagare does not run programs or scripts. Run it yourself only if you trust where it came from.';
+
+  @override
+  String get riskySave =>
+      'This is a program, installer or script. It can harm your device. Download it only if you trust the source.';
+
+  @override
+  String get riskyMenu => 'Runs programs: show in folder';
+
+  @override
   String get videoLink => 'Video link';
 
   @override

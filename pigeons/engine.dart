@@ -66,9 +66,16 @@ abstract class EngineHostApi {
   /// Path of a throwaway copy of the cookies; the caller deletes it.
   String? copyCookies();
 
-  /// Copies a picture into Pictures/Nagare and returns its content URI.
+  /// Copies a finished file into Movies, Music, Pictures or Download, by its
+  /// type, each under Nagare, and returns its content URI.
   @async
-  String publishImage(String path);
+  String publishFile(String path);
+
+  /// Bytes free on the storage that holds [path].
+  int freeSpace(String path);
+
+  /// Shows the system's list of downloads.
+  void showDownloads();
 
   /// The bytes of a published picture.
   @async

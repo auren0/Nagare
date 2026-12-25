@@ -120,7 +120,7 @@ class AndroidGalleryDl extends GalleryEngine {
   Future<({String path, int sizeBytes})> publish(File file) async {
     final size = await file.length();
     try {
-      return (path: await _host.publishImage(file.path), sizeBytes: size);
+      return (path: await _host.publishFile(file.path), sizeBytes: size);
     } on PlatformException catch (e) {
       throw EngineException(e.message ?? e.code);
     }

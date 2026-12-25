@@ -17,12 +17,17 @@ import 'data/queue_repository.dart';
 import 'data/settings_store.dart';
 import 'engine/android/android_background.dart';
 import 'engine/android/android_engine.dart';
+import 'engine/android/android_file_host.dart';
 import 'engine/android/android_gallery_dl.dart';
 import 'engine/android/android_media_controls.dart';
 import 'engine/android/android_screen_controls.dart';
 import 'engine/background.dart';
+import 'engine/desktop/desktop_file_host.dart';
 import 'engine/desktop/windows_engine.dart';
 import 'engine/desktop/windows_notifications.dart';
+import 'engine/direct/file_downloader.dart';
+import 'engine/direct/routing_engine.dart';
+import 'engine/direct/web_client.dart';
 import 'engine/engine_provider.dart';
 import 'engine/download_engine.dart';
 import 'engine/media_controls.dart';
@@ -63,6 +68,18 @@ Future<void> main() async {
   // A failure shows up again in the call that needs the engine.
   unawaited(engine.init().catchError((Object _) {}));
 
+  // Plain files and page scans use our own HTTP, with the same cookies.
+  final androidFiles = android == null ? null : AndroidFileHost();
+  final web = WebClient(
+    cookies: androidFiles?.cookieText ?? windows!.cookies.text,
+  );
+  final downloader = FileDownloader(
+    host:
+        androidFiles ??
+        DesktopFileHost(data: windows!.data, downloads: windows.downloads),
+    web: web,
+  );
+
   final database = AppDatabase();
   final settings = await SettingsStore.open(database);
   final queue = await DriftQueueRepository.open(database);
@@ -75,7 +92,10 @@ Future<void> main() async {
 
   final container = ProviderContainer(
     overrides: [
-      downloadEngineProvider.overrideWithValue(engine),
+      downloadEngineProvider.overrideWithValue(
+        RoutingEngine(engine, downloader),
+      ),
+      webClientProvider.overrideWithValue(web),
       engineSetupProvider.overrideWithValue(
         windows?.setup ?? androidImages?.setup,
       ),

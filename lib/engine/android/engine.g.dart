@@ -841,10 +841,11 @@ class EngineHostApi {
     return pigeonVar_replyValue as String?;
   }
 
-  /// Copies a picture into Pictures/Nagare and returns its content URI.
-  Future<String> publishImage(String path) async {
+  /// Copies a finished file into Movies, Music, Pictures or Download, by its
+  /// type, each under Nagare, and returns its content URI.
+  Future<String> publishFile(String path) async {
     final pigeonVar_channelName =
-        'dev.flutter.pigeon.nagare.EngineHostApi.publishImage$pigeonVar_messageChannelSuffix';
+        'dev.flutter.pigeon.nagare.EngineHostApi.publishFile$pigeonVar_messageChannelSuffix';
     final pigeonVar_channel = BasicMessageChannel<Object?>(
       pigeonVar_channelName,
       pigeonChannelCodec,
@@ -860,6 +861,45 @@ class EngineHostApi {
       isNullValid: false,
     );
     return pigeonVar_replyValue! as String;
+  }
+
+  /// Bytes free on the storage that holds [path].
+  Future<int> freeSpace(String path) async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.freeSpace$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(
+      <Object?>[path],
+    );
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    final Object? pigeonVar_replyValue = _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: false,
+    );
+    return pigeonVar_replyValue! as int;
+  }
+
+  /// Shows the system's list of downloads.
+  Future<void> showDownloads() async {
+    final pigeonVar_channelName =
+        'dev.flutter.pigeon.nagare.EngineHostApi.showDownloads$pigeonVar_messageChannelSuffix';
+    final pigeonVar_channel = BasicMessageChannel<Object?>(
+      pigeonVar_channelName,
+      pigeonChannelCodec,
+      binaryMessenger: pigeonVar_binaryMessenger,
+    );
+    final Future<Object?> pigeonVar_sendFuture = pigeonVar_channel.send(null);
+    final pigeonVar_replyList = await pigeonVar_sendFuture as List<Object?>?;
+    _extractReplyValueOrThrow(
+      pigeonVar_replyList,
+      pigeonVar_channelName,
+      isNullValid: true,
+    );
   }
 
   /// The bytes of a published picture.

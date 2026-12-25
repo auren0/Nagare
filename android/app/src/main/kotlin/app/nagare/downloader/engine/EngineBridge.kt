@@ -1,10 +1,13 @@
 package app.nagare.downloader.engine
 
+import android.app.DownloadManager
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.IntentSender
 import android.net.Uri
+import android.os.StatFs
+import app.nagare.downloader.storage.AUDIO
 import app.nagare.downloader.storage.CookieStore
 import app.nagare.downloader.storage.Publisher
 import app.nagare.downloader.storage.mediaUri
@@ -113,9 +116,23 @@ class EngineBridge(private val host: EngineHost, messenger: BinaryMessenger) : E
 
     override fun copyCookies(): String? = cookies.copyForRun()?.path
 
-    override suspend fun publishImage(path: String): String {
+    override suspend fun publishFile(path: String): String {
         host.ensureStoragePermission()
-        return blocking { Publisher(context).publish(File(path), false).first }
+        return blocking {
+            val file = File(path)
+            val audio = file.extension.lowercase() in AUDIO
+            Publisher(context).publish(file, audio).first
+        }
+    }
+
+    override fun freeSpace(path: String): Long = StatFs(path).availableBytes
+
+    override fun showDownloads() {
+        try {
+            host.view(Intent(DownloadManager.ACTION_VIEW_DOWNLOADS))
+        } catch (e: ActivityNotFoundException) {
+            throw FlutterError("open", "No app can open this file", null)
+        }
     }
 
     override suspend fun readFile(uri: String): ByteArray = blocking {

@@ -196,7 +196,9 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
             status: TaskStatus.done,
             progress: 1,
             path: path,
-            format: isImagePath(path) ? extensionOf(path) : null,
+            format:
+                t.request.fileExtension ??
+                (isImagePath(path) ? extensionOf(path) : null),
           ),
         );
         _pump();
@@ -212,8 +214,11 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
     final task = _task(id);
     if (task == null) return;
     final request = task.request;
-    // A GIF can also come from yt-dlp, so the file decides.
-    final image = isImagePath(path);
+    // A GIF can also come from yt-dlp, so the file decides. A direct download
+    // was judged by its name, which its location may not show.
+    final image = request.direct
+        ? request.kind == MediaKind.image
+        : isImagePath(path);
     unawaited(
       ref
           .read(libraryRepositoryProvider)
@@ -233,9 +238,14 @@ class QueueNotifier extends Notifier<List<DownloadTask>> {
               uploader: request.uploader,
               duration: request.duration,
               thumbnailUrl: request.thumbnailUrl,
-              source: sourceName(request.url),
+              source: sourceName(request.page),
               resolution: image ? null : task.resolution,
-              format: image ? extensionOf(path) : task.format,
+              format: request.direct
+                  ? request.fileExtension
+                  : image
+                  ? extensionOf(path)
+                  : task.format,
+              renamed: request.direct,
             ),
           ),
     );

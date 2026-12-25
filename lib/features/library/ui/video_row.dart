@@ -8,6 +8,7 @@ import '../../../app/widgets/menu_item.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../app/widgets/thumbnail.dart';
 import '../../../core/models/library_item.dart';
+import '../../../core/utils/file_name.dart';
 import '../../../core/utils/format.dart';
 import '../../player/open_media.dart';
 import '../../../engine/platform_actions.dart';
@@ -48,6 +49,7 @@ class VideoRow extends ConsumerWidget {
       color: theme.colorScheme.onSurfaceVariant,
     );
     final canOpen = actions != null && item.path != null && !missing;
+    final risky = isRiskyExtension(item.format);
     final selecting = selected != null;
     final checked = selected ?? false;
     final duration = motion(context);
@@ -62,6 +64,7 @@ class VideoRow extends ConsumerWidget {
             url: item.thumbnailUrl,
             kind: item.kind,
             path: item.path,
+            format: item.format,
           ),
         ),
       ),
@@ -149,9 +152,17 @@ class VideoRow extends ConsumerWidget {
               itemBuilder: (_) => [
                 if (canOpen)
                   iconMenuItem(
-                    FluentIcons.open_20_regular,
-                    l10n.openFile,
-                    onTap: () => openExternally(context, actions, item.path!),
+                    // A program is never run from here, and the menu says why.
+                    risky
+                        ? FluentIcons.warning_20_regular
+                        : FluentIcons.open_20_regular,
+                    risky ? l10n.riskyMenu : l10n.openFile,
+                    onTap: () => openExternally(
+                      context,
+                      actions,
+                      item.path!,
+                      format: item.format,
+                    ),
                   ),
                 iconMenuItem(
                   FluentIcons.rename_20_regular,
@@ -183,6 +194,7 @@ class VideoRow extends ConsumerWidget {
               id: item.id,
               kind: item.kind,
               path: item.path,
+              format: item.format,
             ),
     );
     return TweenAnimationBuilder(

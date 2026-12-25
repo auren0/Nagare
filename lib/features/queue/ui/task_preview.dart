@@ -24,22 +24,34 @@ class TaskPreview extends ConsumerWidget {
     final path = task.path;
     final image =
         request.kind == MediaKind.image || (path != null && isImagePath(path));
+    final file = request.kind == MediaKind.file;
     final l10n = AppLocalizations.of(context);
     return AspectRatio(
       aspectRatio: 16 / 9,
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Thumbnail(url: request.thumbnailUrl, kind: request.kind, path: path),
+          Thumbnail(
+            url: request.thumbnailUrl,
+            kind: request.kind,
+            path: path,
+            format: request.fileExtension,
+          ),
           if (task.status == TaskStatus.done)
             Center(
               child: IconButton.filled(
-                tooltip: image ? l10n.viewImage : l10n.play,
+                tooltip: image
+                    ? l10n.viewImage
+                    : file
+                    ? l10n.openFile
+                    : l10n.play,
                 iconSize: 32,
                 style: filledIconStyle(context),
                 icon: Icon(
                   image
                       ? FluentIcons.eye_32_filled
+                      : file
+                      ? FluentIcons.open_32_filled
                       : FluentIcons.play_32_filled,
                 ),
                 onPressed: () => openMedia(
@@ -48,6 +60,7 @@ class TaskPreview extends ConsumerWidget {
                   id: task.id,
                   kind: request.kind,
                   path: task.path,
+                  format: request.fileExtension,
                 ),
               ),
             ),

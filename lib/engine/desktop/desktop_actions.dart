@@ -59,6 +59,18 @@ class DesktopActions implements PlatformActions {
     }
   }
 
+  @override
+  Future<void> showInFolder(String path) async {
+    if (!File(path).existsSync()) {
+      throw const EngineException('The file no longer exists');
+    }
+    try {
+      await Process.start('explorer.exe', ['/select,', path]);
+    } on ProcessException catch (e) {
+      throw EngineException(e.message);
+    }
+  }
+
   /// The accent color seeds both schemes.
   @override
   Future<Map<String, int>> systemColors({required bool dark}) async => {

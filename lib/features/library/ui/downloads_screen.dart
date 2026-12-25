@@ -101,7 +101,11 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
     // A site whose last file is gone has no chip to switch its filter off.
     final source = sources.contains(_source) ? _source : null;
     final images = items.any((item) => item.kind == MediaKind.image);
-    final kind = _kind == MediaKind.image && !images ? null : _kind;
+    final files = items.any((item) => item.kind == MediaKind.file);
+    final empty =
+        _kind == MediaKind.image && !images ||
+        _kind == MediaKind.file && !files;
+    final kind = empty ? null : _kind;
     final shown = arrangeLibrary(
       [
         for (final LibraryItem item in items)
@@ -206,6 +210,7 @@ class _DownloadsScreenState extends ConsumerState<DownloadsScreen> {
                 source: source,
                 sources: sources,
                 images: images,
+                files: files,
                 onKind: (kind) => setState(() => _kind = kind),
                 onSource: (source) => setState(() => _source = source),
               ),

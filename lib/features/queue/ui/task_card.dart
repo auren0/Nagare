@@ -34,7 +34,7 @@ class TaskCard extends ConsumerWidget {
               ?.where((item) => item.id == task.id)
               .firstOrNull
         : null;
-    final source = sourceName(request.url);
+    final source = sourceName(request.page);
     final facts = joinFacts([
       source,
       formatQuality(

@@ -140,6 +140,10 @@ class AndroidDownloadEngine
   @override
   Future<void> openFile(String path) => _call(() => _host.openFile(path));
 
+  /// Android has no folder to point at; this is its list of downloads.
+  @override
+  Future<void> showInFolder(String path) => _call(_host.showDownloads);
+
   @override
   Future<Map<String, int>> systemColors({required bool dark}) =>
       _call(() => _host.systemColors(dark));

@@ -35,6 +35,9 @@ class CookieStore {
     await _file.writeAsString(text);
   }
 
+  /// The content, for our own requests; null if none were imported.
+  Future<String?> text() async => exists ? await _file.readAsString() : null;
+
   Future<void> delete() async {
     if (exists) await _file.delete();
   }

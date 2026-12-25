@@ -18,19 +18,26 @@ import java.util.concurrent.TimeUnit
  */
 fun mediaUri(location: String): Uri = Uri.parse(location.substringBefore('#'))
 
+// The same lists as in lib/core/models/media.dart.
 private val IMAGES = setOf("jpg", "jpeg", "png", "gif", "webp", "bmp")
+private val VIDEOS = setOf(
+    "mp4", "m4v", "mkv", "webm", "mov", "avi", "flv", "ts", "wmv", "3gp", "ogv",
+)
+val AUDIO = setOf("mp3", "m4a", "aac", "ogg", "oga", "opus", "wav", "flac", "wma")
 
-/** Copies a finished file into Movies, Music or Pictures, each under Nagare. */
+/** Copies a finished file into Movies, Music, Pictures or Download, each under Nagare. */
 class Publisher(private val context: Context) {
     /** Returns the content URI and the size. Blocks. */
     fun publish(file: File, audio: Boolean): Pair<String, Long> {
         val size = file.length()
         // A picture or GIF can come from yt-dlp too, so the file decides.
-        val image = file.extension.lowercase() in IMAGES
+        val extension = file.extension.lowercase()
+        val image = extension in IMAGES
         val folder = when {
             image -> Environment.DIRECTORY_PICTURES
             audio -> Environment.DIRECTORY_MUSIC
-            else -> Environment.DIRECTORY_MOVIES
+            extension in VIDEOS -> Environment.DIRECTORY_MOVIES
+            else -> Environment.DIRECTORY_DOWNLOADS
         }
         val uri = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             insert(file, audio, "$folder/Nagare")
@@ -46,6 +53,10 @@ class Publisher(private val context: Context) {
         val collection = when {
             path.startsWith(Environment.DIRECTORY_PICTURES) ->
                 MediaStore.Images.Media.getContentUri(volume)
+            // Only asked for on Android 10 and later, where it exists.
+            path.startsWith(Environment.DIRECTORY_DOWNLOADS) &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q ->
+                MediaStore.Downloads.getContentUri(volume)
             audio -> MediaStore.Audio.Media.getContentUri(volume)
             else -> MediaStore.Video.Media.getContentUri(volume)
         }
@@ -102,6 +113,10 @@ class Publisher(private val context: Context) {
                 else -> "audio/*"
             }
         }
-        return MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension) ?: "video/*"
+        val known = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+        if (known != null) return known
+        if (extension == "apk") return "application/vnd.android.package-archive"
+        // Anything else keeps its name as it is.
+        return if (extension in VIDEOS) "video/*" else "application/octet-stream"
     }
 }

@@ -1,10 +1,20 @@
-enum MediaKind { video, audio, image }
+enum MediaKind { video, audio, image, file }
 
 /// The picture formats the built-in viewer shows.
 const imageExtensions = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
 
 const videoExtensions = {
-  'mp4', 'm4v', 'mkv', 'webm', 'mov', 'avi', 'flv', 'ts', 'wmv', '3gp', 'ogv', //
+  'mp4',
+  'm4v',
+  'mkv',
+  'webm',
+  'mov',
+  'avi',
+  'flv',
+  'ts',
+  'wmv',
+  '3gp',
+  'ogv', //
 };
 
 const audioExtensions = {
@@ -14,6 +24,20 @@ const audioExtensions = {
 String extensionOf(String path) => path.split('.').last.toLowerCase();
 
 bool isImagePath(String path) => imageExtensions.contains(extensionOf(path));
+
+/// How the library treats a downloaded file with this name.
+MediaKind kindForName(String name, {String? contentType}) {
+  final extension = extensionOf(name);
+  // ".ts" is a video stream or a piece of source code; only the server knows.
+  if (extension == 'ts' && !(contentType?.startsWith('video/') ?? false)) {
+    return MediaKind.file;
+  }
+  if (!name.contains('.')) return MediaKind.file;
+  if (imageExtensions.contains(extension)) return MediaKind.image;
+  if (videoExtensions.contains(extension)) return MediaKind.video;
+  if (audioExtensions.contains(extension)) return MediaKind.audio;
+  return MediaKind.file;
+}
 
 class SubtitleTrack {
   const SubtitleTrack({
@@ -76,6 +100,24 @@ class ImageSet extends ProbeResult {
   final int count;
   final String? uploader;
   final String? thumbnailUrl;
+}
+
+/// A file behind the link; [title] is the name it will be saved as.
+class FileInfo extends ProbeResult {
+  const FileInfo({
+    required super.url,
+    required super.title,
+    this.size,
+    this.contentType,
+    this.referer,
+  });
+
+  /// In bytes; null if the server does not say.
+  final int? size;
+  final String? contentType;
+  final String? referer;
+
+  String get name => title;
 }
 
 class PlaylistInfo extends ProbeResult {

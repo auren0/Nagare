@@ -23,8 +23,7 @@ class ResolveStatus extends StatelessWidget {
         children: [
           const LinearProgressIndicator(),
           const SizedBox(height: 8),
-          if (steps.isEmpty)
-            Text(l10n.preparing, textAlign: TextAlign.center),
+          if (steps.isEmpty) Text(l10n.preparing, textAlign: TextAlign.center),
           for (final (i, step) in steps.indexed)
             Padding(
               padding: const EdgeInsets.only(top: 4),

@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/media.dart';
+import 'file_icon.dart';
 import 'local_image.dart';
 
 /// Remote preview with a placeholder for missing or expired pictures.
@@ -12,10 +13,14 @@ class Thumbnail extends ConsumerWidget {
     required this.url,
     required this.kind,
     this.path,
+    this.format,
   });
 
   final String? url;
   final MediaKind kind;
+
+  /// The extension of a file, to pick its icon.
+  final String? format;
 
   /// The downloaded file; a picture is its own preview.
   final String? path;
@@ -30,6 +35,7 @@ class Thumbnail extends ConsumerWidget {
           MediaKind.video => FluentIcons.movies_and_tv_24_regular,
           MediaKind.audio => FluentIcons.music_note_2_24_regular,
           MediaKind.image => FluentIcons.image_24_regular,
+          MediaKind.file => fileIcon(format),
         }, color: colors.onSurfaceVariant),
       ),
     );

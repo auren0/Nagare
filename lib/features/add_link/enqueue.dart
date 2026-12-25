@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/download.dart';
 import '../../core/models/media.dart';
+import '../../core/utils/file_name.dart';
 import '../queue/providers.dart';
 
 /// Puts a probed link, or every playlist entry, into the queue.
@@ -31,6 +32,7 @@ void enqueue(
         fileName: result.referer == null ? null : result.title,
       ),
     ],
+    FileInfo() => [_fileRequest('$stamp-0', result)],
     ImageSet(:final uploader, :final thumbnailUrl) => [
       DownloadRequest(
         id: '$stamp-0',
@@ -60,4 +62,20 @@ void enqueue(
     ],
   };
   requests.forEach(ref.read(queueProvider.notifier).add);
+}
+
+/// A plain file, fetched as it is. Its name says what the library calls it.
+DownloadRequest _fileRequest(String id, FileInfo file) {
+  final kind = kindForName(file.name, contentType: file.contentType);
+  return DownloadRequest(
+    id: id,
+    url: file.url,
+    title: kind == MediaKind.file ? file.name : stemOf(file.name),
+    fileName: file.name,
+    direct: true,
+    referer: file.referer,
+    kind: kind,
+    // A picture is its own preview while it loads.
+    thumbnailUrl: kind == MediaKind.image ? file.url : null,
+  );
 }

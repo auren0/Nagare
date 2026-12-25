@@ -2,6 +2,7 @@ import 'dart:async';
 
 import '../../app/widgets/error_details.dart';
 import '../../core/models/download.dart';
+import '../../core/utils/file_name.dart';
 import '../../core/utils/format.dart';
 import '../../engine/background.dart';
 import '../../l10n/app_localizations.dart';
@@ -132,7 +133,8 @@ class NotificationSync {
           channel: kind == NoticeKind.paused
               ? l10n.channelProgress
               : l10n.channelResults,
-          path: task.path,
+          // Tapping the notice must never open a program.
+          path: isRiskyExtension(task.request.fileExtension) ? null : task.path,
           actions: actions,
         ),
       ),

@@ -30,6 +30,8 @@ String formatSize(AppLocalizations l10n, int bytes) {
   const mb = 1024 * 1024;
   const gb = 1024 * mb;
   final format = NumberFormat('0.#', l10n.localeName);
+  // Documents are often far smaller than a megabyte.
+  if (bytes < mb) return l10n.sizeKb(format.format(bytes / 1024));
   return bytes >= gb
       ? l10n.sizeGb(format.format(bytes / gb))
       : l10n.sizeMb(format.format(bytes / mb));

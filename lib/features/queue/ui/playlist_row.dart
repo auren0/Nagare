@@ -40,6 +40,7 @@ class PlaylistRow extends ConsumerWidget {
             url: request.thumbnailUrl,
             kind: request.kind,
             path: task.path,
+            format: request.fileExtension,
           ),
         ),
       ),
@@ -98,6 +99,7 @@ class PlaylistRow extends ConsumerWidget {
               id: task.id,
               kind: request.kind,
               path: task.path,
+              format: request.fileExtension,
             )
           : null,
     );

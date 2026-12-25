@@ -54,8 +54,8 @@ List<String> downloadArgs(DownloadRequest request) {
         '--audio-format',
         'm4a',
       ],
-      // gallery-dl takes these.
-      MediaKind.image => const [],
+      // gallery-dl takes these, and our own downloader the plain files.
+      MediaKind.image || MediaKind.file => const [],
     },
     // Into the file itself, so that they travel with it.
     if (request.subtitles.isNotEmpty) ...[

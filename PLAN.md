@@ -363,8 +363,8 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   fake Chrome. Dart does not fetch missing root certificates on Windows; `curl.exe` is run once on the origin.
 - Checked: Windows (release build, separate profile) and the phone: mp4, pdf, zip, apk/exe warning, embedded
   video, page scan, page with nothing, DRM link, Files chip, pause and resume; phone: download in background.
-- Not checked: cookies of a real signed-in site, a really full drive, (cookies import is marked experimental in the app and docs),
-  A Netflix watch link gives its public trailer, not a DRM message.
+- Not checked: cookies of a real signed-in site, a really full drive (the cookies
+  import is marked experimental in the app and docs). A Netflix watch link gives its public trailer, not a DRM message.
 
 - Phone, 2026-12-25: a Mux .m3u8 (480p) downloaded and played; a JPG pin and a GIF pin downloaded through the chain with "Download pictures" on, GIF opened in the viewer. Test files deleted.
 - 1.1.0 files, SHA256SUMS.txt and release-notes.md: `%USERPROFILE%\Nagare-release\1.1.0` (versionCode 2).

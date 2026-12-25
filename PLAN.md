@@ -42,6 +42,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
   labels; tests; Android release APK looked at on the phone with screenshots (chips, sort menu, volume, fullscreen,
   delete dialog cancelled). Motion not judged by eye, removal not tried on the phone, Windows only built)
 - [x] K. Release 1.0.0 (2026-12-24: full check done, see "Release 1.0.0")
+- [x] List padding (2026-12-25: the last home card scrolls above the floating buttons; tests, phone and Windows
+  narrow and wide checked; 1.0.0 release files rebuilt)
 
 ## Environment (checked 2026-12-12)
 
@@ -183,6 +185,8 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Dynamic color: Android reads Material You (`SystemColors.kt`), Windows seeds from the DWM accent color
   (`accent_color.dart`); re-read when the app resumes. The switch is still off by default.
 - Pages and lists are a centered column of at most 720.
+- A list under floating buttons ends with `HomeButtons.clearance` (only home has them). The shell shrinks
+  `viewPadding` too: the scaffold places the buttons by it, so they sit right above the mini-player.
 
 ## Lists and cards (part F)
 

@@ -71,6 +71,10 @@ class _AppShellState extends ConsumerState<AppShell>
                 padding: media.padding.copyWith(
                   bottom: media.padding.bottom * (1 - eased.value),
                 ),
+                // The floating buttons are placed by this one.
+                viewPadding: media.viewPadding.copyWith(
+                  bottom: media.viewPadding.bottom * (1 - eased.value),
+                ),
               ),
               child: child!,
             ),

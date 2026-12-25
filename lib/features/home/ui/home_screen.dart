@@ -22,6 +22,7 @@ import '../../../core/models/download.dart';
 import '../../queue/providers.dart';
 import '../../queue/ui/playlist_group.dart';
 import '../../queue/ui/task_grid.dart';
+import 'home_buttons.dart';
 import 'home_header.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -124,8 +125,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           child: OptionalScrollbar(
             builder: (scroll) => ListView(
               controller: scroll,
-              // The bottom space keeps the last card clear of the buttons.
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 176),
+              padding: EdgeInsets.fromLTRB(
+                24,
+                8,
+                24,
+                HomeButtons.clearance(context),
+              ),
               children: [
                 const HomeHeader(),
                 const SizedBox(height: 8),
@@ -189,27 +194,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ),
       ),
-      floatingActionButton: Padding(
-        padding: const EdgeInsets.only(right: 8, bottom: 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            FloatingActionButton(
-              heroTag: 'paste',
-              tooltip: l10n.paste,
-              onPressed: _paste,
-              child: const Icon(FluentIcons.clipboard_paste_24_regular),
-            ),
-            const SizedBox(height: 24),
-            FloatingActionButton(
-              heroTag: 'download',
-              tooltip: l10n.download,
-              onPressed: _open,
-              child: const Icon(FluentIcons.arrow_download_24_regular),
-            ),
-          ],
-        ),
-      ),
+      floatingActionButton: HomeButtons(onPaste: _paste, onDownload: _open),
     );
   }
 }

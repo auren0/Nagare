@@ -4,7 +4,7 @@
 
 <h1 align="center">Nagare (流れ)</h1>
 
-<p align="center">A video downloader with a built-in player for Android and Windows.</p>
+<p align="center">A downloader for video, audio, pictures and files, with a built-in player, for Android and Windows.</p>
 
 <p align="center"><b>English</b> | <a href="README.ru.md">Русский</a></p>
 
@@ -18,7 +18,7 @@
 
 ---
 
-Nagare downloads video, audio and pictures from links and plays them in the same app. It is a Flutter interface over [yt-dlp](https://github.com/yt-dlp/yt-dlp), modelled on [Seal](https://github.com/JunkFood02/Seal).
+Nagare downloads video, audio, pictures and other files from links and plays the media in the same app. It is a Flutter interface over [yt-dlp](https://github.com/yt-dlp/yt-dlp), modelled on [Seal](https://github.com/JunkFood02/Seal).
 
 ## Features
 
@@ -26,6 +26,7 @@ Nagare downloads video, audio and pictures from links and plays them in the same
 
 - YouTube, TikTok, Instagram, Pinterest and the other [sites yt-dlp supports](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md)
 - Video or audio, quality choice, subtitles embedded into the file
+- Any file by its direct link, and media found in the source of a page ([how](#what-a-link-can-give))
 - Playlists: pick the entries, follow overall progress, pause or resume all
 - Images and GIFs through gallery-dl, an optional download that is off by default
 - Queue with pause, resume and retry
@@ -44,9 +45,29 @@ Nagare downloads video, audio and pictures from links and plays them in the same
 **Library and interface**
 
 - Search, sort, rename, delete (from the list only or with the file), cleanup of missing files
-- Filters, including by source
+- Filters, including by type and source
 - Light, dark and OLED themes, optional dynamic colors (Android wallpaper or Windows accent)
 - English, Russian and German
+
+## What a link can give
+
+A pasted link is tried in this order. The screen shows which step is running; each one can be cancelled and gives up after 45 seconds.
+
+1. **yt-dlp**, including its generic extractor: the sites it supports and many videos embedded in other pages, HLS and DASH streams among them.
+2. **gallery-dl**, for pictures and GIFs, when "Images and GIFs" is on.
+3. **A direct file**, of any type: video, audio, pictures, PDF, archives, programs. The name, type and size are shown first and the name can be changed. The download can be paused and resumed; if the server does not support that, it starts over.
+4. **A page scan**: the page's source is read for video and audio links (`og:video`, `<video>`, `<source>`, JSON-LD, `.mp4`, `.m3u8`, `.mpd` and the like), and you choose from what was found.
+
+If nothing works, the app says why (protected, sign-in needed, not supported, network) and keeps the full log under **Details**.
+
+### Limits
+
+- **No DRM or paywall circumvention.** Protected streams are refused. What a site shows to everyone, such as a trailer, may be found and downloaded; the protected programme behind it cannot.
+- Pages that need you to sign in work only as far as your imported `cookies.txt` reaches.
+- The page scan does not run scripts, so a player that builds its address in the browser is not found.
+- Only `http` and `https` links, and no more than 10 redirects.
+- Programs, installers and scripts (`exe`, `msi`, `apk`, `bat`, `ps1`, `sh`, `jar`, `scr` and similar) come with a warning. Nagare never opens or runs them; it can only show them in their folder. On Windows they are marked as downloaded from the internet. A warning is not a virus check.
+- File names from servers are cleaned up, and a download that would not fit on the drive is stopped with a message.
 
 ## Screenshots
 
@@ -98,7 +119,7 @@ yt-dlp and gallery-dl can be updated in Settings.
 
 | What | Windows | Android |
 |---|---|---|
-| Downloaded files | `Downloads\Nagare` | `Movies/Nagare`, `Music/Nagare`, `Pictures/Nagare` |
+| Downloaded files | `Downloads\Nagare` | `Movies/Nagare`, `Music/Nagare`, `Pictures/Nagare`, `Download/Nagare` |
 | Tools, partial files, cookies | `%LOCALAPPDATA%\app.nagare\Nagare` | app-private storage |
 | Library and settings | `%APPDATA%\app.nagare\Nagare` | app-private storage |
 
@@ -139,7 +160,7 @@ ISCC.exe installer.iss
 
 ## Legal note
 
-You are responsible for what you download. Respect the terms of the sites you use and the rights of authors: download only content that you own, that is freely licensed, or that you have permission to save. Nagare is not affiliated with any of the services named here.
+You are responsible for what you download. Respect the terms of the sites you use and the rights of authors: download only content that you own, that is freely licensed, or that you have permission to save. That a link can be downloaded does not mean you may. Nagare does not circumvent DRM, paywalls or other access controls. Files from the internet can be harmful: open a program only if you trust where it came from. Nagare is not affiliated with any of the services named here.
 
 ## Credits and licenses
 
@@ -152,6 +173,7 @@ You are responsible for what you download. Respect the terms of the sites you us
 | [FFmpeg](https://ffmpeg.org) | Merging and converting | GPL builds |
 | [deno](https://deno.com) | JavaScript for yt-dlp on Windows | MIT |
 | [media_kit](https://github.com/media-kit/media-kit) | Player | MIT |
+| [html](https://pub.dev/packages/html) | Reading pages for media links | MIT |
 | [Manrope](https://github.com/sharanda/manrope), [Shippori Mincho](https://fonts.google.com/specimen/Shippori+Mincho) | Fonts | OFL 1.1 |
 | [Fluent UI System Icons](https://github.com/microsoft/fluentui-system-icons) | Icons | MIT |
 | [Simple Icons](https://simpleicons.org) | Site logos | CC0 |

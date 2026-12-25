@@ -44,6 +44,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] K. Release 1.0.0 (2026-12-24: full check done, see "Release 1.0.0")
 - [x] List padding (2026-12-25: the last home card scrolls above the floating buttons; tests, phone and Windows
   narrow and wide checked; 1.0.0 release files rebuilt)
+- [x] U. Universal downloader, 1.1.0 (2026-12-25: resolver chain, direct files, page scan; real links on Windows
+  and the phone; not released, see "Universal downloader")
 
 ## Environment (checked 2026-12-12)
 
@@ -79,7 +81,8 @@ Settings are stored in drift (key-value table).
 lib/
   app/        entry, router, theme, shared widgets
   core/       models, errors, utils
-  engine/     download_engine.dart (interface), ytdlp/ (args, parsers, shared), android/, desktop/, fake/
+  engine/     download_engine.dart (interface), ytdlp/ (args, parsers, shared), android/, desktop/, fake/,
+              resolver/ (link -> what can be had), direct/ (own HTTP: probe, resumable download, cookies)
   data/       drift db, repositories
   features/   home/ add_link/ library/ queue/ player/ settings/   (each: ui + providers)
   l10n/       arb files
@@ -342,6 +345,26 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - History was rewritten before the first push (a personal e-mail and a local path removed).
 - README screenshots are still placeholders (`docs/screenshots/README.txt`).
 - Not done: GitHub Actions release workflow (releases are published by hand).
+
+## Universal downloader (1.1.0)
+
+- `ResolverChain` asks in turn: yt-dlp (`media`), gallery-dl (`pictures`), direct file (`file`), page scan
+  (`page`); 45 s each. DRM stops the chain. A failure carries every step's log for "Details".
+- yt-dlp `-J` marks plain files `direct: true`; these are left to the file step. Several videos embedded in a
+  generic page come as a playlist whose entries have the page as `webpage_url`; they are taken by media URL with
+  the page as referer.
+- `DownloadRequest.direct` goes to `FileDownloader` (Range/If-Range, retries, `meta.json`), the rest to yt-dlp
+  (`RoutingEngine`). Partial files share `work/<id>`. Drift schema 4 (`referer`, `fileName`, `direct`).
+- Android publishes through `publishFile` (Movies, Music, Pictures or `Download/Nagare`). Windows marks files
+  with `Zone.Identifier`.
+- Programs (`riskyExtensions`) are never opened: the app only offers "Show in folder", and notifications of
+  them open nothing.
+- Own HTTP says `Mozilla/5.0 (compatible; Nagare/1.1)` and retries a 403 once as a browser: w3.org refuses a
+  fake Chrome. Dart does not fetch missing root certificates on Windows; `curl.exe` is run once on the origin.
+- Checked: Windows (release build, separate profile) and the phone: mp4, pdf, zip, apk/exe warning, embedded
+  video, page scan, page with nothing, DRM link, Files chip, pause and resume; phone: download in background.
+- Not checked: cookies of a real signed-in site, a really full drive, gallery-dl and HLS through the chain on
+  the phone. A Netflix watch link gives its public trailer, not a DRM message.
 
 ## Open items
 

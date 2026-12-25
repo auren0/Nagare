@@ -5,7 +5,9 @@ import 'package:nagare/core/models/media.dart';
 import 'package:nagare/core/utils/error_kind.dart';
 import 'package:nagare/core/utils/web_url.dart';
 import 'package:nagare/engine/download_engine.dart';
+import 'package:nagare/engine/image_engine.dart';
 import 'package:nagare/engine/resolver/media_step.dart';
+import 'package:nagare/engine/resolver/pictures_step.dart';
 import 'package:nagare/engine/resolver/resolver.dart';
 import 'package:nagare/engine/ytdlp/probe_parser.dart';
 
@@ -49,6 +51,8 @@ class _Direct extends FakeDownloadEngine {
   Future<ProbeResult> probe(String url) async =>
       MediaInfo(url: url, title: 'a', directExtension: extension);
 }
+
+class _NoImages extends Fake implements ImageEngine {}
 
 ResolverChain _chain(List<Resolver> steps, {List<ResolveStep>? seen}) =>
     ResolverChain(
@@ -179,6 +183,13 @@ void main() {
     // Its sound alone is still taken by yt-dlp.
     final audio = ResolveContext(url, kind: MediaKind.audio);
     expect(await direct.resolve(audio), isA<MediaInfo>());
+  });
+
+  test('gallery-dl is not asked about other kinds of files', () {
+    final step = PicturesStep(_NoImages());
+    expect(step.applies(ResolveContext(url)), isTrue);
+    expect(step.applies(ResolveContext(url)..fileExtension = 'jpg'), isTrue);
+    expect(step.applies(ResolveContext(url)..fileExtension = 'zip'), isFalse);
   });
 
   test('videos on one page are taken by their own addresses', () {

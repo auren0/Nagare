@@ -11,8 +11,12 @@ class PicturesStep implements Resolver {
   @override
   ResolveStep get step => ResolveStep.pictures;
 
+  /// Not for a link already known to be some other kind of file.
   @override
-  bool applies(ResolveContext context) => true;
+  bool applies(ResolveContext context) {
+    final extension = context.fileExtension;
+    return extension == null || imageExtensions.contains(extension);
+  }
 
   @override
   Future<ProbeResult?> resolve(ResolveContext context) =>

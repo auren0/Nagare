@@ -3,7 +3,7 @@
 ;   ISCC.exe installer.iss        -> build\installer\Nagare-Setup.exe
 #define SourceDir "build\windows\x64\runner\Release"
 ; The same as in pubspec.yaml (checked by a test).
-#define AppVersion "1.0.0"
+#define AppVersion "1.1.0"
 ; Must match the names in windows_notifications.dart and runner\main.cpp.
 #define Aumid "app.nagare.downloader"
 #define ToastGuid "3f0c8a4e-7d51-4b8a-9c2e-6a1f5d0b7e93"

@@ -41,6 +41,7 @@ class NetworkPage extends ConsumerWidget {
                   SettingTile(
                     icon: FluentIcons.folder_open_24_regular,
                     title: l10n.cookiesImport,
+                    description: l10n.cookiesWarning,
                     onTap: () => change(actions.importCookies),
                   ),
                   SettingTile(

@@ -397,6 +397,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get cookiesImport => 'Import cookies.txt';
 
   @override
+  String get cookiesWarning =>
+      'Experimental. The file gives access to your accounts: never share it.';
+
+  @override
   String get openFile => 'Open';
 
   @override

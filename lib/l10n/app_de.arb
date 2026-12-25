@@ -109,6 +109,7 @@
   "cookiesImported": "cookies.txt importiert",
   "cookiesMissing": "Keine Cookies",
   "cookiesImport": "cookies.txt importieren",
+  "cookiesWarning": "Experimentell. Die Datei gibt Zugriff auf deine Konten: Gib sie niemals weiter.",
   "openFile": "Öffnen",
   "sizeMb": "{value} MB",
   "sizeGb": "{value} GB",

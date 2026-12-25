@@ -109,6 +109,7 @@
   "cookiesImported": "cookies.txt импортирован",
   "cookiesMissing": "Нет cookies",
   "cookiesImport": "Импортировать cookies.txt",
+  "cookiesWarning": "Экспериментально. Файл даёт доступ к вашим аккаунтам: никому его не передавайте.",
   "openFile": "Открыть",
   "sizeMb": "{value} МБ",
   "sizeGb": "{value} ГБ",

@@ -751,6 +751,12 @@ abstract class AppLocalizations {
   /// **'Import cookies.txt'**
   String get cookiesImport;
 
+  /// No description provided for @cookiesWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Experimental. The file gives access to your accounts: never share it.'**
+  String get cookiesWarning;
+
   /// No description provided for @openFile.
   ///
   /// In en, this message translates to:

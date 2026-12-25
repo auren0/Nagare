@@ -32,7 +32,7 @@ Nagare downloads video, audio, pictures and other files from links and plays the
 - Queue with pause, resume and retry
 - Background downloads with notifications on Android (Android limits them to 6 hours a day), toast notifications on Windows
 - Share a link to Nagare from another Android app
-- `cookies.txt` import for sites that ask you to sign in
+- `cookies.txt` import for sites that ask you to sign in (**experimental**: tested only with a dummy file, not with a real signed-in account). The file is sensitive: it gives access to your accounts, so never share it
 
 **Player**
 
@@ -63,7 +63,7 @@ If nothing works, the app says why (protected, sign-in needed, not supported, ne
 ### Limits
 
 - **No DRM or paywall circumvention.** Protected streams are refused. What a site shows to everyone, such as a trailer, may be found and downloaded; the protected programme behind it cannot.
-- Pages that need you to sign in work only as far as your imported `cookies.txt` reaches.
+- Pages that need you to sign in work only as far as your imported `cookies.txt` reaches (experimental, see above; never share that file).
 - The page scan does not run scripts, so a player that builds its address in the browser is not found.
 - Only `http` and `https` links, and no more than 10 redirects.
 - Programs, installers and scripts (`exe`, `msi`, `apk`, `bat`, `ps1`, `sh`, `jar`, `scr` and similar) come with a warning. Nagare never opens or runs them; it can only show them in their folder. On Windows they are marked as downloaded from the internet. A warning is not a virus check.

@@ -123,6 +123,7 @@
   "cookiesImported": "cookies.txt imported",
   "cookiesMissing": "No cookies",
   "cookiesImport": "Import cookies.txt",
+  "cookiesWarning": "Experimental. The file gives access to your accounts: never share it.",
   "openFile": "Open",
   "sizeMb": "{value} MB",
   "@sizeMb": {"placeholders": {"value": {"type": "String"}}},

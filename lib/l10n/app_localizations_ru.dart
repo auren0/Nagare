@@ -403,6 +403,10 @@ class AppLocalizationsRu extends AppLocalizations {
   String get cookiesImport => 'Импортировать cookies.txt';
 
   @override
+  String get cookiesWarning =>
+      'Экспериментально. Файл даёт доступ к вашим аккаунтам: никому его не передавайте.';
+
+  @override
   String get openFile => 'Открыть';
 
   @override

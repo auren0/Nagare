@@ -147,7 +147,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get volume => 'Громкость';
 
   @override
-  String get homeHint => 'Вставьте ссылку, чтобы скачать видео или аудио';
+  String get homeHint => 'Вставьте ссылку, чтобы скачать видео, аудио или файл';
 
   @override
   String deleteTitle(int count) {
@@ -468,7 +468,7 @@ class AppLocalizationsRu extends AppLocalizations {
   String get riskyMenu => 'Программа: показать в папке';
 
   @override
-  String get videoLink => 'Ссылка на видео';
+  String get videoLink => 'Ссылка';
 
   @override
   String get downloads => 'Загрузки';

@@ -104,7 +104,12 @@ class _FileStepState extends ConsumerState<FileStep> {
           Icon(fileIcon(extension), size: 48, color: theme.colorScheme.primary),
         const SizedBox(height: 8),
         if (source != null)
-          Center(child: SourceText(source, source, maxLines: 1)),
+          // The line takes the whole width unless told its own.
+          Center(
+            child: IntrinsicWidth(
+              child: SourceText(source, source, maxLines: 1),
+            ),
+          ),
         const SizedBox(height: 16),
         TextField(
           controller: _name,

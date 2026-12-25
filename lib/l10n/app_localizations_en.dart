@@ -145,7 +145,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get volume => 'Volume';
 
   @override
-  String get homeHint => 'Paste a link to download video or audio';
+  String get homeHint => 'Paste a link to download video, audio or a file';
 
   @override
   String deleteTitle(int count) {
@@ -461,7 +461,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get riskyMenu => 'Runs programs: show in folder';
 
   @override
-  String get videoLink => 'Video link';
+  String get videoLink => 'Link';
 
   @override
   String get downloads => 'Downloads';

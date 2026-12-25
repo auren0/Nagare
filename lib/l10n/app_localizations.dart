@@ -322,7 +322,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeHint.
   ///
   /// In en, this message translates to:
-  /// **'Paste a link to download video or audio'**
+  /// **'Paste a link to download video, audio or a file'**
   String get homeHint;
 
   /// No description provided for @deleteTitle.
@@ -850,7 +850,7 @@ abstract class AppLocalizations {
   /// No description provided for @videoLink.
   ///
   /// In en, this message translates to:
-  /// **'Video link'**
+  /// **'Link'**
   String get videoLink;
 
   /// No description provided for @downloads.

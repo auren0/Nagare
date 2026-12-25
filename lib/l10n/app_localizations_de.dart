@@ -145,7 +145,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get volume => 'Lautstärke';
 
   @override
-  String get homeHint => 'Link einfügen, um Video oder Audio zu laden';
+  String get homeHint =>
+      'Link einfügen, um Video, Audio oder eine Datei zu laden';
 
   @override
   String deleteTitle(int count) {
@@ -462,7 +463,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get riskyMenu => 'Programm: im Ordner zeigen';
 
   @override
-  String get videoLink => 'Videolink';
+  String get videoLink => 'Link';
 
   @override
   String get downloads => 'Downloads';

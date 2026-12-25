@@ -344,7 +344,7 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Release files (outside git): `%USERPROFILE%\Nagare-release\1.0.0`. The installer was run, used and removed on
   the dev PC (2026-12-24); the release-signed arm64 APK downloads on the test phone.
 - History was rewritten before the first push (a personal e-mail and a local path removed).
-- README screenshots are still placeholders (`docs/screenshots/README.txt`).
+- README screenshots are real phone and Windows pictures (`docs/screenshots/`).
 - Not done: GitHub Actions release workflow (releases are published by hand).
 
 ## Versions

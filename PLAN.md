@@ -331,8 +331,8 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Git: one branch, `main`.
 - Android signing: keystore outside the repo (`%USERPROFILE%\Keys\nagare`), passwords in the untracked
   `android/key.properties`; without that file a release build is signed with the debug key.
-  `flutter build apk --release -P force-version-code-ignoring-abi=true` (universal), plus
-  `--split-per-abi --target-platform android-arm64` for the arm64 APK; both keep versionCode = build number.
+  `flutter build apk --release` (universal), plus `--split-per-abi --target-platform android-arm64` for the
+  arm64 APK (see "Versions").
 - Reading a link: 45 s limit (`probeTimeout`; it starts over while first-run tools are downloading), yt-dlp
   `--socket-timeout 15`, `cancelProbe` kills the process when the sheet is closed. About 20 s for a YouTube
   link on the test phone. The old "90 s, then the sheet closed" was not reproduced: there was no overall
@@ -345,6 +345,15 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - History was rewritten before the first push (a personal e-mail and a local path removed).
 - README screenshots are still placeholders (`docs/screenshots/README.txt`).
 - Not done: GitHub Actions release workflow (releases are published by hand).
+
+## Versions
+
+- Build number in `pubspec.yaml` = Android versionCode = MAJOR*10000 + MINOR*100 + PATCH (1.1.0 = 10100;
+  minor and patch below 100). The version also stands in `lib/app/version.dart` and `installer.iss`.
+- All APKs of a release have the same versionCode: `android/gradle.properties` switches off Flutter's per-ABI
+  offset. So any later release installs over an earlier one, and arm64 and universal replace each other.
+- Above every earlier build: 1.0.0 files had 1, early 1.1.0 files 2, test split builds up to 2002/4002.
+- Before publishing: `test/version_test.dart` and `tool/check_version_codes.ps1` (reads the release APKs).
 
 ## Universal downloader (1.1.0)
 
@@ -367,7 +376,7 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   import is marked experimental in the app and docs). A Netflix watch link gives its public trailer, not a DRM message.
 
 - Phone, 2026-12-25: a Mux .m3u8 (480p) downloaded and played; a JPG pin and a GIF pin downloaded through the chain with "Download pictures" on, GIF opened in the viewer. Test files deleted.
-- 1.1.0 files, SHA256SUMS.txt and release-notes.md: `%USERPROFILE%\Nagare-release\1.1.0` (versionCode 2).
+- 1.1.0 files, SHA256SUMS.txt and release-notes.md: `%USERPROFILE%\Nagare-release\1.1.0` (versionCode 10100).
 
 ## Open items
 

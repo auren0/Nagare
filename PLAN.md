@@ -45,7 +45,8 @@ UI follows Seal (GPL-3.0, credited in About and README) with own name, icon, fon
 - [x] List padding (2026-12-25: the last home card scrolls above the floating buttons; tests, phone and Windows
   narrow and wide checked; 1.0.0 release files rebuilt)
 - [x] U. Universal downloader, 1.1.0 (2026-12-25: resolver chain, direct files, page scan; real links on Windows
-  and the phone; HLS and pictures on the phone 2026-12-25; release files built, not tagged or published)
+  and the phone; HLS and pictures on the phone 2026-12-25; release files built and tagged v1.1.0, not
+  published)
 
 ## Environment (checked 2026-12-12)
 
@@ -352,7 +353,11 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   minor and patch below 100). The version also stands in `lib/app/version.dart` and `installer.iss`.
 - All APKs of a release have the same versionCode: `android/gradle.properties` switches off Flutter's per-ABI
   offset. So any later release installs over an earlier one, and arm64 and universal replace each other.
-- Above every earlier build: 1.0.0 files had 1, early 1.1.0 files 2, test split builds up to 2002/4002.
+- Above every earlier build: the published 1.0.0 APKs have 2001 (arm64) and 1001 (armeabi-v7a), local 1.0.0
+  files had 1, early 1.1.0 files 2, test split builds up to 2002/4002. Published releases are on GitHub, and
+  their files can differ from the local release folders.
+- 1.1.0 checked (2026-12-25): phone updated over 2002 without uninstalling; installer installed, downloaded a
+  video, Network cookies text seen, uninstalled.
 - Before publishing: `test/version_test.dart` and `tool/check_version_codes.ps1` (reads the release APKs).
 
 ## Universal downloader (1.1.0)

@@ -332,8 +332,8 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
 - Git: one branch, `main`.
 - Android signing: keystore outside the repo (`%USERPROFILE%\Keys\nagare`), passwords in the untracked
   `android/key.properties`; without that file a release build is signed with the debug key.
-  `flutter build apk --release` (universal), plus `--split-per-abi --target-platform android-arm64` for the
-  arm64 APK (see "Versions").
+  `flutter build apk --release` (universal), plus `--split-per-abi` for arm64-v8a, armeabi-v7a and x86_64 (since
+  1.1.0; 1.0.0 shipped arm64 and universal; see "Versions").
 - Reading a link: 45 s limit (`probeTimeout`; it starts over while first-run tools are downloading), yt-dlp
   `--socket-timeout 15`, `cancelProbe` kills the process when the sheet is closed. About 20 s for a YouTube
   link on the test phone. The old "90 s, then the sheet closed" was not reproduced: there was no overall
@@ -358,7 +358,10 @@ Assets: `yt-dlp.exe`, `ffmpeg-master-latest-win64-gpl-shared.zip` (89 MB, half o
   their files can differ from the local release folders.
 - 1.1.0 checked (2026-12-25): phone updated over 2002 without uninstalling; installer installed, downloaded a
   video, Network cookies text seen, uninstalled.
-- Before publishing: `test/version_test.dart` and `tool/check_version_codes.ps1` (reads the release APKs).
+- Before publishing: `test/version_test.dart` and `tool/check_version_codes.ps1` (release APKs: all four files,
+  versionCode, package, ABIs, signing certificate).
+- 1.1.0 split APKs (2026-12-25): the arm64-v8a one installed over the previous 10100 build on the phone, the list
+  was kept, a YouTube download worked. armeabi-v7a and x86_64: files inspected only, never run.
 
 ## Universal downloader (1.1.0)
 

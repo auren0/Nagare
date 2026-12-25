@@ -101,7 +101,7 @@ The installer is not code-signed, so SmartScreen may warn you: choose **More inf
 
 Requires Android 7.0 or later.
 
-1. Download an APK from [Releases](https://github.com/auren0/Nagare/releases) on the phone: `Nagare-<version>-android-arm64.apk` for almost every phone from recent years, `...-android-universal.apk` (larger) if that one does not install.
+1. Download an APK from [Releases](https://github.com/auren0/Nagare/releases) on the phone: `Nagare-<version>-android-arm64-v8a.apk` for almost every phone from recent years, `...-armeabi-v7a.apk` for old 32-bit phones, `...-x86_64.apk` for emulators, `...-universal.apk` (larger) if you are not sure.
 2. Open it. If Android blocks it, tap **Settings** in the dialog and turn on **Allow from this source** for the browser or file manager you used. On Android 7, turn on **Unknown sources** in the security settings.
 3. Go back and tap **Install**. You can turn the permission off afterwards.
 

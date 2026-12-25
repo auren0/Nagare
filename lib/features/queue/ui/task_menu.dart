@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../app/widgets/menu_item.dart';
 import '../../../core/models/download.dart';
+import '../../../core/utils/file_name.dart';
 import '../../../engine/platform_actions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../../data/library_repository.dart';
@@ -23,6 +24,7 @@ class TaskMenu extends ConsumerWidget {
     final actions = ref.watch(platformActionsProvider);
     final done = task.status == TaskStatus.done;
     final path = task.path;
+    final risky = isRiskyExtension(task.request.fileExtension);
 
     // One link can give several files (pictures): "id", "id.2" and so on.
     Future<void> delete() async {
@@ -47,8 +49,11 @@ class TaskMenu extends ConsumerWidget {
       itemBuilder: (_) => [
         if (done && actions != null && path != null)
           iconMenuItem(
-            FluentIcons.open_20_regular,
-            l10n.openFile,
+            // A program is never run from here, and the menu says why.
+            risky
+                ? FluentIcons.warning_20_regular
+                : FluentIcons.open_20_regular,
+            risky ? l10n.riskyMenu : l10n.openFile,
             onTap: () => openExternally(
               context,
               actions,

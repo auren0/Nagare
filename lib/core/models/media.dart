@@ -120,6 +120,41 @@ class FileInfo extends ProbeResult {
   String get name => title;
 }
 
+/// One video or sound found in the source of a page.
+class FoundMedia {
+  const FoundMedia({
+    required this.url,
+    required this.name,
+    this.isStream = false,
+    this.contentType,
+    this.size,
+  });
+
+  final String url;
+
+  /// The file name it would be saved as.
+  final String name;
+
+  /// An HLS or DASH manifest, which yt-dlp puts together.
+  final bool isStream;
+  final String? contentType;
+  final int? size;
+}
+
+/// What a scan of the page found, for the user to choose from. [url] is the
+/// page.
+class PageMedia extends ProbeResult {
+  const PageMedia({
+    required super.url,
+    required super.title,
+    required this.items,
+    this.thumbnailUrl,
+  });
+
+  final List<FoundMedia> items;
+  final String? thumbnailUrl;
+}
+
 class PlaylistInfo extends ProbeResult {
   const PlaylistInfo({
     required super.url,

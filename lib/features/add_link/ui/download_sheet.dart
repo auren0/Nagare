@@ -12,6 +12,7 @@ import '../providers.dart';
 import 'configure_step.dart';
 import 'custom_step.dart';
 import 'file_step.dart';
+import 'found_step.dart';
 import 'playlist_step.dart';
 
 /// True if something was added to the queue.
@@ -53,7 +54,8 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
     // name, type and size.
     if ((_custom && result is MediaInfo) ||
         result is PlaylistInfo ||
-        result is FileInfo) {
+        result is FileInfo ||
+        result is PageMedia) {
       setState(() => _review = result);
       return;
     }
@@ -80,6 +82,11 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
           height: _custom ? null : _height,
         ),
         final FileInfo file => FileStep(file: file),
+        final PageMedia page => FoundStep(
+          page: page,
+          kind: _kind,
+          height: _custom ? null : _height,
+        ),
         final result? => CustomStep(
           result: result,
           kind: _kind,

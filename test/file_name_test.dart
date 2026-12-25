@@ -18,7 +18,14 @@ void main() {
     expect(safeFileName('a\u0000b\nc.txt'), 'a_b_c.txt');
     expect(safeFileName('report.pdf. . '), 'report.pdf');
     expect(safeFileName('.hidden'), 'hidden');
-    for (final name in ['CON', 'con.txt', 'Nul', 'com1.zip', 'LPT9', 'AUX .x']) {
+    for (final name in [
+      'CON',
+      'con.txt',
+      'Nul',
+      'com1.zip',
+      'LPT9',
+      'AUX .x',
+    ]) {
       expect(safeFileName(name), '_$name'.trim(), reason: name);
     }
     expect(safeFileName('console.txt'), 'console.txt');
@@ -40,7 +47,16 @@ void main() {
   });
 
   test('programs, installers and scripts are risky', () {
-    for (final type in ['exe', 'msi', 'apk', 'bat', 'ps1', 'sh', 'jar', 'scr']) {
+    for (final type in [
+      'exe',
+      'msi',
+      'apk',
+      'bat',
+      'ps1',
+      'sh',
+      'jar',
+      'scr',
+    ]) {
       expect(isRiskyName('Setup.${type.toUpperCase()}'), isTrue, reason: type);
     }
     // Windows ignores what trails the name.

@@ -114,6 +114,8 @@
   "sizeGb": "{value} ГБ",
   "sizeKb": "{value} КБ",
   "files": "Файлы",
+  "foundOnPage": "{count, plural, one{На странице найден {count} элемент} few{На странице найдено {count} элемента} other{На странице найдено {count} элементов}}",
+  "stream": "Поток",
   "fileName": "Имя файла",
   "fileType": "Тип",
   "fileSize": "Размер",

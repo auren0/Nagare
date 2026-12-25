@@ -114,6 +114,8 @@
   "sizeGb": "{value} GB",
   "sizeKb": "{value} KB",
   "files": "Dateien",
+  "foundOnPage": "{count, plural, =1{1 Element auf der Seite gefunden} other{{count} Elemente auf der Seite gefunden}}",
+  "stream": "Stream",
   "fileName": "Dateiname",
   "fileType": "Typ",
   "fileSize": "Größe",

@@ -781,6 +781,18 @@ abstract class AppLocalizations {
   /// **'Files'**
   String get files;
 
+  /// No description provided for @foundOnPage.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item found on the page} other{{count} items found on the page}}'**
+  String foundOnPage(int count);
+
+  /// No description provided for @stream.
+  ///
+  /// In en, this message translates to:
+  /// **'Stream'**
+  String get stream;
+
   /// No description provided for @fileName.
   ///
   /// In en, this message translates to:

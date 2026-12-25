@@ -33,6 +33,35 @@ void enqueue(
       ),
     ],
     FileInfo() => [_fileRequest('$stamp-0', result)],
+    PageMedia(:final items, :final thumbnailUrl) => [
+      for (final (i, item) in items.indexed)
+        // Streams are put together by yt-dlp, which also takes the sound out
+        // of a video. Everything else is fetched as it is.
+        if (item.isStream ||
+            (kind == MediaKind.audio &&
+                kindForName(item.name) == MediaKind.video))
+          DownloadRequest(
+            id: '$stamp-$i',
+            url: item.url,
+            title: stemOf(item.name),
+            fileName: stemOf(item.name),
+            referer: result.url,
+            thumbnailUrl: thumbnailUrl,
+            kind: kind,
+            maxHeight: video ? maxHeight : null,
+          )
+        else
+          _fileRequest(
+            '$stamp-$i',
+            FileInfo(
+              url: item.url,
+              title: item.name,
+              size: item.size,
+              contentType: item.contentType,
+              referer: result.url,
+            ),
+          ),
+    ],
     ImageSet(:final uploader, :final thumbnailUrl) => [
       DownloadRequest(
         id: '$stamp-0',

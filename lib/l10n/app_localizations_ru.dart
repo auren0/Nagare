@@ -424,6 +424,21 @@ class AppLocalizationsRu extends AppLocalizations {
   String get files => 'Файлы';
 
   @override
+  String foundOnPage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'На странице найдено $count элементов',
+      few: 'На странице найдено $count элемента',
+      one: 'На странице найден $count элемент',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stream => 'Поток';
+
+  @override
   String get fileName => 'Имя файла';
 
   @override

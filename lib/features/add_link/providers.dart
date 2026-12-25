@@ -9,6 +9,7 @@ import '../../core/utils/wikimedia.dart';
 import '../../engine/engine_provider.dart';
 import '../../engine/resolver/file_step.dart';
 import '../../engine/resolver/media_step.dart';
+import '../../engine/resolver/page_step.dart';
 import '../../engine/resolver/pictures_step.dart';
 import '../../engine/resolver/resolver.dart';
 import '../settings/providers.dart';
@@ -66,6 +67,7 @@ class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
       MediaStep(ref.read(downloadEngineProvider), filesElsewhere: web != null),
       if (images != null) PicturesStep(images),
       if (web != null) FileStep(web),
+      if (web != null) PageStep(web),
     ];
   }
 

@@ -418,6 +418,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get files => 'Files';
 
   @override
+  String foundOnPage(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items found on the page',
+      one: '1 item found on the page',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get stream => 'Stream';
+
+  @override
   String get fileName => 'File name';
 
   @override

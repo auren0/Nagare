@@ -1,5 +1,6 @@
 import '../../core/models/download.dart';
 import '../../core/models/media.dart';
+import '../../core/utils/file_name.dart';
 
 /// yt-dlp options shared by the engines. Paths, cookies and the URL are added
 /// by the engine that runs the process.
@@ -15,6 +16,17 @@ const probeArgs = [
 /// Prefix of the output lines our templates produce, see `ProgressParser`.
 const outputPrefix = 'NGR|';
 
+/// The `-o` template: the video's title, or the name the request asks for.
+/// [bytes] limits the title.
+String outputTemplate(DownloadRequest request, {required int bytes}) {
+  final name = request.fileName;
+  final stem = name == null
+      ? '%(title).${bytes}B'
+      // A percent sign would start a field of the template.
+      : safeFileName(name, fallback: 'video').replaceAll('%', '%%');
+  return '$stem [%(id).40B].%(ext)s';
+}
+
 List<String> downloadArgs(DownloadRequest request) {
   // "lang" keeps the original audio track; h264/aac in mp4 plays everywhere.
   final height = request.maxHeight;
@@ -24,7 +36,8 @@ List<String> downloadArgs(DownloadRequest request) {
     '--no-mtime',
     '--windows-filenames',
     '-o',
-    '%(title).150B [%(id)s].%(ext)s',
+    outputTemplate(request, bytes: 150),
+    if (request.referer case final referer?) ...['--referer', referer],
     ...switch (request.kind) {
       MediaKind.video => [
         '-S',

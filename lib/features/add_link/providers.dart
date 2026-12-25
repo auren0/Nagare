@@ -1,21 +1,18 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/models/media.dart';
-import '../../core/utils/error_kind.dart';
-import '../../core/utils/time_limit.dart';
+import '../../core/utils/web_url.dart';
 import '../../core/utils/wikimedia.dart';
-import '../../engine/download_engine.dart';
 import '../../engine/engine_provider.dart';
+import '../../engine/resolver/media_step.dart';
+import '../../engine/resolver/pictures_step.dart';
+import '../../engine/resolver/resolver.dart';
 import '../settings/providers.dart';
 
-bool isWebLink(String text) {
-  final uri = Uri.tryParse(text);
-  return uri != null &&
-      (uri.scheme == 'http' || uri.scheme == 'https') &&
-      uri.host.isNotEmpty;
-}
+export '../../core/utils/web_url.dart' show isWebLink;
 
 /// The first web link in [text]; apps often share it inside a sentence.
 String? extractLink(String text) {
@@ -56,48 +53,35 @@ class ProbeNotifier extends Notifier<AsyncValue<ProbeResult?>> {
     return const AsyncData(null);
   }
 
-  Future<void> probe(String link) async {
-    final url = fixWikimediaLink(link);
-    state = const AsyncLoading();
-    final engine = ref.read(downloadEngineProvider);
+  /// The steps tried so far by the read in progress; the last one is running.
+  final steps = ValueNotifier<List<ResolveStep>>(const []);
+
+  List<Resolver> _resolvers() {
     final images = ref.read(imagesProvider)
         ? ref.read(imageEngineProvider)
         : null;
+    return [
+      MediaStep(ref.read(downloadEngineProvider)),
+      if (images != null) PicturesStep(images),
+    ];
+  }
+
+  Future<void> probe(String link, {MediaKind kind = MediaKind.video}) async {
+    state = const AsyncLoading();
+    steps.value = const [];
     final setup = ref.read(engineSetupProvider);
-    var abandoned = false;
-    void abandon() {
-      abandoned = true;
-      unawaited(engine.cancelProbe().onError((_, _) {}));
-      if (images != null) {
-        unawaited(images.cancelProbe().onError((_, _) {}));
-      }
-    }
-
-    Future<ProbeResult?> read() async {
-      try {
-        return await engine.probe(url);
-      } on EngineException catch (e) {
-        if (images == null || abandoned) rethrow;
-        // yt-dlp found no video; there may be pictures.
-        try {
-          return await images.probeImages(url);
-        } on EngineException {
-          throw e;
-        }
-      }
-    }
-
+    final chain = ResolverChain(
+      _resolvers(),
+      limit: probeTimeout,
+      busy: () => setup?.value != null,
+      onStep: (step) {
+        if (ref.mounted) steps.value = [...steps.value, step];
+      },
+    );
+    final abandon = chain.cancel;
     _abandon = abandon;
     final result = await AsyncValue.guard<ProbeResult?>(
-      () => withTimeLimit(
-        read(),
-        limit: probeTimeout,
-        busy: () => setup?.value != null,
-        onTimeout: () {
-          abandon();
-          return const EngineException(probeTimeoutError);
-        },
-      ),
+      () => chain.resolve(ResolveContext(fixWikimediaLink(link), kind: kind)),
     );
     if (_abandon == abandon) _abandon = null;
     if (ref.mounted) state = result;

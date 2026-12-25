@@ -597,6 +597,22 @@ class AppLocalizationsDe extends AppLocalizations {
       'Unter diesem Link wurde kein Video oder Audio gefunden';
 
   @override
+  String get errorNothingFound =>
+      'Unter diesem Link gibt es nichts herunterzuladen. Vielleicht wird die Seite nicht unterstützt.';
+
+  @override
+  String get stepMedia => 'Suche nach Video und Audio (yt-dlp)';
+
+  @override
+  String get stepPictures => 'Suche nach Bildern (gallery-dl)';
+
+  @override
+  String get stepFile => 'Prüfe, ob es eine Datei ist';
+
+  @override
+  String get stepPage => 'Durchsuche die Seite';
+
+  @override
   String get errorUnknown => 'Etwas ist schiefgelaufen';
 
   @override

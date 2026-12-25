@@ -57,7 +57,13 @@ class DriftQueueRepository implements QueueRepository {
     request: DownloadRequest(
       id: row.id,
       url: row.url,
-      title: titleFor(row.url, title: row.title, uploader: row.uploader),
+      // A direct download is titled by its file name, whatever that says.
+      title: row.direct
+          ? row.title
+          : titleFor(row.url, title: row.title, uploader: row.uploader),
+      referer: row.referer,
+      fileName: row.fileName,
+      direct: row.direct,
       kind: row.kind,
       maxHeight: row.maxHeight,
       subtitles: row.subtitles.isEmpty ? const [] : row.subtitles.split(','),
@@ -94,6 +100,9 @@ class DriftQueueRepository implements QueueRepository {
       path: task.path,
       playlistId: request.playlistId,
       playlistTitle: request.playlistTitle,
+      referer: request.referer,
+      fileName: request.fileName,
+      direct: request.direct,
     );
   }
 }

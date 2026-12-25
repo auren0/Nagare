@@ -598,6 +598,22 @@ class AppLocalizationsRu extends AppLocalizations {
   String get errorNoMedia => 'По этой ссылке не найдено видео или аудио';
 
   @override
+  String get errorNothingFound =>
+      'По этой ссылке нечего скачать. Возможно, сайт не поддерживается.';
+
+  @override
+  String get stepMedia => 'Ищем видео и аудио (yt-dlp)';
+
+  @override
+  String get stepPictures => 'Ищем картинки (gallery-dl)';
+
+  @override
+  String get stepFile => 'Проверяем, не файл ли это';
+
+  @override
+  String get stepPage => 'Просматриваем страницу';
+
+  @override
   String get errorUnknown => 'Что-то пошло не так';
 
   @override

@@ -1093,6 +1093,36 @@ abstract class AppLocalizations {
   /// **'No video or audio found at this link'**
   String get errorNoMedia;
 
+  /// No description provided for @errorNothingFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to download was found at this link. The site may not be supported.'**
+  String get errorNothingFound;
+
+  /// No description provided for @stepMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for video and audio (yt-dlp)'**
+  String get stepMedia;
+
+  /// No description provided for @stepPictures.
+  ///
+  /// In en, this message translates to:
+  /// **'Looking for pictures (gallery-dl)'**
+  String get stepPictures;
+
+  /// No description provided for @stepFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Checking for a file'**
+  String get stepFile;
+
+  /// No description provided for @stepPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Scanning the page'**
+  String get stepPage;
+
   /// No description provided for @errorUnknown.
   ///
   /// In en, this message translates to:

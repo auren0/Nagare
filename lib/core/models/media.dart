@@ -3,6 +3,14 @@ enum MediaKind { video, audio, image }
 /// The picture formats the built-in viewer shows.
 const imageExtensions = {'jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'};
 
+const videoExtensions = {
+  'mp4', 'm4v', 'mkv', 'webm', 'mov', 'avi', 'flv', 'ts', 'wmv', '3gp', 'ogv', //
+};
+
+const audioExtensions = {
+  'mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'wav', 'flac', 'wma', //
+};
+
 String extensionOf(String path) => path.split('.').last.toLowerCase();
 
 bool isImagePath(String path) => imageExtensions.contains(extensionOf(path));
@@ -36,7 +44,15 @@ class MediaInfo extends ProbeResult {
     this.thumbnailUrl,
     this.heights = const [],
     this.subtitles = const [],
+    this.directExtension,
+    this.referer,
   });
+
+  /// Set when the link is the file itself and not a page about it.
+  final String? directExtension;
+
+  /// The page [url] was found on; servers may ask for it.
+  final String? referer;
 
   final String? uploader;
   final Duration? duration;
@@ -79,6 +95,7 @@ class PlaylistEntry {
     this.uploader,
     this.duration,
     this.thumbnailUrl,
+    this.referer,
   });
 
   final String url;
@@ -86,4 +103,7 @@ class PlaylistEntry {
   final String? uploader;
   final Duration? duration;
   final String? thumbnailUrl;
+
+  /// The page [url] was found on.
+  final String? referer;
 }

@@ -26,6 +26,9 @@ void enqueue(
         kind: kind,
         maxHeight: video ? maxHeight : null,
         subtitles: video ? subtitles : const [],
+        referer: result.referer,
+        // A bare media address has no title of its own.
+        fileName: result.referer == null ? null : result.title,
       ),
     ],
     ImageSet(:final uploader, :final thumbnailUrl) => [
@@ -49,6 +52,8 @@ void enqueue(
           thumbnailUrl: entry.thumbnailUrl,
           playlistId: '$stamp',
           playlistTitle: result.title,
+          referer: entry.referer,
+          fileName: entry.referer == null ? null : entry.title,
           kind: kind,
           maxHeight: video ? maxHeight : null,
         ),

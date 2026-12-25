@@ -6,9 +6,11 @@ import '../../../app/widgets/section_label.dart';
 import '../../../app/widgets/source_logo.dart';
 import '../../../core/models/media.dart';
 import '../../../engine/download_engine.dart';
+import '../../../engine/resolver/resolver.dart';
 import '../../../app/widgets/error_details.dart';
 import '../../../l10n/app_localizations.dart';
 import '../../settings/providers.dart';
+import 'resolve_status.dart';
 import 'sheet_actions.dart';
 
 /// Choices made before the link is read.
@@ -25,7 +27,11 @@ class ConfigureStep extends StatelessWidget {
     required this.onCustom,
     required this.onHeight,
     required this.onStart,
+    this.steps = const [],
   });
+
+  /// What the read in progress has tried.
+  final List<ResolveStep> steps;
 
   /// Site of the link, shown with its logo.
   final String? source;
@@ -55,8 +61,8 @@ class ConfigureStep extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (source case final source?
-            when sourceBrands.containsKey(source)) ...[
+        // A site without a logo gets a globe and its domain.
+        if (source case final source?) ...[
           SourceLogo(source, size: 32),
           const SizedBox(height: 8),
           Text(
@@ -109,15 +115,19 @@ class ConfigureStep extends StatelessWidget {
         ],
         if (probe.isLoading) ...[
           const SizedBox(height: 16),
-          const LinearProgressIndicator(),
-          const SizedBox(height: 8),
-          Text(l10n.preparing, textAlign: TextAlign.center),
+          ResolveStatus(steps),
         ] else if (probe.hasError) ...[
           const SizedBox(height: 16),
-          ErrorDetails(switch (probe.error) {
-            EngineException(:final message) => message,
-            final other => '$other',
-          }),
+          ErrorDetails(
+            switch (probe.error) {
+              EngineException(:final message) => message,
+              final other => '$other',
+            },
+            kind: switch (probe.error) {
+              ResolveException(:final kind) => kind,
+              _ => null,
+            },
+          ),
           if (imagesHint)
             Text(
               l10n.imagesHint,

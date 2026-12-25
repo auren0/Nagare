@@ -27,6 +27,9 @@ class Tasks extends Table {
   TextColumn get path => text().nullable()();
   TextColumn get playlistId => text().nullable()();
   TextColumn get playlistTitle => text().nullable()();
+  TextColumn get referer => text().nullable()();
+  TextColumn get fileName => text().nullable()();
+  BoolColumn get direct => boolean().withDefault(const Constant(false))();
 
   @override
   Set<Column> get primaryKey => {id};
@@ -78,7 +81,7 @@ class AppDatabase extends _$AppDatabase {
       );
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -91,6 +94,11 @@ class AppDatabase extends _$AppDatabase {
         await m.addColumn(tasks, tasks.playlistId);
         await m.addColumn(tasks, tasks.playlistTitle);
         await m.addColumn(libraryEntries, libraryEntries.renamed);
+      }
+      if (from < 4) {
+        await m.addColumn(tasks, tasks.referer);
+        await m.addColumn(tasks, tasks.fileName);
+        await m.addColumn(tasks, tasks.direct);
       }
     },
   );

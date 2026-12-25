@@ -159,6 +159,41 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
   );
+  static const VerificationMeta _refererMeta = const VerificationMeta(
+    'referer',
+  );
+  @override
+  late final GeneratedColumn<String> referer = GeneratedColumn<String>(
+    'referer',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _fileNameMeta = const VerificationMeta(
+    'fileName',
+  );
+  @override
+  late final GeneratedColumn<String> fileName = GeneratedColumn<String>(
+    'file_name',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _directMeta = const VerificationMeta('direct');
+  @override
+  late final GeneratedColumn<bool> direct = GeneratedColumn<bool>(
+    'direct',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("direct" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -176,6 +211,9 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
     path,
     playlistId,
     playlistTitle,
+    referer,
+    fileName,
+    direct,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -280,6 +318,24 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         ),
       );
     }
+    if (data.containsKey('referer')) {
+      context.handle(
+        _refererMeta,
+        referer.isAcceptableOrUnknown(data['referer']!, _refererMeta),
+      );
+    }
+    if (data.containsKey('file_name')) {
+      context.handle(
+        _fileNameMeta,
+        fileName.isAcceptableOrUnknown(data['file_name']!, _fileNameMeta),
+      );
+    }
+    if (data.containsKey('direct')) {
+      context.handle(
+        _directMeta,
+        direct.isAcceptableOrUnknown(data['direct']!, _directMeta),
+      );
+    }
     return context;
   }
 
@@ -353,6 +409,18 @@ class $TasksTable extends Tasks with TableInfo<$TasksTable, TaskRow> {
         DriftSqlType.string,
         data['${effectivePrefix}playlist_title'],
       ),
+      referer: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}referer'],
+      ),
+      fileName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}file_name'],
+      ),
+      direct: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}direct'],
+      )!,
     );
   }
 
@@ -385,6 +453,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
   final String? path;
   final String? playlistId;
   final String? playlistTitle;
+  final String? referer;
+  final String? fileName;
+  final bool direct;
   const TaskRow({
     required this.id,
     required this.url,
@@ -401,6 +472,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     this.path,
     this.playlistId,
     this.playlistTitle,
+    this.referer,
+    this.fileName,
+    required this.direct,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -442,6 +516,13 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     if (!nullToAbsent || playlistTitle != null) {
       map['playlist_title'] = Variable<String>(playlistTitle);
     }
+    if (!nullToAbsent || referer != null) {
+      map['referer'] = Variable<String>(referer);
+    }
+    if (!nullToAbsent || fileName != null) {
+      map['file_name'] = Variable<String>(fileName);
+    }
+    map['direct'] = Variable<bool>(direct);
     return map;
   }
 
@@ -476,6 +557,13 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       playlistTitle: playlistTitle == null && nullToAbsent
           ? const Value.absent()
           : Value(playlistTitle),
+      referer: referer == null && nullToAbsent
+          ? const Value.absent()
+          : Value(referer),
+      fileName: fileName == null && nullToAbsent
+          ? const Value.absent()
+          : Value(fileName),
+      direct: Value(direct),
     );
   }
 
@@ -504,6 +592,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       path: serializer.fromJson<String?>(json['path']),
       playlistId: serializer.fromJson<String?>(json['playlistId']),
       playlistTitle: serializer.fromJson<String?>(json['playlistTitle']),
+      referer: serializer.fromJson<String?>(json['referer']),
+      fileName: serializer.fromJson<String?>(json['fileName']),
+      direct: serializer.fromJson<bool>(json['direct']),
     );
   }
   @override
@@ -529,6 +620,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       'path': serializer.toJson<String?>(path),
       'playlistId': serializer.toJson<String?>(playlistId),
       'playlistTitle': serializer.toJson<String?>(playlistTitle),
+      'referer': serializer.toJson<String?>(referer),
+      'fileName': serializer.toJson<String?>(fileName),
+      'direct': serializer.toJson<bool>(direct),
     };
   }
 
@@ -548,6 +642,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     Value<String?> path = const Value.absent(),
     Value<String?> playlistId = const Value.absent(),
     Value<String?> playlistTitle = const Value.absent(),
+    Value<String?> referer = const Value.absent(),
+    Value<String?> fileName = const Value.absent(),
+    bool? direct,
   }) => TaskRow(
     id: id ?? this.id,
     url: url ?? this.url,
@@ -566,6 +663,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     playlistTitle: playlistTitle.present
         ? playlistTitle.value
         : this.playlistTitle,
+    referer: referer.present ? referer.value : this.referer,
+    fileName: fileName.present ? fileName.value : this.fileName,
+    direct: direct ?? this.direct,
   );
   TaskRow copyWithCompanion(TasksCompanion data) {
     return TaskRow(
@@ -592,6 +692,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
       playlistTitle: data.playlistTitle.present
           ? data.playlistTitle.value
           : this.playlistTitle,
+      referer: data.referer.present ? data.referer.value : this.referer,
+      fileName: data.fileName.present ? data.fileName.value : this.fileName,
+      direct: data.direct.present ? data.direct.value : this.direct,
     );
   }
 
@@ -612,7 +715,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           ..write('error: $error, ')
           ..write('path: $path, ')
           ..write('playlistId: $playlistId, ')
-          ..write('playlistTitle: $playlistTitle')
+          ..write('playlistTitle: $playlistTitle, ')
+          ..write('referer: $referer, ')
+          ..write('fileName: $fileName, ')
+          ..write('direct: $direct')
           ..write(')'))
         .toString();
   }
@@ -634,6 +740,9 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
     path,
     playlistId,
     playlistTitle,
+    referer,
+    fileName,
+    direct,
   );
   @override
   bool operator ==(Object other) =>
@@ -653,7 +762,10 @@ class TaskRow extends DataClass implements Insertable<TaskRow> {
           other.error == this.error &&
           other.path == this.path &&
           other.playlistId == this.playlistId &&
-          other.playlistTitle == this.playlistTitle);
+          other.playlistTitle == this.playlistTitle &&
+          other.referer == this.referer &&
+          other.fileName == this.fileName &&
+          other.direct == this.direct);
 }
 
 class TasksCompanion extends UpdateCompanion<TaskRow> {
@@ -672,6 +784,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
   final Value<String?> path;
   final Value<String?> playlistId;
   final Value<String?> playlistTitle;
+  final Value<String?> referer;
+  final Value<String?> fileName;
+  final Value<bool> direct;
   final Value<int> rowid;
   const TasksCompanion({
     this.id = const Value.absent(),
@@ -689,6 +804,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.path = const Value.absent(),
     this.playlistId = const Value.absent(),
     this.playlistTitle = const Value.absent(),
+    this.referer = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.direct = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   TasksCompanion.insert({
@@ -707,6 +825,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     this.path = const Value.absent(),
     this.playlistId = const Value.absent(),
     this.playlistTitle = const Value.absent(),
+    this.referer = const Value.absent(),
+    this.fileName = const Value.absent(),
+    this.direct = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        url = Value(url),
@@ -731,6 +852,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Expression<String>? path,
     Expression<String>? playlistId,
     Expression<String>? playlistTitle,
+    Expression<String>? referer,
+    Expression<String>? fileName,
+    Expression<bool>? direct,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -749,6 +873,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       if (path != null) 'path': path,
       if (playlistId != null) 'playlist_id': playlistId,
       if (playlistTitle != null) 'playlist_title': playlistTitle,
+      if (referer != null) 'referer': referer,
+      if (fileName != null) 'file_name': fileName,
+      if (direct != null) 'direct': direct,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -769,6 +896,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     Value<String?>? path,
     Value<String?>? playlistId,
     Value<String?>? playlistTitle,
+    Value<String?>? referer,
+    Value<String?>? fileName,
+    Value<bool>? direct,
     Value<int>? rowid,
   }) {
     return TasksCompanion(
@@ -787,6 +917,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
       path: path ?? this.path,
       playlistId: playlistId ?? this.playlistId,
       playlistTitle: playlistTitle ?? this.playlistTitle,
+      referer: referer ?? this.referer,
+      fileName: fileName ?? this.fileName,
+      direct: direct ?? this.direct,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -843,6 +976,15 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
     if (playlistTitle.present) {
       map['playlist_title'] = Variable<String>(playlistTitle.value);
     }
+    if (referer.present) {
+      map['referer'] = Variable<String>(referer.value);
+    }
+    if (fileName.present) {
+      map['file_name'] = Variable<String>(fileName.value);
+    }
+    if (direct.present) {
+      map['direct'] = Variable<bool>(direct.value);
+    }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
     }
@@ -867,6 +1009,9 @@ class TasksCompanion extends UpdateCompanion<TaskRow> {
           ..write('path: $path, ')
           ..write('playlistId: $playlistId, ')
           ..write('playlistTitle: $playlistTitle, ')
+          ..write('referer: $referer, ')
+          ..write('fileName: $fileName, ')
+          ..write('direct: $direct, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -1881,6 +2026,9 @@ typedef $$TasksTableCreateCompanionBuilder = TasksCompanion Function({
   Value<String?> path,
   Value<String?> playlistId,
   Value<String?> playlistTitle,
+  Value<String?> referer,
+  Value<String?> fileName,
+  Value<bool> direct,
   Value<int> rowid,
 });
 typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
@@ -1899,6 +2047,9 @@ typedef $$TasksTableUpdateCompanionBuilder = TasksCompanion Function({
   Value<String?> path,
   Value<String?> playlistId,
   Value<String?> playlistTitle,
+  Value<String?> referer,
+  Value<String?> fileName,
+  Value<bool> direct,
   Value<int> rowid,
 });
 
@@ -1986,6 +2137,21 @@ class $$TasksTableFilterComposer extends Composer<_$AppDatabase, $TasksTable> {
     column: $table.playlistTitle,
     builder: (column) => ColumnFilters(column),
   );
+
+  ColumnFilters<String> get referer => $composableBuilder(
+    column: $table.referer,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get direct => $composableBuilder(
+    column: $table.direct,
+    builder: (column) => ColumnFilters(column),
+  );
 }
 
 class $$TasksTableOrderingComposer
@@ -2071,6 +2237,21 @@ class $$TasksTableOrderingComposer
     column: $table.playlistTitle,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<String> get referer => $composableBuilder(
+    column: $table.referer,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get fileName => $composableBuilder(
+    column: $table.fileName,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get direct => $composableBuilder(
+    column: $table.direct,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$TasksTableAnnotationComposer
@@ -2134,6 +2315,15 @@ class $$TasksTableAnnotationComposer
     column: $table.playlistTitle,
     builder: (column) => column,
   );
+
+  GeneratedColumn<String> get referer =>
+      $composableBuilder(column: $table.referer, builder: (column) => column);
+
+  GeneratedColumn<String> get fileName =>
+      $composableBuilder(column: $table.fileName, builder: (column) => column);
+
+  GeneratedColumn<bool> get direct =>
+      $composableBuilder(column: $table.direct, builder: (column) => column);
 }
 
 class $$TasksTableTableManager
@@ -2179,6 +2369,9 @@ class $$TasksTableTableManager
                 Value<String?> path = const Value.absent(),
                 Value<String?> playlistId = const Value.absent(),
                 Value<String?> playlistTitle = const Value.absent(),
+                Value<String?> referer = const Value.absent(),
+                Value<String?> fileName = const Value.absent(),
+                Value<bool> direct = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion(
                 id: id,
@@ -2196,6 +2389,9 @@ class $$TasksTableTableManager
                 path: path,
                 playlistId: playlistId,
                 playlistTitle: playlistTitle,
+                referer: referer,
+                fileName: fileName,
+                direct: direct,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -2215,6 +2411,9 @@ class $$TasksTableTableManager
                 Value<String?> path = const Value.absent(),
                 Value<String?> playlistId = const Value.absent(),
                 Value<String?> playlistTitle = const Value.absent(),
+                Value<String?> referer = const Value.absent(),
+                Value<String?> fileName = const Value.absent(),
+                Value<bool> direct = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => TasksCompanion.insert(
                 id: id,
@@ -2232,6 +2431,9 @@ class $$TasksTableTableManager
                 path: path,
                 playlistId: playlistId,
                 playlistTitle: playlistTitle,
+                referer: referer,
+                fileName: fileName,
+                direct: direct,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

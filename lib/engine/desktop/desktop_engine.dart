@@ -195,7 +195,7 @@ class DesktopDownloadEngine implements DownloadEngine {
         ...downloadArgs(request),
         // Shorter than on Android: the whole path must stay below 260.
         '-o',
-        '%(title).100B [%(id)s].%(ext)s',
+        outputTemplate(request, bytes: 100),
         '-P',
         work.path,
         '--no-quiet',

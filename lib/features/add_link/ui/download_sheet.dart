@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../app/widgets/setup_banner.dart';
 import '../../../core/models/media.dart';
 import '../../../core/utils/source_name.dart';
+import '../../../engine/download_engine.dart';
 import '../../../engine/engine_provider.dart';
 import '../../settings/providers.dart';
 import '../enqueue.dart';
@@ -42,7 +43,7 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
   ProbeResult? _review;
 
   Future<void> _start() async {
-    await ref.read(probeProvider.notifier).probe(widget.url);
+    await ref.read(probeProvider.notifier).probe(widget.url, kind: _kind);
     // Also not while the sheet is on its way out.
     if (!mounted || !(ModalRoute.of(context)?.isCurrent ?? false)) return;
     final result = ref.read(probeProvider).value;
@@ -84,20 +85,29 @@ class _DownloadSheetState extends ConsumerState<DownloadSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const SetupBanner(),
-            ConfigureStep(
-              source: sourceName(widget.url),
-              imagesHint:
-                  ref.watch(imageEngineProvider) != null &&
-                  !ref.watch(imagesProvider) &&
-                  '${probe.error}'.contains('No video'),
-              kind: _kind,
-              custom: _custom,
-              height: _height,
-              probe: probe,
-              onKind: (kind) => setState(() => _kind = kind),
-              onCustom: (custom) => setState(() => _custom = custom),
-              onHeight: (height) => setState(() => _height = height),
-              onStart: _start,
+            ValueListenableBuilder(
+              valueListenable: ref.watch(probeProvider.notifier).steps,
+              builder: (context, steps, _) => ConfigureStep(
+                source: sourceName(widget.url),
+                imagesHint:
+                    ref.watch(imageEngineProvider) != null &&
+                    !ref.watch(imagesProvider) &&
+                    switch (probe.error) {
+                      EngineException(:final message) => message.contains(
+                        'No video',
+                      ),
+                      _ => false,
+                    },
+                steps: steps,
+                kind: _kind,
+                custom: _custom,
+                height: _height,
+                probe: probe,
+                onKind: (kind) => setState(() => _kind = kind),
+                onCustom: (custom) => setState(() => _custom = custom),
+                onHeight: (height) => setState(() => _height = height),
+                onStart: _start,
+              ),
             ),
           ],
         ),

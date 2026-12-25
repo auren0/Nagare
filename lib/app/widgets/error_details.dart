@@ -5,8 +5,8 @@ import '../../core/utils/error_kind.dart';
 import '../../l10n/app_localizations.dart';
 
 /// The sentence shown instead of the raw [error].
-String friendlyError(AppLocalizations l10n, String error) =>
-    switch (classifyError(error)) {
+String friendlyError(AppLocalizations l10n, String error, [ErrorKind? kind]) =>
+    switch (kind ?? classifyError(error)) {
       ErrorKind.timeLimit => l10n.errorTimeLimit,
       ErrorKind.noSpace => l10n.errorNoSpace,
       ErrorKind.unsupported => l10n.errorUnsupported,
@@ -25,14 +25,18 @@ String friendlyError(AppLocalizations l10n, String error) =>
       ErrorKind.network => l10n.errorNetwork,
       ErrorKind.noPictures => l10n.errorNoPictures,
       ErrorKind.noMedia => l10n.errorNoMedia,
+      ErrorKind.nothingFound => l10n.errorNothingFound,
       ErrorKind.unknown => l10n.errorUnknown,
     };
 
 /// The friendly sentence, with the raw text behind "Details".
 class ErrorDetails extends StatefulWidget {
-  const ErrorDetails(this.error, {super.key});
+  const ErrorDetails(this.error, {super.key, this.kind});
 
   final String error;
+
+  /// Known by the caller; otherwise read from [error].
+  final ErrorKind? kind;
 
   @override
   State<ErrorDetails> createState() => _ErrorDetailsState();
@@ -50,7 +54,7 @@ class _ErrorDetailsState extends State<ErrorDetails> {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(
-          friendlyError(l10n, widget.error),
+          friendlyError(l10n, widget.error, widget.kind),
           style: TextStyle(color: theme.colorScheme.error),
         ),
         // Our own reason: there is no raw text worth reading.

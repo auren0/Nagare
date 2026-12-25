@@ -13,7 +13,19 @@ class DownloadRequest {
     this.thumbnailUrl,
     this.playlistId,
     this.playlistTitle,
+    this.referer,
+    this.fileName,
+    this.direct = false,
   });
+
+  /// The page the link was found on, sent along as `Referer`.
+  final String? referer;
+
+  /// The name to save as; null leaves it to yt-dlp.
+  final String? fileName;
+
+  /// Fetched as a plain file, not through yt-dlp.
+  final bool direct;
 
   final String id;
   final String url;

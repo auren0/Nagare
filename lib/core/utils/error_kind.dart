@@ -19,6 +19,7 @@ enum ErrorKind {
   network,
   noPictures,
   noMedia,
+  nothingFound,
   unknown,
 }
 
@@ -114,6 +115,9 @@ const _signs = <ErrorKind, List<String>>{
     'socketexception',
     'ssl:',
     'certificate verify',
+    'failed host lookup',
+    'handshakeexception',
+    'clientexception',
   ],
   ErrorKind.noPictures: ['no pictures at this link'],
   ErrorKind.noMedia: [
@@ -124,6 +128,7 @@ const _signs = <ErrorKind, List<String>>{
     'does not contain a video',
     'requested format is not available',
   ],
+  ErrorKind.nothingFound: ['nothing to download'],
 };
 
 ErrorKind classifyError(String raw) {

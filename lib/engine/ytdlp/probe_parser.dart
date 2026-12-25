@@ -3,6 +3,7 @@ import 'dart:math';
 
 import '../../core/models/media.dart';
 import '../../core/utils/title.dart';
+import '../../core/utils/web_url.dart';
 import '../download_engine.dart';
 
 /// Parses `yt-dlp -J` output.
@@ -26,45 +27,82 @@ ProbeResult parseProbe(String url, String output) {
   );
 
   if (json['_type'] == 'playlist') {
-    return PlaylistInfo(
-      url: url,
-      title: title,
-      entries: [
-        for (final e in _maps(json['entries']))
-          if ((e['webpage_url'] ?? e['url']) case final String entryUrl)
-            PlaylistEntry(
-              url: entryUrl,
-              title: titleFor(entryUrl, title: e['title'], id: e['id']),
-              uploader: (e['uploader'] ?? e['channel'])?.toString(),
-              duration: _duration(e['duration']),
-              // The last thumbnail is the largest.
-              thumbnailUrl:
-                  e['thumbnail']?.toString() ??
-                  _maps(e['thumbnails']).lastOrNull?['url']?.toString(),
-            ),
-      ],
-    );
+    return _playlist(url, title, json);
   }
-
-  // The smaller side, like yt-dlp's "res" sort, so vertical videos read right.
-  final heights = {
-    for (final f in _maps(json['formats']))
-      if (f['vcodec'] != 'none' && f['ext'] != 'mhtml')
-        if ((f['width'], f['height']) case (final num width, final num height))
-          min(width, height).toInt(),
-  }.toList()..sort((a, b) => b.compareTo(a));
 
   return MediaInfo(
     url: url,
     title: title,
     uploader: uploader,
     duration: _duration(json['duration']),
-
     thumbnailUrl: json['thumbnail'] as String?,
-    heights: heights,
+    heights: _heights(json),
     subtitles: parseSubtitles(json),
+    directExtension: json['direct'] == true ? '${json['ext']}' : null,
   );
 }
+
+/// A playlist, or the videos the generic extractor found on one page. Those
+/// have the page as their address, so each is taken by its own media address.
+ProbeResult _playlist(String url, String title, Map<String, dynamic> json) {
+  final page = json['webpage_url']?.toString() ?? url;
+  final entries = <String, PlaylistEntry>{};
+  Map<String, dynamic>? found;
+  for (final e in _maps(json['entries'])) {
+    var entryUrl = e['webpage_url'] ?? e['url'];
+    String? referer;
+    if (entryUrl == page && e['_type'] != 'url') {
+      entryUrl = _mediaUrl(e);
+      referer = page;
+    }
+    if (entryUrl is! String || (referer != null && !isWebLink(entryUrl))) {
+      continue;
+    }
+    if (referer != null) found = e;
+    // The same file twice on a page is one video.
+    entries.putIfAbsent(
+      entryUrl,
+      () => PlaylistEntry(
+        url: entryUrl as String,
+        title: titleFor(entryUrl, title: e['title'], id: e['id']),
+        uploader: (e['uploader'] ?? e['channel'])?.toString(),
+        duration: _duration(e['duration']),
+        // The last thumbnail is the largest.
+        thumbnailUrl:
+            e['thumbnail']?.toString() ??
+            _maps(e['thumbnails']).lastOrNull?['url']?.toString(),
+        referer: referer,
+      ),
+    );
+  }
+  if (found != null && entries.length == 1) {
+    final only = entries.values.single;
+    return MediaInfo(
+      url: only.url,
+      title: title,
+      uploader: only.uploader,
+      duration: only.duration,
+      thumbnailUrl: only.thumbnailUrl,
+      heights: _heights(found),
+      referer: only.referer,
+    );
+  }
+  return PlaylistInfo(url: url, title: title, entries: [...entries.values]);
+}
+
+/// The manifest, if there is one: it has every quality and the sound.
+Object? _mediaUrl(Map<String, dynamic> entry) =>
+    entry['manifest_url'] ??
+    _maps(entry['formats']).lastOrNull?['manifest_url'] ??
+    entry['url'];
+
+/// The smaller side, like yt-dlp's "res" sort, so vertical videos read right.
+List<int> _heights(Map<String, dynamic> json) => {
+  for (final f in _maps(json['formats']))
+    if (f['vcodec'] != 'none' && f['ext'] != 'mhtml')
+      if ((f['width'], f['height']) case (final num width, final num height))
+        min(width, height).toInt(),
+}.toList()..sort((a, b) => b.compareTo(a));
 
 Duration? _duration(Object? seconds) =>
     seconds is num ? Duration(milliseconds: (seconds * 1000).round()) : null;
